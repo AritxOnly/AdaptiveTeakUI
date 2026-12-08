@@ -1,0 +1,16 @@
+<resources>
+    <color name="illustration_coloronsecondarycontainer">@android:color/system_accent2_900</color>
+    <color name="illustration_coloronsurface">@android:color/system_neutral1_900</color>
+    <color name="illustration_colorprimary">@android:color/system_accent1_600</color>
+    <color name="illustration_colorprimarycontainer">@android:color/system_accent1_100</color>
+    <color name="illustration_colorsecondary">@android:color/system_accent2_600</color>
+    <color name="illustration_colorsecondarycontainer">@android:color/system_accent2_100</color>
+    <color name="illustration_colorsurface">@android:color/system_neutral1_50</color>
+    <color name="illustration_colorsurfaceinverse">@android:color/system_neutral1_900</color>
+    <color name="illustration_colorsurfacevariant">@android:color/system_neutral2_100</color>
+    <color name="illustration_colortertiary">@android:color/system_accent3_600</color>
+    <color name="chart_red">#FFF77E66</color>
+    <color name="chart_green">#FF82ABA3</color>
+    <color name="chart_blue">#FF97A5C0</color>
+    <color name="chart_orange">#FFFEC37D</color>
+</resources>

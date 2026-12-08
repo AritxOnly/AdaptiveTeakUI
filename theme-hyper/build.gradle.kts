@@ -1,0 +1,49 @@
+plugins {
+    alias(libs.plugins.androidLibrary)
+    alias(libs.plugins.composeCompiler)
+}
+
+android {
+    namespace = "com.aritxonly.teak.common"
+    compileSdk = 37
+    buildToolsVersion = "37.0.0"
+
+    defaultConfig {
+        minSdk = 33
+        consumerProguardFiles("consumer-rules.pro")
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+
+    buildFeatures {
+        compose = true
+    }
+}
+
+kotlin {
+    jvmToolchain(21)
+}
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+    implementation(project(":adapter"))
+    // 原组件的厂商类型只在 Hyper 实现内可见。
+    implementation(libs.compose.runtime)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.ui)
+    implementation(libs.compose.animation)
+    implementation(libs.compose.material3)
+    implementation(libs.miuix.ui)
+    implementation(libs.miuix.preference)
+    implementation(libs.miuix.glass)
+    implementation(libs.miuix.nav)
+    implementation(libs.miuix.blur)
+    implementation(libs.miuix.icons)
+    implementation(libs.kyant.shapes)
+
+    implementation(libs.coroutines.android)
+    implementation(libs.androidx.activity.compose)
+}

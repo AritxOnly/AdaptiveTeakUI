@@ -1,0 +1,122 @@
+# AdaptiveTeakUI
+
+一个面向 Android Compose 的自适应组件库。应用依赖 `:teakui`，通过 `com.aritxonly.teakui` 使用页面、设置项、导航和浮层。Android 13 起可用。
+
+```kotlin
+TeakUITheme(mode = ThemeMode.Hyper) {
+    TeakSettingsPage(title = "播放设置", onBack = onBack) {
+        section("播放") {
+            Toggle(
+                title = "后台播放",
+                description = "离开视频页面后继续播放音频",
+                checked = settings.backgroundPlayback,
+                onCheckedChange = onBackgroundPlaybackChange,
+            )
+            Picker("默认清晰度", qualityOptions, settings.quality, onQualityChange)
+        }
+    }
+}
+```
+
+`TeakOption<T>` 用值标识选项。应用持有选中值、表单、导航目的地和弹层可见状态。`TeakUITheme()` 在 OPPO、OnePlus、realme 设备上默认选择 Color，其他设备默认选择 Hyper。可以显式覆盖。明暗默认跟随系统，也可以通过 `TeakUITheme(mode, dark = …)` 接入应用已有的明暗偏好。`supportedModes` 是当前可选主题，Material3、Origin 为预留枚举值。
+
+## 模块
+
+| 模块 | 内容 |
+| --- | --- |
+| adapter | 公开组件、作用域和稳定值类型。实现主题通过需要 opt-in 的 Page、Preference、Control、Navigation 和 Overlay 接口接入 |
+| teakui | 装配内置实现与设备策略，应用的唯一入口 |
+| theme-hyper | bdFun 的渐进顶栏、柔光玻璃、下拉、浮动导航，以及同源 Deadliner 弹层和控件 |
+| theme-color | COUI 2.1.0 的主题、偏好项、凝光顶栏、悬浮底栏、侧栏、对话框和底部面板 |
+| catalog | 使用公共 API 的 Android 示例，无网络账户和后端依赖 |
+
+嵌入业务列表时，`TeakForm` 提供原生分组卡片、设置入口、下拉选项、单选、复选、开关、滑杆和单行输入。业务页可将已有列表状态传给 `TeakListPage`，通过 `TeakPullToRefresh` 接入刷新动作，在双栏窗口中单独使用 `TeakNavigationRail`。
+
+列表入口 `TeakListPage` 和 `TeakSettingsPage` 自动关联滚动状态。自定义布局可用 `TeakPage(title, scroll = teakScroll(listState)) { padding -> … }` 并将同一状态及留白交给内容。两个主题统一使用 bdFun 的 Hyper 蓝（#3482FF），Color 使用 COUI 官方单色主题生成配套色。Hyper 底栏的图标在上、文字在下，有色独立按钮使用 onPrimary 前景色。浅色页面与分组底色分别为 #F3F3F3 和 #FFFFFF，深色分别为 #000000 和 #242424。bdFun 设置分类图标和颜色来自原应用的 settings-seperation.json。列表页和设置页的 topBarAction 提供随主题呈现的顶部操作。Hyper 顶部操作区在回顶时回到平面态，页面只录制内容，浮层和底栏在录制层之外采样。Color 使用 COUI 的 `TopAppBarGlow`。固定顶栏从列表的实际位置计算凝光强度，折叠顶栏使用官方的 `glowScrollOffsetPx()`。分段顶栏先绘制页面凝光，中央 Segment 轨道和两侧工具按钮在它上面共用 COUI 的 materialPanel 底色、边缘光与外阴影。选中框在轨道之上单独绘制。
+
+`TeakNavigationScaffold` 按当前窗口宽度选择底栏或侧栏，`TeakTabBar` 可用于明确需要底栏的页面。独立动作使用 `TeakAction`，可省略，可选择 Neutral 或 Accent。设置与表单提供 Toggle、Picker、NavigationRow、ValueRow、TextField 以及独立开关、复选、按钮与滑杆。页面的 `overlays` 插槽承载 `TeakAlert` 和 `TeakSheet`。
+
+Deadliner 任务首页使用 `TeakHeaderSegments` 在顶栏中央切换任务和习惯，左右分别放置筛选和设置。底栏导航实验和任务首页都有可滚动的分类色卡片，便于观察内容经过悬浮材质时的效果。
+
+### 分段顶栏和系统材质
+
+在 `TeakUITheme` 内，独立分段控件和顶栏配置接受相同的材质修饰符。普通 Compose 容器也能使用它。
+
+```kotlin
+TeakSegmentedBar(labels, selected, onSelect, maxDisplay = 3.toSegmentMaxDisplayNumber(), modifier = Modifier.systemMaterial())
+Box(Modifier.size(48.dp).systemMaterial(), contentAlignment = Alignment.Center) { icon() }
+```
+
+将 `modifier = Modifier.systemMaterial()` 传给 `TeakHeaderSegments` 即可在页面顶栏启用。省略时使用平面分段控件。默认完整展示所有选项。用 `3.toSegmentMaxDisplayNumber()` 设置上限，支持任意正奇数。已有的 `SegmentMaxDisplay.Three` 等写法仍可使用。选项总数可以是偶数。设置上限后，选项数超过上限时，两个主题共用 bdFun 的布局、边缘提示、拖动与吸附，可用 `position` 关联连续翻页位置。此时 Color 使用 COUI 的选中框与文字配色。完整展示时 Color 使用官方 SegmentButton。Hyper 的顶栏和底栏可采样背后的页面，录制中的列表内容使用主题回退表面。COUI 的普通容器在浮层槽位读取页面录制层，应用官方悬浮工具栏的模糊和混色配方。录制层内部使用主题回退底色。顶栏 Segment 和左右工具按钮在已绘制的凝光背景上共用 materialPanel。新增主题通过 `MaterialRenderer` 实现普通容器材质，并在分段控件中处理同一请求。
+
+整数转换同时支持常量和运行时数据。Catalog 已在调用模块启用 Kotlin 编译检查。其他 Android 模块使用相同的构建配置即可在编译时拒绝偶数、零和负数常量：
+
+```kotlin
+dependencies {
+    add("kotlinCompilerPluginClasspath", project(":segment-compiler"))
+}
+```
+
+通过 Gradle composite build 引入本库时，将上面的项目依赖替换为 `"com.aritxonly.teakui:segment-compiler:unspecified"`。检查器跟随仓库锁定的 Kotlin 版本。运行时才能确定的值会在转换时校验，非法值抛出 `IllegalArgumentException`。仅引入 UI 库时也有这层校验。
+
+### 对话框
+
+```kotlin
+TeakAlert(
+    confirmButton = PresetButton("保存") { save(); close() },
+    dismissButton = PresetButton("取消", PresetButtonRole.NORMAL, onClick = close),
+    actionButtons = listOf(PresetButton("删除", PresetButtonRole.ERROR) { delete(); close() }),
+    title = "编辑记录",
+    content = "保存当前更改？",
+    visible = showDialog,
+)
+```
+
+正文也可通过末尾的 Composable lambda 传入。附加按钮按列表顺序从上到下排列，底行左侧取消、右侧确认。按钮的 `onClick` 负责业务动作与关闭；遮罩和系统返回默认调用取消回调，可通过 `onDismissRequest` 指定。PRIMARY 使用主题色，NORMAL 使用次级底色，WARNING 使用次级底色与错误色文字，ERROR 使用错误色与 onError 文字。`PresetButtonColors(containerColor, contentColor)` 可覆盖单个按钮的配色。
+
+## 运行 Demo
+
+使用 JDK 21、Android SDK 37 和 Build Tools 37.0.0。从本仓库根目录执行：
+
+```sh
+python3 tools/setup-miuix.py
+./gradlew :catalog:assembleDebug
+./gradlew :catalog:installDebug
+```
+
+准备 Miuix 的脚本也接受 `--source /path/to/pinned-snapshot`。Gradle 也支持通过 `MIUIX_SOURCE` 指向现成的固定快照。Demo 的 applicationId 是 `com.aritxonly.teakui.catalog`。
+
+| Demo 入口 | 可体验内容 |
+| --- | --- |
+| 组件总览 | 可切换 Hyper / Color。六组交互示例覆盖普通 Box 的材质对照、设置行与表单、基础控件、分段与导航、滚动页面、对话框与面板 |
+| bdFun 设置 | 读取随包的 bdFun 设置索引，覆盖七个分类。切换开关、选择下拉选项，测试列表折叠与回顶 |
+| Deadliner 设置 | 实际设置路由的主、二、三级页面；外观、行为等页面保留源应用的插图。材质实验含可操作的对话框与底部面板 |
+| 底栏 Tab 导航 | 可切换 bdFun 的首页、动态、我的三项导航与 Deadliner 四项导航。在同一页面试用无独立按钮、中性独立按钮、主题色独立按钮。点击独立按钮新建任务，返回保留原 Tab |
+| Deadliner 页面 | 任务与习惯、编辑、搜索、详情、归档、概览、趋势、月报、专注计时、速记、Lifi、分类、小组件和首次引导。支持从详情改任务、保存、归档，从速记或示例对话生成任务草稿 |
+
+组件图鉴使用 `CatalogScreenshots` 的 `pages`、`components`、`segments`、`material`、`details`、`dark`、`wide` 七个截图集。每组包含 Hyper 和 Color 的 `pages.tsv` 与 PNG。在完成截图的模拟器上，可导出单文件离线 HTML：
+
+```bash
+adb pull /sdcard/Android/data/com.aritxonly.teakui.catalog/files/review ./atlas-captures
+python3 tools/atlas/build.py ./atlas-captures catalog/build/reports/mvp/AdaptiveTeakUI-主题对照图鉴.html
+```
+
+Mock 使用会话内状态；账户、AI、通知、系统权限、外部链接、同步、支付和磁盘备份以本地示例表现。部分二三级页保留代表性控件。页面覆盖以当前 Android 来源的可见 Activity、设置路由、主导航与引导场景为基线，后续可逐页提高视觉保真度。Launcher 和三个通知分派 Activity 没有独立页面。
+
+## 验证
+
+```sh
+python3 tools/check-deadliner-pages.py ../Deadliner
+./gradlew :theme-hyper:testDebugUnitTest
+./gradlew :catalog:connectedDebugAndroidTest
+```
+
+设备测试在两个主题下逐页检查标题可见语义，另行验证从首页切换主题、设置选择、底栏独立动作、弹窗确认及面板关闭。独立 APK 位于 `catalog/build/outputs/apk/debug/catalog-debug.apk`。
+
+## 来源
+
+- Hyper 的本地迁移基线为 bdFun `c972f0f2`，其中 TeakGlassSurface 与 TeakFloatingTabBar 采用迁移时工作区已有的本地版本。保留原 TeakUI 实现包、逐文件来源清单与第三方许可证。库的公共入口使用新包名。[来源清单](theme-hyper/docs/PROVENANCE.md)
+- Android Deadliner 页面和插图基线为 `3b561656`。插图按演示程序的系统色资源适配，原项目采用 MIT 许可证。[许可证](theme-hyper/third_party/deadliner/LICENSE)
+- Color 依赖 Maven Central 的 COUI 2.1.0。页面和材质桥接参考官方 `2a6ac547` 示例，随项目保留 Apache 2.0 许可证。[官方脚手架](https://github.com/suqi8/coui/blob/2a6ac5478295fee5f086f66da18f5ef770dd430f/.claude/skills/coui-app/references/scaffold.md) · [许可证](theme-color/COUI-LICENSE)
+- 仓库沿用 bdFun 的 GPLv3 许可证。[LICENSE](LICENSE)
+

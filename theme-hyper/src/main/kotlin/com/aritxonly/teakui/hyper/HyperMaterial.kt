@@ -1,0 +1,66 @@
+package com.aritxonly.teakui.hyper
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.unit.dp
+import com.aritxonly.teak.common.chrome.LocalTopBarScrollProgress
+import com.aritxonly.teak.common.chrome.LocalTopBarButtonMaterialProgress
+import com.aritxonly.teak.common.material.*
+import com.aritxonly.teak.common.navigation.ScrollableSegment
+import com.aritxonly.teak.common.navigation.AdaptiveScrollableTabs
+import com.aritxonly.teak.common.navigation.ImmersiveTextTabRow
+import com.aritxonly.teakui.adapter.MaterialRenderer
+import com.aritxonly.teakui.adapter.ThemeImplementation
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+
+@Composable
+private fun materialProgress(): Float {
+    val scroll = LocalTopBarScrollProgress.current ?: return 1f
+    return maxOf(scroll, LocalTopBarButtonMaterialProgress.current).coerceIn(0f, 1f)
+}
+
+@ThemeImplementation
+internal object HyperMaterial : MaterialRenderer {
+    @Composable override fun systemMaterialSurface(): Modifier {
+        val colors = MiuixTheme.colorScheme
+        val flat = colors.surfaceContainer
+        val shape = TeakGlassDefaults.Shape
+        val backdrop = LocalSystemGlassBackdrop.current
+        val progress = materialProgress()
+        val base = Modifier.clip(shape)
+        if (backdrop == null || progress <= 0f) return base.background(flat)
+        val spec = LocalTeakMaterialSpec.current
+        val dark = colors.onBackground.luminance() > .5f
+        val tint = spec.fineTuning.softGlassTintColor(dark).copy(alpha = spec.navigationTintAlpha)
+        return base.teakGlassMaterial(spec, backdrop, shape, tint, isDark = dark,
+            recipe = TeakGlassRecipes.floatingNavigation(spec.fineTuning))
+            .background(flat.copy(alpha = 1f - progress))
+    }
+}
+
+@Composable
+internal fun HyperSegment(labels: List<String>, selected: Int, select: (Int) -> Unit,
+    modifier: Modifier, material: Boolean, position: State<Float>?, overflowSlots: Int?) {
+    val backdrop = if (material) LocalSystemGlassBackdrop.current else null
+    val progress = if (backdrop == null) 0f else materialProgress()
+    if (overflowSlots == null && position == null) {
+        ImmersiveTextTabRow(labels, selected, select, modifier, materialProgress = progress, backdrop = backdrop)
+    } else {
+        CompositionLocalProvider(LocalTeakBackdrop provides backdrop) {
+            BoxWithConstraints(modifier) {
+                val slots = overflowSlots ?: labels.size
+                val itemWidth = minOf(64.dp, ((maxWidth - 8.dp) / slots).coerceAtLeast(1.dp))
+                if (overflowSlots == null) {
+                    AdaptiveScrollableTabs(labels, selected, select, itemWidth = itemWidth,
+                        materialAlpha = progress, position = position)
+                } else {
+                    ScrollableSegment(labels, selected, select, Modifier, itemWidth, progress, position, slots)
+                }
+            }
+        }
+    }
+}

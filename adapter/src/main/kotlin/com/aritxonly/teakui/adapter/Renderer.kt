@@ -1,0 +1,57 @@
+package com.aritxonly.teakui.adapter
+
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.aritxonly.teakui.TeakAction
+import com.aritxonly.teakui.TeakTab
+
+@RequiresOptIn(message = "AdaptiveTeakUI theme implementation contract")
+annotation class ThemeImplementation
+
+@ThemeImplementation
+object TeakPalette {
+    val HyperBlue = androidx.compose.ui.graphics.Color(0xFF3482FF)
+}
+
+@ThemeImplementation
+interface PageRenderer {
+    val colors: com.aritxonly.teakui.TeakColors @Composable get
+    val body: androidx.compose.ui.text.TextStyle @Composable get
+    @Composable fun CustomPage(title: String, scroll: com.aritxonly.teakui.TeakPageScroll?, back: (() -> Unit)?, content: @Composable (androidx.compose.foundation.layout.PaddingValues) -> Unit,
+        background: @Composable () -> Unit = {})
+    @Composable fun Theme(dark: Boolean, content: @Composable () -> Unit)
+    @Composable fun Page(title: String, back: (() -> Unit)?, dock: @Composable () -> Unit, overlays: @Composable () -> Unit, action: com.aritxonly.teakui.TeakBarAction?, segments: com.aritxonly.teakui.TeakHeaderSegments?, listState: androidx.compose.foundation.lazy.LazyListState?, content: LazyListScope.() -> Unit,
+        background: @Composable () -> Unit = {}, edgeToEdgeContent: Boolean = false)
+}
+
+@ThemeImplementation
+interface PreferenceRenderer {
+    @Composable fun Action(title: String, value: String, click: () -> Unit)
+    @Composable fun Group(title: String, rows: List<@Composable () -> Unit>)
+    @Composable fun Switch(title: String, description: String?, checked: Boolean, change: (Boolean) -> Unit)
+    @Composable fun Picker(title: String, labels: List<String>, index: Int, change: (Int) -> Unit)
+    @Composable fun Row(title: String, value: String, click: (() -> Unit)?, leading: (@Composable () -> Unit)? = null)
+    @Composable fun Input(title: String, value: String, change: (String) -> Unit)
+}
+
+@ThemeImplementation
+interface NavigationRenderer {
+    @Composable fun Segment(labels: List<String>, selected: Int, select: (Int) -> Unit,
+        modifier: androidx.compose.ui.Modifier, material: Boolean, position: androidx.compose.runtime.State<Float>?, overflowSlots: Int?)
+
+    @Composable fun Rail(tabs: List<TeakTab>, selected: String, select: (String) -> Unit, action: TeakAction?)
+    @Composable fun Dock(tabs: List<TeakTab>, selected: String, select: (String) -> Unit, action: TeakAction?)
+}
+
+@ThemeImplementation
+interface MaterialRenderer {
+    @Composable fun systemMaterialSurface(): androidx.compose.ui.Modifier
+}
+
+@ThemeImplementation
+interface ThemeAdapter : com.aritxonly.teakui.TeakFormControls, MaterialRenderer, PageRenderer, PreferenceRenderer, NavigationRenderer, ControlRenderer, OverlayRenderer
+
+@ThemeImplementation
+val LocalThemeAdapter = staticCompositionLocalOf<ThemeAdapter> { error("Wrap this page in TeakUITheme") }
+
