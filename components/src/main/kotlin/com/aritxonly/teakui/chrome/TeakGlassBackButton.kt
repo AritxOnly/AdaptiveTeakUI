@@ -24,8 +24,7 @@ import com.aritxonly.teakui.material.LocalTeakMaterialSpec
 import com.aritxonly.teakui.material.TeakGlassIconButton
 import com.aritxonly.teakui.material.TeakGlassRecipes
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
+import com.aritxonly.teakui.icons.teakBackIcon
 
 /**
  * 页面级返回键：progress = 0 时只有箭头（无背景），滚出顶部后逐渐露出玻璃底。
@@ -88,9 +87,8 @@ fun TeakGlassBackButton(
                 flatBackgroundAlpha = flatBackgroundAlpha,
             ) {}
         }
-        // 统一使用 Miuix 的 ChevronBackward 图标，替代原来手画的折线。
         Icon(
-            imageVector = MiuixIcons.Regular.ChevronBackward,
+            imageVector = teakBackIcon(),
             contentDescription = "返回",
             tint = glyph,
             modifier = Modifier

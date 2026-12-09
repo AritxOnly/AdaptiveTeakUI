@@ -10,6 +10,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.teakui.*
+import com.aritxonly.teakui.icons.teakBackIcon
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.*
 
@@ -123,7 +124,7 @@ private fun NavigationExhibit(title: String, back: () -> Unit) {
     val action = if (tone == "无") null else TeakAction("添加记录", MiuixIcons.Add,
         if (tone == "中性") ActionTone.Neutral else ActionTone.Accent) { clicks++ }
     val header = TeakHeaderSegments(labels, channel, { channel = it },
-        TeakBarAction("返回", MiuixIcons.Back, back), TeakBarAction("导航说明", MiuixIcons.Info) { sheet = true },
+        TeakBarAction("返回", teakBackIcon(MiuixIcons.Back), back), TeakBarAction("导航说明", MiuixIcons.Info) { sheet = true },
         if (material) Modifier.systemMaterial() else Modifier, maxDisplay = limit.toSegmentMaxDisplayNumber())
     TeakNavigationScaffold(title, bdFunTabs, tab, { tab = it }, action, back, header, overlays = {
         TeakSheet(sheet, "导航说明", { sheet = false }) {

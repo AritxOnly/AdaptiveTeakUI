@@ -3,7 +3,9 @@
 package com.aritxonly.teakui.color
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.BlendMode
@@ -11,7 +13,6 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
 import com.aritxonly.teakui.adapter.ThemeImplementation
@@ -57,50 +58,66 @@ private fun Modifier.colorStroke(shape: Shape, indicator: Boolean, opacity: Floa
     } else {
         if (dark) FloatingNavigationBarStrokeDark else FloatingNavigationBarStrokeLight
     }
-    return drawWithCache {
-        val outline = shape.createOutline(size, layoutDirection, this)
-        val bounds = outline.bounds
-        if (bounds.isEmpty) return@drawWithCache onDrawWithContent { drawContent() }
-        val path = Path().apply { addOutline(outline) }
-        val width = bounds.width
-        val height = bounds.height
-        val radius = minOf(width, height) * 0.5f
-        val tracePath = outline is Outline.Generic && !indicator
-        val common = when (outline) {
-            // COUI 着色器按左下、右下、右上、左上的次序读取圆角。
-            is Outline.Rounded -> ShadowEdgeShader.commonArray(width, height, radius, 2f).apply {
-                this[6] = outline.roundRect.bottomLeftCornerRadius.x
-                this[7] = outline.roundRect.bottomRightCornerRadius.x
-                this[8] = outline.roundRect.topRightCornerRadius.x
-                this[9] = outline.roundRect.topLeftCornerRadius.x
-            }
-            is Outline.Rectangle -> ShadowEdgeShader.commonArray(width, height, 0f, 2f)
-            is Outline.Generic -> ShadowEdgeShader.commonArray(width, height, if (indicator) radius else 0f, 2f)
+    val opacityState = rememberUpdatedState(opacity)
+    return then(remember(shape, indicator, edge, shadow, params) {
+        cachedColorStroke(shape, indicator, edge, shadow, params, opacityState)
+    })
+}
+
+private fun cachedColorStroke(
+    shape: Shape,
+    indicator: Boolean,
+    edge: RuntimeShader,
+    shadow: RuntimeShader?,
+    params: StrokeEffectParams,
+    opacityState: State<Float>,
+): Modifier = Modifier.drawWithCache {
+    val outline = shape.createOutline(size, layoutDirection, this)
+    val bounds = outline.bounds
+    if (bounds.isEmpty) return@drawWithCache onDrawWithContent { drawContent() }
+    val path = Path().apply { addOutline(outline) }
+    val width = bounds.width
+    val height = bounds.height
+    val radius = minOf(width, height) * 0.5f
+    val tracePath = outline is Outline.Generic && !indicator
+    val common = when (outline) {
+        // COUI 着色器按左下、右下、右上、左上的次序读取圆角。
+        is Outline.Rounded -> ShadowEdgeShader.commonArray(width, height, radius, 2f).apply {
+            this[6] = outline.roundRect.bottomLeftCornerRadius.x
+            this[7] = outline.roundRect.bottomRightCornerRadius.x
+            this[8] = outline.roundRect.topRightCornerRadius.x
+            this[9] = outline.roundRect.topLeftCornerRadius.x
         }
-        configureFloatingNavigationBarEdge(edge, width, height, radius, params)
-        edge.setFloatUniform("u_commonArray", common)
-        if (shadow == null) {
-            edge.setFloatUniform("u_shadow", 0f)
-        } else {
-            configureFloatingNavigationBarEdge(shadow, width, height, radius, params)
-            shadow.setFloatUniform("u_commonArray", common)
-            splitFrameworkStroke(shadowPass = shadow, edgePass = edge)
-        }
-        val edgeBrush = if (tracePath) edge.contourBrush(bounds) else edge.asBrush()
-        val shadowBrush = if (tracePath) shadow?.contourBrush(bounds) else shadow?.asBrush()
-        val contourStroke = Stroke(width = params.edgeWidth.dp.toPx() * 2f)
-        val edgeBlend = if (indicator) BlendMode.SrcOver else FrameworkEdgeBlendMode
-        onDrawWithContent {
-            // 头像与强调色可以覆盖整个表面，轮廓应落在它们上面。
-            drawContent()
-            clipPath(path) {
-                if (tracePath) {
-                    if (shadowBrush != null) drawPath(path, shadowBrush, alpha = opacity, style = contourStroke)
-                    drawPath(path, edgeBrush, alpha = opacity, style = contourStroke, blendMode = edgeBlend)
-                } else translate(bounds.left, bounds.top) {
-                    if (shadowBrush != null) drawRect(shadowBrush, size = bounds.size, alpha = opacity)
-                    drawRect(edgeBrush, size = bounds.size, alpha = opacity, blendMode = edgeBlend)
-                }
+        is Outline.Rectangle -> ShadowEdgeShader.commonArray(width, height, 0f, 2f)
+        is Outline.Generic -> ShadowEdgeShader.commonArray(width, height, if (indicator) radius else 0f, 2f)
+    }
+    configureFloatingNavigationBarEdge(edge, width, height, radius, params)
+    edge.setFloatUniform("u_commonArray", common)
+    if (shadow == null) {
+        edge.setFloatUniform("u_shadow", 0f)
+    } else {
+        configureFloatingNavigationBarEdge(shadow, width, height, radius, params)
+        shadow.setFloatUniform("u_commonArray", common)
+        splitFrameworkStroke(shadowPass = shadow, edgePass = edge)
+    }
+    // COUI 的内阴影在窄边缘光以外继续过渡；路径采样必须覆盖它的有效距离。
+    val reach = minOf(radius, 56.dp.toPx())
+    val depthMask = if (tracePath) contourDepthMask(path, bounds, reach) else null
+    val edgeBrush = if (depthMask != null) edge.contourBrush(bounds, depthMask, reach) else edge.asBrush()
+    val shadowBrush = if (depthMask != null) shadow?.contourBrush(bounds, depthMask, reach) else shadow?.asBrush()
+    val edgeBlend = if (indicator) BlendMode.SrcOver else FrameworkEdgeBlendMode
+    onDrawWithContent {
+        // 头像与强调色可以覆盖整个表面，轮廓应落在它们上面。
+        drawContent()
+        // 滚动渐隐仅使绘制失效，方向着色器和轮廓距离遮罩仍可复用。
+        val alpha = opacityState.value
+        clipPath(path) {
+            if (tracePath) {
+                if (shadowBrush != null) drawRect(shadowBrush, bounds.topLeft, bounds.size, alpha = alpha)
+                drawRect(edgeBrush, bounds.topLeft, bounds.size, alpha = alpha, blendMode = edgeBlend)
+            } else translate(bounds.left, bounds.top) {
+                if (shadowBrush != null) drawRect(shadowBrush, size = bounds.size, alpha = alpha)
+                drawRect(edgeBrush, size = bounds.size, alpha = alpha, blendMode = edgeBlend)
             }
         }
     }

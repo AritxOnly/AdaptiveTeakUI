@@ -1,5 +1,8 @@
 package com.aritxonly.teakui.color
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Back
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
@@ -21,6 +24,8 @@ import io.github.suqi8.coui.kmp.theme.*
 
 @ThemeImplementation
 object ColorAdapter : ThemeAdapter, com.aritxonly.teakui.TeakFormControls by ColorForm, MaterialRenderer by ColorMaterial, ControlRenderer by ColorControls, OverlayRenderer by ColorControls {
+    override fun backIcon(fallback: ImageVector): ImageVector = COUIIcons.Back
+
     @Composable override fun Segment(labels: List<String>, selected: Int, select: (Int) -> Unit,
         modifier: Modifier, material: Boolean, position: androidx.compose.runtime.State<Float>?, overflowSlots: Int?) {
         ColorSegment(labels, selected, select, modifier, material, position, overflowSlots)

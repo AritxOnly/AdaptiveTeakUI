@@ -36,6 +36,7 @@ interface PreferenceRenderer {
 
 @ThemeImplementation
 interface NavigationRenderer {
+    fun backIcon(fallback: androidx.compose.ui.graphics.vector.ImageVector): androidx.compose.ui.graphics.vector.ImageVector = fallback
     @Composable fun Segment(labels: List<String>, selected: Int, select: (Int) -> Unit,
         modifier: androidx.compose.ui.Modifier, material: Boolean, position: androidx.compose.runtime.State<Float>?, overflowSlots: Int?)
 
