@@ -67,7 +67,7 @@ fun TeakUITheme(
                 LocalTeakThemeMode provides mode, LocalThemeAdapter provides ColorAdapter,
                 LocalCOUIMaterialEffectEnabled provides blurEnabled,
             ) {
-                COUITheme(colors = scheme) { TeakOverlayHost(content = host) }
+                COUITheme(colors = scheme, textStyles = adaptiveColorTextStyles()) { TeakOverlayHost(content = host) }
             }
         }
         else -> error("Unsupported theme: $mode")

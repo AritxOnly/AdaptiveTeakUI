@@ -28,7 +28,7 @@ object ColorAdapter : ThemeAdapter, com.aritxonly.teakui.TeakFormControls by Col
     override val colors: com.aritxonly.teakui.TeakColors @Composable get() = COUITheme.colorScheme.let {
         com.aritxonly.teakui.TeakColors(it.primary, it.backgroundWithCard, it.labelPrimary, it.labelSecondary)
     }
-    override val body: androidx.compose.ui.text.TextStyle @Composable get() = COUITheme.textStyles.bodyM
+    override val body: androidx.compose.ui.text.TextStyle @Composable get() = COUITheme.textStyles.bodyXL
 
     @Composable override fun CustomPage(title: String, scroll: TeakPageScroll?, back: (() -> Unit)?, content: @Composable (PaddingValues) -> Unit,
         background: @Composable () -> Unit) {
@@ -44,7 +44,7 @@ object ColorAdapter : ThemeAdapter, com.aritxonly.teakui.TeakFormControls by Col
             return
         }
         CouiPage(title = title, background = background, topBarStyle = if (title.isEmpty()) CouiTopBarStyle.Small else CouiTopBarStyle.Large, onBack = back, listState = listState ?: androidx.compose.foundation.lazy.rememberLazyListState(), wide = isWideWindow(), bottomBar = dock, overlays = overlays,
-            actions = { if (action != null) IconButton(onClick = action.onClick) { Icon(action.icon, action.label) } },
+            actions = { if (action != null) ColorToolbarButton(onClick = action.onClick) { Icon(action.icon, action.label) } },
             content = content)
     }
 
@@ -64,8 +64,8 @@ object ColorAdapter : ThemeAdapter, com.aritxonly.teakui.TeakFormControls by Col
     }
 
     @Composable override fun Row(title: String, value: String, click: (() -> Unit)?, leading: (@Composable () -> Unit)?) {
-        if (click == null) BasicComponent(title = title, endActions = { Text(value) })
-        else ArrowPreference(title = title, startAction = leading, endActions = { Text(value) }, onClick = click)
+        if (click == null) BasicComponent(title = title, endActions = { Text(value, style = COUITheme.textStyles.bodyS) })
+        else ArrowPreference(title = title, startAction = leading, endActions = { Text(value, style = COUITheme.textStyles.bodyXS) }, onClick = click)
     }
     @Composable override fun Input(title: String, value: String, change: (String) -> Unit) =
         TextField(value = value, onValueChange = change, label = title, modifier = Modifier.fillMaxWidth())

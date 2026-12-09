@@ -17,6 +17,10 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
+import com.aritxonly.teakui.adapter.segment.LocalSegmentPalette
+import com.aritxonly.teakui.adapter.segment.SegmentPalette
+import com.aritxonly.teakui.adapter.segment.SegmentSelection
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -58,7 +62,7 @@ object TeakPagerTabDefaults {
     val ItemWidth = 60.dp
     val ContentPadding = 4.dp
     val ItemHeight = 32.dp
-    val IndicatorAlpha = 0.075f
+    val IndicatorAlpha = SegmentSelection.PagerIndicatorAlpha
     // 与首页底栏同一套弹簧参数（stiffness 400 / damping 30）。
     const val IndicatorStiffness = 400f
     const val IndicatorDamping = 30f
@@ -99,18 +103,21 @@ fun TeakPagerTabs(
     /** 指定时使用不透明的控件静态底色，再随材质进度淡出。 */
     flatBackgroundColor: Color? = null,
 ) {
+    val colors = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
+    val selection = SegmentSelection.pager(colors.primary, colors.onBackground)
     if (LocalTeakThemeMode.current == ThemeMode.Color && options.size >= 2 &&
         !com.aritxonly.teakui.theme.TeakUiStyle.isClassic &&
         indicatorStyle == TeakTabIndicatorStyle.Pill && !transparentBackground
     ) {
         val bounds = modifier.width(itemWidth * options.size + TeakPagerTabDefaults.ContentPadding * 2)
-        TeakSegmentedBar(options, selected.coerceIn(options.indices), onSelect,
-            if (plain || backdrop == null) bounds else bounds.systemMaterial(), position)
+        CompositionLocalProvider(LocalSegmentPalette provides SegmentPalette(selection)) {
+            TeakSegmentedBar(options, selected.coerceIn(options.indices), onSelect,
+                if (plain || backdrop == null) bounds else bounds.systemMaterial(), position)
+        }
         return
     }
     val advancedMaterial = LocalTeakMaterialSpec.current
     val recipe = TeakGlassRecipes.floatingNavigation(advancedMaterial.fineTuning)
-    val colors = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
 
     // 有连续位置时直接跟位置，不再套第二层弹簧：
     // 之前的做法每帧重启弹簧循环，实际速度被拖得极慢。
@@ -157,7 +164,7 @@ fun TeakPagerTabs(
                         .width(itemWidth)
                         .height(TeakPagerTabDefaults.ItemHeight)
                         .background(
-                            colors.onBackground.copy(alpha = TeakPagerTabDefaults.IndicatorAlpha),
+                            selection.indicator,
                             Capsule(),
                         ),
                 )
@@ -177,7 +184,7 @@ fun TeakPagerTabs(
                     ) {
                         Text(
                             text = label,
-                            color = if (active) colors.primary else if (com.aritxonly.teakui.theme.LocalTeakControlEmphasis.current) {
+                            color = if (active) selection.label else if (com.aritxonly.teakui.theme.LocalTeakControlEmphasis.current) {
                                 colors.onBackground.copy(alpha = 0.88f)
                             } else colors.onBackgroundVariant,
                             fontSize = TeakPagerTabDefaults.LabelFontSize,

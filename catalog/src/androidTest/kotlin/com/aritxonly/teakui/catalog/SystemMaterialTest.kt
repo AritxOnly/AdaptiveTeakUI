@@ -24,7 +24,7 @@ class SystemMaterialTest {
             rule.activity.setContent {
                 TeakUITheme(mode.value) {
                     val capsule: @Composable (String) -> Unit = { tag ->
-                        Box(Modifier.size(60.dp, 42.dp).systemMaterial().testTag(tag).clickable { clicks++ })
+                        Box(Modifier.size(60.dp, 42.dp).systemMaterial(interactive = tag == "chrome").testTag(tag).clickable { clicks++ })
                     }
                     TeakListPage("示例", bottomBar = {
                         Box(Modifier.navigationBarsPadding()) { capsule("chrome") }
@@ -36,7 +36,7 @@ class SystemMaterialTest {
             rule.runOnIdle { mode.value = theme }
             for (tag in listOf("chrome", "body")) {
                 rule.onNodeWithTag(tag).assertIsDisplayed().assertWidthIsEqualTo(60.dp)
-                    .assertHeightIsEqualTo(42.dp).performClick()
+                    .assertHeightIsEqualTo(42.dp).performTouchInput { click() }
             }
         }
         rule.runOnIdle { assertEquals(2 * supportedModes.size, clicks) }

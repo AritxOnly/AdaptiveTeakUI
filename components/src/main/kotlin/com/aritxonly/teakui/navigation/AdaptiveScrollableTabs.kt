@@ -22,6 +22,10 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
+import com.aritxonly.teakui.adapter.segment.LocalSegmentPalette
+import com.aritxonly.teakui.adapter.segment.SegmentPalette
+import com.aritxonly.teakui.adapter.segment.SegmentSelection
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -76,8 +80,11 @@ fun AdaptiveScrollableTabs(
         val display = if (scrollable) normalizedTabLimit(maxVisibleItems).toSegmentMaxDisplayNumber()
             else SegmentMaxDisplay.All
         val width = itemWidth * minOf(options.size, display.count) + 8.dp
-        TeakSegmentedBar(options, selected.coerceIn(options.indices), onSelect,
-            modifier.width(width).systemMaterial(), position, display)
+        val selection = SegmentSelection.channel(MiuixTheme.colorScheme.primary)
+        CompositionLocalProvider(LocalSegmentPalette provides SegmentPalette(selection)) {
+            TeakSegmentedBar(options, selected.coerceIn(options.indices), onSelect,
+                modifier.width(width).systemMaterial(), position, display)
+        }
         return
     }
     if (scrollable && options.size > normalizedTabLimit(maxVisibleItems)) {
@@ -178,6 +185,7 @@ private fun GlassSegmentedBar(
     animIndex: () -> Float,
 ) {
     val colors = MiuixTheme.colorScheme
+    val selection = SegmentSelection.channel(colors.primary)
     val advancedMaterial = LocalTeakMaterialSpec.current
     val recipe = TeakGlassRecipes.floatingNavigation(advancedMaterial.fineTuning)
     TeakGlassSurface(
@@ -196,13 +204,13 @@ private fun GlassSegmentedBar(
                     .width(itemWidth)
                     .height(32.dp)
                     .clip(Capsule())
-                    .background(colors.primary.copy(alpha = 0.92f)),
+                    .background(selection.indicator),
             )
             Row {
                 options.forEachIndexed { index, label ->
                     val active = index == selected
                     val textColor by animateColorAsState(
-                        targetValue = if (active) Color.White else colors.onBackgroundVariant,
+                        targetValue = if (active) selection.label else colors.onBackgroundVariant,
                         label = "segmented_text_color",
                     )
                     Box(

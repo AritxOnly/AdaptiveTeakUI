@@ -9,10 +9,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
-import com.aritxonly.teakui.material.colorGlassMaterial
+import com.aritxonly.teakui.color.colorSystemMaterial
 import com.aritxonly.teakui.LocalTeakThemeMode
 import com.aritxonly.teakui.ThemeMode
 import androidx.compose.runtime.Composable
@@ -35,10 +33,8 @@ import androidx.compose.ui.unit.dp
 /**
  * 页内玻璃控件（返回键 / 搜索条 / 消息键通用）。
  *
- * 刻意不接底栏那套 `LayerBackdrop`：`layerBackdrop` 录制的正是"包含这些控件的页面内容"，
- * 页内控件再去读它就会让 RenderNode 互相引用（hwui 无限递归 → 闪退）。
- * 所以这里直接画：半透明竖向渐变底 + 上亮下暗的 1dp 高光描边 + 柔和投影 + 按压回弹。
- * 观感与底栏一致（同一套色值/描边/阴影语言），只是不做 backdrop 模糊。
+ * Hyper 在页内直接绘制渐变、描边与投影，避免控件读取包含自身的录制层。
+ * Color 跟随当前采样源使用 COUI 材质与阴影，可点击时启用其按压形变。
  */
 @Composable
 fun TeakGlass(
@@ -48,11 +44,30 @@ fun TeakGlass(
     elevation: Dp = 6.dp,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val isDark = MaterialTheme.colorScheme.onSurface.luminance() > 0.5f
     val interaction = remember { MutableInteractionSource() }
+    val surface = if (LocalTeakThemeMode.current == ThemeMode.Color) {
+        colorSystemMaterial(shape, interactive = onClick != null).clip(shape)
+    } else {
+        hyperGlassSurface(shape, elevation, interaction, onClick != null)
+    }
+    Box(
+        modifier = modifier.then(surface).then(
+            if (onClick != null) Modifier.clickable(
+                interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick,
+            ) else Modifier,
+        ),
+        content = content,
+    )
+}
+
+@Composable
+private fun hyperGlassSurface(
+    shape: Shape, elevation: Dp, interaction: MutableInteractionSource, enabled: Boolean,
+): Modifier {
+    val isDark = MaterialTheme.colorScheme.onSurface.luminance() > 0.5f
     val pressed by interaction.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
-        targetValue = if (pressed && onClick != null) 0.93f else 1f,
+        targetValue = if (pressed && enabled) 0.93f else 1f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMedium,
@@ -73,37 +88,13 @@ fun TeakGlass(
         Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0x80AEB4BF)))
     }
 
-    Box(
-        modifier = modifier
-            .graphicsLayer {
-                scaleX = pressScale
-                scaleY = pressScale
-            }
-            .shadow(
-                elevation = elevation,
-                shape = shape,
-                clip = false,
-                ambientColor = Color.Black.copy(alpha = 0.10f),
-                spotColor = Color.Black.copy(alpha = 0.14f),
-            )
-            .clip(shape)
-            .then(if (LocalTeakThemeMode.current == ThemeMode.Color) colorGlassMaterial(shape)
-                else Modifier.background(fill).border(width = 1.dp, brush = rim, shape = shape))
-            .then(
-                if (onClick != null) {
-                    Modifier.clickable(
-                        interactionSource = interaction,
-                        indication = null,
-                        role = Role.Button,
-                        onClick = onClick,
-                    )
-                } else {
-                    Modifier
-                },
-            ),
-    ) {
-        content()
-    }
+    return Modifier.graphicsLayer {
+        scaleX = pressScale
+        scaleY = pressScale
+    }.shadow(
+        elevation = elevation, shape = shape, clip = false,
+        ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.14f),
+    ).clip(shape).background(fill).border(width = 1.dp, brush = rim, shape = shape)
 }
 
 /** 玻璃控件里的图标色：浅色近黑、深色近白，与底栏图标同源。 */

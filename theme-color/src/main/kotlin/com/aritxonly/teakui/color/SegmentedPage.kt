@@ -59,5 +59,5 @@ internal fun SegmentedPage(
 
 @Composable
 private fun HeaderButton(action: TeakBarAction, modifier: Modifier) {
-    IconButton(onClick = action.onClick, modifier = modifier) { Icon(action.icon, action.label) }
+    ColorToolbarButton(onClick = action.onClick, modifier = modifier) { Icon(action.icon, action.label) }
 }

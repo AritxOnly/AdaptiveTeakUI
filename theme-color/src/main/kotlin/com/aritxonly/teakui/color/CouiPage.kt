@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
 import io.github.suqi8.coui.kmp.basic.FabPosition
 import io.github.suqi8.coui.kmp.basic.Icon
+import androidx.compose.foundation.shape.CircleShape
 import io.github.suqi8.coui.kmp.basic.IconButton
 import io.github.suqi8.coui.kmp.basic.Scaffold
 import io.github.suqi8.coui.kmp.basic.ScrollBehavior
@@ -137,24 +138,11 @@ fun CouiPageScaffold(
     Scaffold(
         modifier = modifier,
         topBar = {
-            CompositionLocalProvider(
-                LocalPageBackdrop provides backdrop,
-                LocalMaterialBackdrop provides materialBackdrop,
-            ) {
-                topBarContainer {
-                    CouiPageTopBar(
-                        title = title,
-                        scrollBehavior = scrollBehavior,
-                        backdrop = backdrop,
-                        subtitle = subtitle,
-                        onBack = onBack,
-                        style = topBarStyle,
-                        wide = wide,
-                        actions = actions,
-                        searchState = topBarSearchState,
-                        bottomContent = topBarBottomContent,
-                    )
-                }
+            CompositionLocalProvider(LocalPageBackdrop provides backdrop) {
+                CouiTopBarWithContainer(
+                    title, scrollBehavior, backdrop, Modifier, subtitle, onBack, topBarStyle, wide,
+                    actions, topBarSearchState, topBarBottomContent, topBarContainer,
+                )
             }
         },
         // The slots sit outside the page recording, so their material can blur the page.
@@ -277,6 +265,14 @@ fun CouiPage(
     }
 }
 
+/** 顶栏按钮与相邻的 Segment 共用前景采样和阴影，点击语义由 COUI 按钮提供。 */
+@Composable
+internal fun ColorToolbarButton(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    IconButton(onClick = onClick, modifier = modifier.then(colorSystemMaterial(CircleShape, interactive = true)), material = false) {
+        content()
+    }
+}
+
 /** The page top bar, with the COUI 17 condensed-light glow when the page is recorded into [backdrop]. */
 @Composable
 fun CouiPageTopBar(
@@ -291,6 +287,25 @@ fun CouiPageTopBar(
     actions: @Composable RowScope.() -> Unit = {},
     searchState: TopAppBarSearchState? = null,
     bottomContent: @Composable () -> Unit = {},
+) {
+    CouiTopBarWithContainer(title, scrollBehavior, backdrop, modifier, subtitle, onBack, style,
+        wide, actions, searchState, bottomContent) { bar -> bar() }
+}
+
+@Composable
+private fun CouiTopBarWithContainer(
+    title: String,
+    scrollBehavior: ScrollBehavior,
+    backdrop: LayerBackdrop?,
+    modifier: Modifier,
+    subtitle: String,
+    onBack: (() -> Unit)?,
+    style: CouiTopBarStyle,
+    wide: Boolean,
+    actions: @Composable RowScope.() -> Unit,
+    searchState: TopAppBarSearchState?,
+    bottomContent: @Composable () -> Unit,
+    container: @Composable (@Composable () -> Unit) -> Unit,
 ) {
     val colors = COUITheme.colorScheme
     val glowBackdrop = if (backdrop != null) rememberColorOverlayBackdrop() else null
@@ -315,7 +330,7 @@ fun CouiPageTopBar(
     }
     val navigationIcon: @Composable () -> Unit = {
         if (onBack != null) {
-            IconButton(onClick = onBack) {
+            ColorToolbarButton(onClick = onBack) {
                 Icon(
                     imageVector = COUIIcons.Back,
                     contentDescription = null,
@@ -325,37 +340,40 @@ fun CouiPageTopBar(
         }
     }
     CompositionLocalProvider(LocalMaterialBackdrop provides foregroundBackdrop) {
-        if (style == CouiTopBarStyle.Small || (wide && style == CouiTopBarStyle.Large)) {
-            SmallTopAppBar(
-                title = title,
-                modifier = modifier,
-                subtitle = subtitle,
-                color = barColor,
-                scrollBehavior = scrollBehavior,
-                glow = glow,
-                navigationIcon = navigationIcon,
-                actions = actions,
-                bottomContent = bottomContent,
-            )
-        } else {
-            // The settings home bar keeps the default title morph, so the small title stays pinned.
-            val home = style == CouiTopBarStyle.SettingsHome
-            TopAppBar(
-                title = title,
-                modifier = modifier,
-                subtitle = subtitle,
-                color = barColor,
-                scrollBehavior = scrollBehavior,
-                expandedHeight = if (home) 116.dp else TopAppBarDefaults.ExpandedHeight,
-                largeTitleFontSize = if (home) 40.sp else TopAppBarDefaults.largeTitleFontSize(),
-                titlePadding = if (home) 24.dp else Dp.Unspecified,
-                largeTitleBottomMargin = if (home) 18.dp else Dp.Unspecified,
-                glow = glow,
-                navigationIcon = navigationIcon,
-                actions = actions,
-                searchState = searchState,
-                bottomContent = bottomContent,
-            )
+        // 叠加在原生顶栏上的分段与按钮也需要读取凝光之后的画面。
+        container {
+            if (style == CouiTopBarStyle.Small || (wide && style == CouiTopBarStyle.Large)) {
+                SmallTopAppBar(
+                    title = title,
+                    modifier = modifier,
+                    subtitle = subtitle,
+                    color = barColor,
+                    scrollBehavior = scrollBehavior,
+                    glow = glow,
+                    navigationIcon = navigationIcon,
+                    actions = actions,
+                    bottomContent = bottomContent,
+                )
+            } else {
+                // The settings home bar keeps the default title morph, so the small title stays pinned.
+                val home = style == CouiTopBarStyle.SettingsHome
+                TopAppBar(
+                    title = title,
+                    modifier = modifier,
+                    subtitle = subtitle,
+                    color = barColor,
+                    scrollBehavior = scrollBehavior,
+                    expandedHeight = if (home) 116.dp else TopAppBarDefaults.ExpandedHeight,
+                    largeTitleFontSize = if (home) 40.sp else TopAppBarDefaults.largeTitleFontSize(),
+                    titlePadding = if (home) 24.dp else Dp.Unspecified,
+                    largeTitleBottomMargin = if (home) 18.dp else Dp.Unspecified,
+                    glow = glow,
+                    navigationIcon = navigationIcon,
+                    actions = actions,
+                    searchState = searchState,
+                    bottomContent = bottomContent,
+                )
+            }
         }
     }
 }

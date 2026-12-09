@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import io.github.suqi8.coui.kmp.theme.COUITheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -209,7 +210,8 @@ fun TeakSettingsValueRow(
 ) {
     if (isColorTheme()) {
         io.github.suqi8.coui.kmp.basic.BasicComponent(title = title, endActions = {
-            io.github.suqi8.coui.kmp.basic.Text(value, color = com.aritxonly.teakui.TeakUI.colors.secondaryContent)
+            io.github.suqi8.coui.kmp.basic.Text(value, color = com.aritxonly.teakui.TeakUI.colors.secondaryContent,
+                style = COUITheme.textStyles.bodyS)
         })
         return
     }
@@ -220,7 +222,7 @@ fun TeakSettingsValueRow(
             top.yukonga.miuix.kmp.basic.Text(
                 text = value,
                 color = colors.onSurfaceVariantActions,
-                fontSize = 14.sp,
+                fontSize = MiuixTheme.textStyles.body2.fontSize,
             )
         },
     )
@@ -237,7 +239,7 @@ fun TeakSettingsActionRow(
     if (isColorTheme()) {
         io.github.suqi8.coui.kmp.preference.ArrowPreference(title = title, startAction = leading, onClick = onClick,
             titleColor = io.github.suqi8.coui.kmp.basic.BasicComponentDefaults.titleColor(color = color ?: com.aritxonly.teakui.TeakUI.colors.content),
-            endActions = { if (trailing.isNotBlank()) io.github.suqi8.coui.kmp.basic.Text(trailing) })
+            endActions = { if (trailing.isNotBlank()) io.github.suqi8.coui.kmp.basic.Text(trailing, style = COUITheme.textStyles.bodyXS) })
         return
     }
     val colors = MiuixTheme.colorScheme
@@ -251,7 +253,7 @@ fun TeakSettingsActionRow(
                 top.yukonga.miuix.kmp.basic.Text(
                     text = trailing,
                     color = colors.onSurfaceVariantActions,
-                    fontSize = 13.sp,
+                    fontSize = MiuixTheme.textStyles.footnote1.fontSize,
                 )
             }
         },

@@ -1,6 +1,9 @@
 package com.aritxonly.teakui.theme
 
 import android.os.Build
+import com.aritxonly.teakui.adapter.segment.LocalSegmentPalette
+import com.aritxonly.teakui.adapter.segment.SegmentPalette
+import com.aritxonly.teakui.adapter.segment.SegmentSelection
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.material3.ColorScheme
@@ -103,7 +106,13 @@ fun TeakContentTheme(
     // 文字字重完全交给系统默认：不写死 350 / Light，用户系统里调粗调细会跟着变。
     val systemHaptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val haptics = if (hapticsEnabled) systemHaptics else SilentHapticFeedback
+    val activeColors = if (dark) darkColors else lightColors
+    val segmentPalette = SegmentPalette(
+        SegmentSelection.immersive(activeColors.onSurfaceContainer),
+        SegmentSelection.channel(activeColors.primary),
+    )
     CompositionLocalProvider(
+        LocalSegmentPalette provides segmentPalette,
         LocalTeakPredictiveBackEnabled provides predictiveBackEnabled,
         top.yukonga.miuix.kmp.glass.LocalGlassPopupPredictiveBack provides predictiveBackEnabled,
         LocalDensity provides scaledDensity,

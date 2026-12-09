@@ -25,11 +25,12 @@ import kotlin.math.sin
 @Composable
 internal fun MaterialExhibit(title: String, back: () -> Unit) {
     var warm by rememberSaveable { mutableStateOf(false) }
+    var interactive by rememberSaveable { mutableStateOf(false) }
     TeakListPage(title, back, bottomBar = {
         Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 22.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             for ((label, fill) in listOf("平面" to Modifier.background(TeakUI.colors.surface, CircleShape),
-                "系统材质" to Modifier.systemMaterial())) {
+                "系统材质" to Modifier.systemMaterial(interactive = interactive))) {
                 Box(Modifier.weight(1f).height(46.dp).then(fill), contentAlignment = Alignment.Center) {
                     GalleryText(label)
                 }
@@ -38,6 +39,7 @@ internal fun MaterialExhibit(title: String, back: () -> Unit) {
     }) {
         section("表面对照") {
             Toggle("暖色背景", warm, { warm = it }, "滚动色带，观察底部两个等大 Box 的透色与阴影。")
+            Toggle("交互材质", interactive, { interactive = it }, "在 ColorOS 下按住并拖动右侧胶囊可观察形变。")
             ValueRow("左侧", "Box.background()")
             ValueRow("右侧", "Box.systemMaterial()")
         }

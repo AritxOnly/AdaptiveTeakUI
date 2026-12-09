@@ -24,12 +24,12 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import com.aritxonly.teakui.adapter.segment.SegmentSelection
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -146,11 +146,7 @@ fun ImmersiveTextTabRow(
                 ) {
                     val leadingWidth = if (leadingControl == null) 0.dp else 42.dp
                     val itemWidth = (maxWidth - leadingWidth).coerceAtLeast(0.dp) / tabs.size
-                    val indicatorColor = if (isDark) {
-                        Color.White.copy(alpha = 0.13f)
-                    } else {
-                        Color.Black.copy(alpha = 0.075f)
-                    }
+                    val indicatorColor = SegmentSelection.immersive(contentColor).indicator
 
                     Box(
                         modifier = Modifier

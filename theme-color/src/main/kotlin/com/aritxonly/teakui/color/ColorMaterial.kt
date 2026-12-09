@@ -9,6 +9,7 @@ import io.github.suqi8.coui.kmp.theme.COUIRoundCorner
 import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import com.aritxonly.teakui.adapter.segment.ChannelSegmentContent
+import com.aritxonly.teakui.adapter.segment.LocalSegmentPalette
 import com.aritxonly.teakui.adapter.segment.ChannelSegmentStyle
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
@@ -31,11 +32,15 @@ import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @ThemeImplementation
 internal object ColorMaterial : MaterialRenderer {
+    @Composable override fun systemMaterialInteraction(): Modifier = colorMaterialInteraction()
     @Composable override fun systemMaterialSurface(): Modifier = colorSystemMaterial(CircleShape)
 }
 
 @Composable
-fun colorSystemMaterial(shape: Shape): Modifier {
+fun colorSystemMaterial(shape: Shape): Modifier = colorSystemMaterial(shape, interactive = false)
+
+@Composable
+fun colorSystemMaterial(shape: Shape, interactive: Boolean): Modifier {
     val scheme = COUITheme.colorScheme
     val provider = LocalMaterialBackdrop.current
     val radius = FloatingToolbarDefaults.ShadowElevation
@@ -43,19 +48,25 @@ fun colorSystemMaterial(shape: Shape): Modifier {
     val shadow = remember(radius) { Shadow(radius = radius, color = Color.Black,
         offset = DpOffset(0.dp, radius * .2f), alpha = 45f / 255f) }
     val fill = if (provider == null || !LocalCOUIMaterialEffectEnabled.current) {
-        Modifier.background(scheme.bar, shape)
+        Modifier.background(FloatingToolbarDefaults.defaultColor(), shape)
     } else {
         val spec = FloatingToolbarDefaults.backdropSpec(scheme.isDark)
         remember(provider, spec, shape) { provider.materialBackdrop(spec, shape) }
     }
-    return Modifier.dropShadow(shape, shadow).then(fill)
+    val motion = if (interactive) colorMaterialInteraction() else Modifier
+    return motion.dropShadow(shape, shadow).then(fill)
 }
 
 @OptIn(ThemeImplementation::class)
 @Composable
 internal fun ColorSegment(labels: List<String>, selected: Int, select: (Int) -> Unit,
     modifier: Modifier, material: Boolean, position: State<Float>?, overflowSlots: Int?) {
-    val colors = SegmentButtonDefaults.segmentButtonColors()
+    val selection = LocalSegmentPalette.current?.selection(position != null, overflowSlots != null)
+    val colors = if (selection == null) SegmentButtonDefaults.segmentButtonColors()
+        else SegmentButtonDefaults.segmentButtonColors(
+            indicatorColor = selection.indicator,
+            selectedTextColor = selection.label,
+        )
     val surface = if (material) ColorMaterial.systemMaterialSurface() else Modifier
     if (overflowSlots == null) {
         SegmentButton(labels, selected, select, modifier.then(surface), responsiveWidthEnabled = false,

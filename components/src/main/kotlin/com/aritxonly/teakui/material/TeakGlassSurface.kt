@@ -1,5 +1,9 @@
+@file:OptIn(com.aritxonly.teakui.adapter.ThemeImplementation::class)
+
 package com.aritxonly.teakui.material
 
+import com.aritxonly.teakui.consumeSystemMaterial
+import com.aritxonly.teakui.requestsInteractiveSystemMaterial
 import com.aritxonly.teakui.LocalTeakThemeMode
 import com.aritxonly.teakui.ThemeMode
 
@@ -69,15 +73,16 @@ fun TeakGlassSurface(
     flatBackgroundColor: Color? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val surfaceModifier = modifier.consumeSystemMaterial(motionEnabled = !com.aritxonly.teakui.theme.TeakUiStyle.isClassic)
     if (LocalTeakThemeMode.current == ThemeMode.Color && !com.aritxonly.teakui.theme.TeakUiStyle.isClassic) {
-        ColorGlassSurface(modifier, shape, tint, tintStyle, materialAlpha, contentAlignment, content)
+        ColorGlassSurface(surfaceModifier, shape, tint, tintStyle, materialAlpha, contentAlignment, content)
         return
     }
     val advancedMaterial = LocalTeakMaterialSpec.current
     // 经典样式不使用玻璃：所有玻璃表面退化为平面容器，保留调用方指定的形状。
     if (com.aritxonly.teakui.theme.TeakUiStyle.isClassic) {
         Box(
-            modifier = modifier.clip(shape).background(
+            modifier = surfaceModifier.clip(shape).background(
                 flatBackgroundColor ?: top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainer,
             ),
             contentAlignment = contentAlignment,
@@ -108,7 +113,7 @@ fun TeakGlassSurface(
     val flatColor = flatBackgroundColor
         ?: top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainer
     Box(
-        modifier = modifier.clip(shape),
+        modifier = surfaceModifier.clip(shape),
         contentAlignment = contentAlignment,
     ) {
         if (flatBackgroundAlpha > 0f) {
@@ -178,7 +183,7 @@ fun TeakGlassIconButton(
     // 经典样式：顶栏按钮只保留图标，不再画圆底。
     if (com.aritxonly.teakui.theme.TeakUiStyle.isClassic) {
         Box(
-            modifier = modifier
+            modifier = modifier.consumeSystemMaterial(motionEnabled = false)
                 .size(size)
                 .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
             contentAlignment = Alignment.Center,
@@ -195,9 +200,10 @@ fun TeakGlassIconButton(
         (recipe ?: TeakGlassRecipes.floatingNavigation(fineTuning)).copy(surfaceRole = GlassSurfaceRole.Control)
     }
 
+    val nativeMotion = LocalTeakThemeMode.current == ThemeMode.Color && modifier.requestsInteractiveSystemMaterial()
     // Match floating navigation: elevation belongs to the outer frame, not the glass clip.
     Box(
-        modifier = modifier
+        modifier = modifier.consumeSystemMaterial(motionEnabled = enabled)
             .size(size)
             .teakGlassShadow(
                 shape = TeakGlassDefaults.Shape,
@@ -210,7 +216,7 @@ fun TeakGlassIconButton(
                 } else if (LocalProgressiveTopBarMaterialHosted.current) TeakGlassShadowProfile.TopBarControl
                     else TeakGlassShadowProfile.Standard,
             )
-            .miuixControlFeedback(enabled = enabled, shape = TeakGlassDefaults.Shape),
+            .then(if (nativeMotion) Modifier else Modifier.miuixControlFeedback(enabled = enabled, shape = TeakGlassDefaults.Shape)),
     ) {
         TeakGlassSurface(
             modifier = Modifier.fillMaxSize(),

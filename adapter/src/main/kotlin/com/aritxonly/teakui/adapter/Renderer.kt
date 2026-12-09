@@ -47,6 +47,7 @@ interface NavigationRenderer {
 @ThemeImplementation
 interface MaterialRenderer {
     @Composable fun systemMaterialSurface(): androidx.compose.ui.Modifier
+    @Composable fun systemMaterialInteraction(): androidx.compose.ui.Modifier = androidx.compose.ui.Modifier
 }
 
 @ThemeImplementation
