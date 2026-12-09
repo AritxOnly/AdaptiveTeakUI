@@ -1,3 +1,5 @@
+@file:OptIn(com.aritxonly.teakui.adapter.ThemeImplementation::class)
+
 package com.aritxonly.teakui.material
 
 import androidx.compose.foundation.background
@@ -9,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.graphicsLayer
+import com.aritxonly.teakui.color.colorMaterialOpacity
 import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.LocalTeakThemeMode
 
@@ -22,7 +24,7 @@ internal fun ColorGlassSurface(
     val surface = colorGlassMaterial(shape)
     Box(modifier, propagateMinConstraints = true, contentAlignment = contentAlignment) {
         val seed = if (tintStyle == GlassTintStyle.Neutral) null else tint
-        Box(Modifier.matchParentSize().graphicsLayer { alpha = materialAlpha.coerceIn(0f, 1f) }
+        Box(Modifier.matchParentSize().colorMaterialOpacity(materialAlpha)
             .then(surface).then(if (seed != null) Modifier.background(seed, shape) else Modifier))
         Box(Modifier.clip(shape), contentAlignment = contentAlignment, content = content)
     }

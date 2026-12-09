@@ -1,3 +1,5 @@
+@file:OptIn(com.aritxonly.teakui.adapter.ThemeImplementation::class)
+
 package com.aritxonly.teakui.material
 
 import androidx.compose.foundation.layout.Box
@@ -14,6 +16,11 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.LocalIndication
+import com.aritxonly.teakui.LocalTeakThemeMode
+import com.aritxonly.teakui.ThemeMode
+import com.aritxonly.teakui.consumeSystemMaterial
+import com.aritxonly.teakui.requestsInteractiveSystemMaterial
 import com.aritxonly.teakui.material.miuixControlFeedback
 import com.aritxonly.teakui.material.LocalTeakBackdrop
 import com.aritxonly.teakui.material.LocalTeakMaterialSpec
@@ -55,10 +62,12 @@ fun TeakGlassButton(
         !material.textureBlurEnabled || backdrop == null -> MaterialTheme.colorScheme.surfaceContainerHigh
         else -> null
     }
+    val colorMode = LocalTeakThemeMode.current == ThemeMode.Color && !com.aritxonly.teakui.theme.TeakUiStyle.isClassic
+    val nativeMotion = colorMode && modifier.requestsInteractiveSystemMaterial()
     Box(
-        modifier = modifier
+        modifier = modifier.consumeSystemMaterial(motionEnabled = colorMode && enabled)
             .teakGlassShadow(shape, isDark = MaterialTheme.colorScheme.onSurface.luminance() > 0.5f)
-            .miuixControlFeedback(enabled = enabled, shape = shape),
+            .then(if (nativeMotion) Modifier else Modifier.miuixControlFeedback(enabled, shape, overlay = !colorMode)),
         propagateMinConstraints = true,
     ) {
         TeakGlassSurface(
@@ -83,7 +92,7 @@ fun TeakGlassButton(
                 contentColor = contentColor,
                 disabledContentColor = contentColor,
             ),
-            indication = null,
+            indication = if (colorMode && !nativeMotion) LocalIndication.current else null,
         ) {
             CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides contentColor) {
                 ProvideTextStyle(textStyle) { content() }

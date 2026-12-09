@@ -3,7 +3,6 @@ package com.aritxonly.teakui.color
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import io.github.suqi8.coui.kmp.squircle.SquircleShape
 import io.github.suqi8.coui.kmp.theme.COUIRoundCorner
 import androidx.compose.runtime.State
@@ -22,9 +21,6 @@ import io.github.suqi8.coui.kmp.basic.SegmentButton
 import io.github.suqi8.coui.kmp.basic.SegmentButtonDefaults
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.draw.dropShadow
-import androidx.compose.ui.graphics.shadow.Shadow
-import androidx.compose.ui.unit.DpOffset
 import io.github.suqi8.coui.kmp.effect.LocalMaterialBackdrop
 import io.github.suqi8.coui.kmp.effect.LocalCOUIMaterialEffectEnabled
 import io.github.suqi8.coui.kmp.basic.FloatingToolbarDefaults
@@ -43,10 +39,6 @@ fun colorSystemMaterial(shape: Shape): Modifier = colorSystemMaterial(shape, int
 fun colorSystemMaterial(shape: Shape, interactive: Boolean): Modifier {
     val scheme = COUITheme.colorScheme
     val provider = LocalMaterialBackdrop.current
-    val radius = FloatingToolbarDefaults.ShadowElevation
-    // COUI 2.1.0 的 floatingNavigationBarShadow 为 internal；此处保留其同源配方。
-    val shadow = remember(radius) { Shadow(radius = radius, color = Color.Black,
-        offset = DpOffset(0.dp, radius * .2f), alpha = 45f / 255f) }
     val fill = if (provider == null || !LocalCOUIMaterialEffectEnabled.current) {
         Modifier.background(FloatingToolbarDefaults.defaultColor(), shape)
     } else {
@@ -54,7 +46,7 @@ fun colorSystemMaterial(shape: Shape, interactive: Boolean): Modifier {
         remember(provider, spec, shape) { provider.materialBackdrop(spec, shape) }
     }
     val motion = if (interactive) colorMaterialInteraction() else Modifier
-    return motion.dropShadow(shape, shadow).then(fill)
+    return motion.colorFloatingShadow(shape).then(fill)
 }
 
 @OptIn(ThemeImplementation::class)
@@ -77,8 +69,9 @@ internal fun ColorSegment(labels: List<String>, selected: Int, select: (Int) -> 
         else Modifier.background(colors.backgroundColor, CircleShape)
     val indicatorShape = remember { SquircleShape(COUIRoundCorner.Full, COUIRoundCorner.CapsuleWeight) }
     val style = ChannelSegmentStyle(colors.selectedTextColor, colors.unselectedTextColor,
-        Modifier.shadow(2.dp, indicatorShape, ambientColor = colors.indicatorShadowColor,
-            spotColor = colors.indicatorShadowEndColor).background(colors.indicatorColor, indicatorShape))
+        Modifier.colorSegmentIndicatorShadow(indicatorShape, colors.indicatorShadowColor,
+            colors.indicatorShadowEndColor, schemeIsDark = COUITheme.colorScheme.isDark)
+            .background(colors.indicatorColor, indicatorShape))
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val slotWidth = minOf(64.dp, ((maxWidth - 8.dp) / overflowSlots).coerceAtLeast(1.dp))
         Box(Modifier.height(40.dp).then(track).clip(CircleShape).padding(4.dp)) {

@@ -7,6 +7,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
@@ -78,9 +79,9 @@ object ColorAdapter : ThemeAdapter, com.aritxonly.teakui.TeakFormControls by Col
             defaults.ItemSpacing * (items.size - 1).coerceAtLeast(0)
         Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically) {
-            ColorDockTrack(Modifier.weight(1f, fill = false)) {
+            ColorDockTrack(Modifier.weight(1f, fill = false)) { shadowRadius ->
                     FloatingNavigationBar(modifier = Modifier.width(capsuleWidth),
-                        horizontalOutSidePadding = 0.dp, defaultWindowInsetsPadding = false) {
+                        horizontalOutSidePadding = 0.dp, defaultWindowInsetsPadding = false, shadowElevation = shadowRadius) {
                         items.forEach { tab ->
                             FloatingNavigationBarItem(selected == tab.key, { select(tab.key) },
                                 if (selected == tab.key) tab.selectedIcon else tab.icon, tab.label,
@@ -94,7 +95,7 @@ object ColorAdapter : ThemeAdapter, com.aritxonly.teakui.TeakFormControls by Col
     }
 
     @Composable override fun Rail(tabs: List<TeakTab>, selected: String, select: (String) -> Unit, action: TeakAction?) {
-        NavigationRail(header = if (action == null) null else { { DetachedAction(action) } }) {
+        NavigationRail(header = if (action == null) null else { { ColorDockAccessory(action) } }) {
             tabs.forEach { tab -> NavigationRailItem(selected == tab.key, { select(tab.key) }, tab.icon, tab.label) }
         }
     }
@@ -106,30 +107,21 @@ object ColorAdapter : ThemeAdapter, com.aritxonly.teakui.TeakFormControls by Col
             if (action == null) 0.dp else defaults.ExpansionSlotSize + defaults.ExpansionSpacing
         Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center) {
-            ColorDockTrack {
+            ColorDockTrack { shadowRadius ->
                 FloatingNavigationBar(modifier = Modifier.width(width), horizontalOutSidePadding = 0.dp,
-                    defaultWindowInsetsPadding = false, expansion = action?.let { { DetachedAction(it) } }) {
+                    defaultWindowInsetsPadding = false, shadowElevation = shadowRadius,
+                    expansion = action?.let { { ColorDockAccessory(it, shadowRadius) } }) {
                     tabs.forEach { tab -> FloatingNavigationBarItem(selected == tab.key, { select(tab.key) }, tab.icon, tab.label) }
                 }
             }
         }
     }
 
-    @Composable private fun DetachedAction(action: TeakAction) {
-        if (action.tone == ActionTone.Neutral) {
-            FloatingNavigationBarAccessory(onClick = action.onClick, icon = action.icon, contentDescription = action.label)
-        } else {
-            val colors = COUITheme.colorScheme
-            FloatingActionButton(onClick = action.onClick, containerColor = colors.primary, contentColor = colors.onPrimary) {
-                Icon(action.icon, action.label, tint = colors.onPrimary)
-            }
-        }
-    }
 }
 
 /** COUI 原生胶囊高 56dp，连同外边距等比缩放，并向布局报告轨道的可见高度。 */
 @Composable
-private fun ColorDockTrack(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+private fun ColorDockTrack(modifier: Modifier = Modifier, content: @Composable (shadowRadius: Dp) -> Unit) {
     val targetHeight = LocalAdaptiveDockHeight.current
     val scale = dockCapsuleScale(targetHeight.value, FloatingNavigationBarDefaults.Height.value)
     val density = LocalDensity.current
@@ -139,6 +131,9 @@ private fun ColorDockTrack(modifier: Modifier = Modifier, content: @Composable (
         val height = constraints.constrainHeight(targetHeight.roundToPx())
         layout(child.width, height) { child.placeRelative(0, dockChildOffset(height, child.height)) }
     }) {
-        CompositionLocalProvider(LocalDensity provides scaledDensity, content = content)
+        CompositionLocalProvider(LocalDensity provides scaledDensity) {
+            // 原生胶囊跟随槽位缩放，投影仍与相邻控件共用窗口密度。
+            content(FloatingNavigationBarDefaults.ShadowElevation / scale)
+        }
     }
 }

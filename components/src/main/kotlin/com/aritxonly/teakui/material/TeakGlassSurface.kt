@@ -200,7 +200,8 @@ fun TeakGlassIconButton(
         (recipe ?: TeakGlassRecipes.floatingNavigation(fineTuning)).copy(surfaceRole = GlassSurfaceRole.Control)
     }
 
-    val nativeMotion = LocalTeakThemeMode.current == ThemeMode.Color && modifier.requestsInteractiveSystemMaterial()
+    val colorMode = LocalTeakThemeMode.current == ThemeMode.Color
+    val nativeMotion = colorMode && modifier.requestsInteractiveSystemMaterial()
     // Match floating navigation: elevation belongs to the outer frame, not the glass clip.
     Box(
         modifier = modifier.consumeSystemMaterial(motionEnabled = enabled)
@@ -216,7 +217,8 @@ fun TeakGlassIconButton(
                 } else if (LocalProgressiveTopBarMaterialHosted.current) TeakGlassShadowProfile.TopBarControl
                     else TeakGlassShadowProfile.Standard,
             )
-            .then(if (nativeMotion) Modifier else Modifier.miuixControlFeedback(enabled = enabled, shape = TeakGlassDefaults.Shape)),
+            .then(if (nativeMotion) Modifier else Modifier.miuixControlFeedback(enabled = enabled,
+                shape = TeakGlassDefaults.Shape, overlay = !colorMode)),
     ) {
         TeakGlassSurface(
             modifier = Modifier.fillMaxSize(),
@@ -235,7 +237,8 @@ fun TeakGlassIconButton(
                     .fillMaxSize()
                     .clickable(
                         interactionSource = interactionSource,
-                        indication = null,
+                        // 按压遮罩留在前景裁切内，表面自身的 COUI 投影可绘制到轮廓外。
+                        indication = if (colorMode && !nativeMotion) androidx.compose.foundation.LocalIndication.current else null,
                         enabled = enabled,
                         role = Role.Button,
                         onClick = onClick,
