@@ -188,13 +188,14 @@ private fun GlassSegmentedBar(
     val selection = SegmentSelection.channel(colors.primary)
     val advancedMaterial = LocalTeakMaterialSpec.current
     val recipe = TeakGlassRecipes.floatingNavigation(advancedMaterial.fineTuning)
+    val backdrop = LocalTeakBackdrop.current
     TeakGlassSurface(
-        modifier = modifier.height(40.dp),
+        modifier = modifier.height(40.dp).then(if (backdrop == null) Modifier else Modifier.systemMaterial()),
         shape = Capsule(),
         materialAlpha = materialAlpha,
         flatBackgroundAlpha = com.aritxonly.teakui.material.TeakGlassDefaults.flatBackgroundAlpha(),
         recipe = recipe,
-        backdrop = LocalTeakBackdrop.current,
+        backdrop = backdrop,
     ) {
         Box(modifier = Modifier.padding(4.dp)) {
             // 滑动的粉色指示器（半透明，带一点高光描边）；位置在布局阶段读连续位置。

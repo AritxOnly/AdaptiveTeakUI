@@ -11,7 +11,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import com.aritxonly.teakui.color.colorMaterialBase
 import com.aritxonly.teakui.color.colorMaterialOpacity
+import com.aritxonly.teakui.color.colorSurfaceStroke
 import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.LocalTeakThemeMode
 
@@ -21,12 +23,14 @@ internal fun ColorGlassSurface(
     modifier: Modifier, shape: Shape, tint: Color?, tintStyle: GlassTintStyle, materialAlpha: Float,
     contentAlignment: Alignment, content: @Composable BoxScope.() -> Unit,
 ) {
-    val surface = colorGlassMaterial(shape)
+    val base = colorMaterialBase(shape)
     Box(modifier, propagateMinConstraints = true, contentAlignment = contentAlignment) {
         val seed = if (tintStyle == GlassTintStyle.Neutral) null else tint
         Box(Modifier.matchParentSize().colorMaterialOpacity(materialAlpha)
-            .then(surface).then(if (seed != null) Modifier.background(seed, shape) else Modifier))
+            .then(base).then(if (seed != null) Modifier.background(seed, shape) else Modifier))
         Box(Modifier.clip(shape), contentAlignment = contentAlignment, content = content)
+        // 唱片封面等可铺满整个内容区域。将同一份轮廓光落在内容上，渐隐只作用于材质。
+        Box(Modifier.matchParentSize().colorSurfaceStroke(shape, materialAlpha))
     }
 }
 

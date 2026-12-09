@@ -9,14 +9,13 @@ import androidx.compose.ui.unit.Dp
 import com.aritxonly.teakui.ActionTone
 import com.aritxonly.teakui.TeakAction
 import io.github.suqi8.coui.kmp.basic.FloatingNavigationBarAccessory
-import io.github.suqi8.coui.kmp.basic.FloatingNavigationBarDefaults
 import io.github.suqi8.coui.kmp.basic.fabBackdropSpec
 import io.github.suqi8.coui.kmp.effect.LocalMaterialBackdrop
 import io.github.suqi8.coui.kmp.effect.MaterialBackdropProvider
 import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Composable
-internal fun ColorDockAccessory(action: TeakAction, shadowRadius: Dp = FloatingNavigationBarDefaults.ShadowElevation) {
+internal fun ColorDockAccessory(action: TeakAction, shadowRadius: Dp = colorFloatingShadowRadius) {
     if (action.tone == ActionTone.Neutral) {
         FloatingNavigationBarAccessory(action.onClick, action.icon, action.label, shadowElevation = shadowRadius)
         return

@@ -32,8 +32,11 @@ kotlin {
 }
 
 dependencies {
+    // Android 测试复用宿主 APK 的运行时依赖，和 Espresso 的 concurrent-futures 版本对齐。
+    constraints { debugImplementation("androidx.concurrent:concurrent-futures:1.2.0") }
     add("kotlinCompilerPluginClasspath", project(":segment-compiler"))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4:1.12.1")
+    androidTestImplementation(libs.coui.ui)
     androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")

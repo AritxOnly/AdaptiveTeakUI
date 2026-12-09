@@ -133,7 +133,7 @@ private fun ColorDockTrack(modifier: Modifier = Modifier, content: @Composable (
     }) {
         CompositionLocalProvider(LocalDensity provides scaledDensity) {
             // 原生胶囊跟随槽位缩放，投影仍与相邻控件共用窗口密度。
-            content(FloatingNavigationBarDefaults.ShadowElevation / scale)
+            content(colorFloatingShadowRadius / scale)
         }
     }
 }

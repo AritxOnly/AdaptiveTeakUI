@@ -27,4 +27,8 @@ fun AdaptiveDock(
     items: List<AdaptiveDockItem>, selectedKey: String, onSelect: (String) -> Unit,
     modifier: Modifier = Modifier, selectedColor: Color = Color.Unspecified,
     action: (@Composable () -> Unit)? = null,
-) = LocalThemeAdapter.current.AdaptiveDock(items, selectedKey, onSelect, modifier, selectedColor, action)
+) {
+    // 导航胶囊和独立按钮各自持有表面；整行只传布局修饰符，保留两者之间的透明间隙。
+    LocalThemeAdapter.current.AdaptiveDock(items, selectedKey, onSelect,
+        modifier.consumeSystemMaterial(motionEnabled = false), selectedColor, action)
+}

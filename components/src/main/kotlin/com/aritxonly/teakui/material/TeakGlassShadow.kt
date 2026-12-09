@@ -1,12 +1,15 @@
 package com.aritxonly.teakui.material
 
-import com.aritxonly.teakui.material.GlassShadowPreset
+import com.aritxonly.teakui.LocalTeakThemeMode
+import com.aritxonly.teakui.ThemeMode
+import com.aritxonly.teakui.adapter.ThemeImplementation
+import com.aritxonly.teakui.systemMaterialShadow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
-import com.aritxonly.teakui.material.LocalTeakMaterialSpec
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -20,6 +23,12 @@ import androidx.compose.ui.unit.dp
 internal enum class TeakGlassShadowProfile { Standard, TopBarControl, ContentControl, ContentTopBarControl }
 
 internal val LocalTeakGlassShadowSuppressed = staticCompositionLocalOf { false }
+
+/** 页内渐变玻璃保留调用方指定的高度，使用原有环境光和定向光。 */
+internal fun Modifier.hyperInlineGlassShadow(shape: Shape, elevation: Dp): Modifier = shadow(
+    elevation = elevation, shape = shape, clip = false,
+    ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.14f),
+)
 
 internal data class TeakGlassShadowTokens(
     val ambientRadius: Dp,
@@ -122,7 +131,7 @@ internal fun Modifier.teakGlassShadow(
     /** 顶栏宿主内使用：在 draw 阶段读取 alpha，避免每帧重组阴影宿主。 */
     alphaProvider: (() -> Float)? = null,
 ): Modifier {
-    if (com.aritxonly.teakui.LocalTeakThemeMode.current == com.aritxonly.teakui.ThemeMode.Color ||
+    if (LocalTeakThemeMode.current == ThemeMode.Color ||
         LocalTeakGlassShadowSuppressed.current) return this
     val material = LocalTeakMaterialSpec.current
     val official = material.useOfficialMiuixGlass
@@ -201,10 +210,24 @@ fun Modifier.teakContentControlShadow(
  * 否则用 Standard/TopBarControl。搜索玻璃和唱片共用这一层，避免各自维护一套阴影配方。
  */
 @Composable
+@OptIn(ThemeImplementation::class)
 fun Modifier.teakGlassControlShadow(
     shape: Shape,
     alpha: Float = 1f,
     alphaProvider: (() -> Float)? = null,
+): Modifier {
+    // Color 旧组件的玻璃表面已拥有投影。兼容调用只接管原 Hyper 外框。
+    return if (LocalTeakThemeMode.current == ThemeMode.Color) this
+        else systemMaterialShadow(shape, alpha, alphaProvider)
+}
+
+/** Hyper 适配器统一从控件上下文选取 bdFun 的顶栏、详情或普通阴影。 */
+@ThemeImplementation
+@Composable
+fun Modifier.hyperMaterialControlShadow(
+    shape: Shape,
+    alpha: Float,
+    alphaProvider: (() -> Float)?,
 ): Modifier {
     val isDark = androidx.compose.material3.MaterialTheme.colorScheme.onSurface.luminance() > 0.5f
     val emphasis = com.aritxonly.teakui.theme.LocalTeakControlEmphasis.current

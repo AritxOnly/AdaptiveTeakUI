@@ -11,14 +11,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.material3.MaterialTheme
 import com.aritxonly.teakui.color.colorSystemMaterial
+import com.aritxonly.teakui.material.hyperInlineGlassShadow
 import com.aritxonly.teakui.LocalTeakThemeMode
 import com.aritxonly.teakui.ThemeMode
+import com.aritxonly.teakui.adapter.ThemeImplementation
+import com.aritxonly.teakui.consumeSystemMaterial
+import com.aritxonly.teakui.requestsInteractiveSystemMaterial
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -37,6 +40,7 @@ import androidx.compose.ui.unit.dp
  * Color 跟随当前采样源使用 COUI 材质与阴影，可点击时启用其按压形变。
  */
 @Composable
+@OptIn(ThemeImplementation::class)
 fun TeakGlass(
     modifier: Modifier = Modifier,
     shape: Shape = CircleShape,
@@ -46,12 +50,12 @@ fun TeakGlass(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val surface = if (LocalTeakThemeMode.current == ThemeMode.Color) {
-        colorSystemMaterial(shape, interactive = onClick != null).clip(shape)
+        colorSystemMaterial(shape, interactive = onClick != null || modifier.requestsInteractiveSystemMaterial()).clip(shape)
     } else {
         hyperGlassSurface(shape, elevation, interaction, onClick != null)
     }
     Box(
-        modifier = modifier.then(surface).then(
+        modifier = modifier.consumeSystemMaterial(motionEnabled = false).then(surface).then(
             if (onClick != null) Modifier.clickable(
                 interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick,
             ) else Modifier,
@@ -91,10 +95,8 @@ private fun hyperGlassSurface(
     return Modifier.graphicsLayer {
         scaleX = pressScale
         scaleY = pressScale
-    }.shadow(
-        elevation = elevation, shape = shape, clip = false,
-        ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.14f),
-    ).clip(shape).background(fill).border(width = 1.dp, brush = rim, shape = shape)
+    }.hyperInlineGlassShadow(shape, elevation)
+        .clip(shape).background(fill).border(width = 1.dp, brush = rim, shape = shape)
 }
 
 /** 玻璃控件里的图标色：浅色近黑、深色近白，与底栏图标同源。 */

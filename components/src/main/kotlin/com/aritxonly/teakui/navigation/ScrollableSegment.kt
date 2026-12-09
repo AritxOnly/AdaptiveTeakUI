@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import com.aritxonly.teakui.chrome.TeakMotion
 import com.aritxonly.teakui.material.*
 import com.aritxonly.teakui.theme.TeakUiStyle
+import com.aritxonly.teakui.systemMaterial
 import com.kyant.shapes.Capsule
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.roundToInt
@@ -54,11 +55,13 @@ fun ScrollableSegment(
     if (classic) {
         Box(modifier.height(40.dp).clipToBounds()) { content() }
     } else {
+        val backdrop = LocalTeakBackdrop.current
         TeakGlassSurface(
-            modifier = modifier.height(40.dp), shape = Capsule(), materialAlpha = materialAlpha,
+            modifier = modifier.height(40.dp).then(if (backdrop == null) Modifier else Modifier.systemMaterial()),
+            shape = Capsule(), materialAlpha = materialAlpha,
             flatBackgroundAlpha = TeakGlassDefaults.flatBackgroundAlpha(),
             recipe = TeakGlassRecipes.floatingNavigation(LocalTeakMaterialSpec.current.fineTuning),
-            backdrop = LocalTeakBackdrop.current,
+            backdrop = backdrop,
         ) { content() }
     }
 }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teakui.chrome.LocalTopBarScrollProgress
@@ -25,6 +26,9 @@ private fun materialProgress(): Float {
 
 @ThemeImplementation
 internal object HyperMaterial : MaterialRenderer {
+    @Composable override fun systemMaterialShadow(shape: Shape, alpha: Float, alphaProvider: (() -> Float)?): Modifier =
+        Modifier.hyperMaterialControlShadow(shape, alpha, alphaProvider)
+
     @Composable override fun systemMaterialSurface(): Modifier {
         val colors = MiuixTheme.colorScheme
         val flat = colors.surfaceContainer
@@ -36,7 +40,8 @@ internal object HyperMaterial : MaterialRenderer {
         val spec = LocalTeakMaterialSpec.current
         val dark = colors.onBackground.luminance() > .5f
         val tint = spec.fineTuning.softGlassTintColor(dark).copy(alpha = spec.navigationTintAlpha)
-        return base.teakGlassMaterial(spec, backdrop, shape, tint, isDark = dark,
+        val shadow = if (spec.textureBlurEnabled) systemMaterialShadow(shape, progress) else Modifier
+        return shadow.then(base).teakGlassMaterial(spec, backdrop, shape, tint, isDark = dark,
             recipe = TeakGlassRecipes.floatingNavigation(spec.fineTuning))
             .background(flat.copy(alpha = 1f - progress))
     }

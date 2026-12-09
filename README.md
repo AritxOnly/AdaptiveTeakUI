@@ -51,7 +51,9 @@ Box(Modifier.size(48.dp).systemMaterial(interactive = true).clickable(onClick = 
     contentAlignment = Alignment.Center) { icon() }
 ```
 
-`interactive` 默认关闭。传入 `true` 后，COUI 复用独立导航按钮的按压、短拖形变和释放回弹。点击、长按等业务动作由调用方提供。Hyper 保留原有的材质与交互。
+`systemMaterial()` 同时提供玻璃表面和外阴影。Hyper 使用当前柔光玻璃的阴影预设，顶栏在平面与玻璃间过渡时投影随之变化。COUI 使用悬浮导航胶囊的投影参数。组件自己负责将外阴影画在裁剪层之外，调用方只需添加一次材质。
+
+启用 COUI 材质后，静止的玻璃表面也会沿轮廓绘制边缘高光。`interactive` 默认关闭，传入 `true` 后，手指按下和短拖时会出现跟手光斑，控件随之形变，松手回弹。点击、长按等业务动作由调用方提供。
 
 将 `modifier = Modifier.systemMaterial()` 传给 `TeakHeaderSegments` 即可在页面顶栏启用。省略时使用平面分段控件。默认完整展示所有选项。用 `3.toSegmentMaxDisplayNumber()` 设置上限，支持任意正奇数。已有的 `SegmentMaxDisplay.Three` 等写法仍可使用。选项总数可以是偶数。设置上限后，选项数超过上限时，两个主题共用 bdFun 的布局、边缘提示、拖动与吸附，可用 `position` 关联连续翻页位置。Color 保留 COUI 的滑块形状与阴影，选中底色和文字颜色与同一场景的 Hyper 共用宿主色板。完整展示时 Color 使用官方 SegmentButton。Hyper 的顶栏和底栏可采样背后的页面，录制中的列表内容使用主题回退表面。COUI 的普通容器在浮层槽位读取页面录制层，应用官方悬浮工具栏的模糊和混色配方。录制层内部使用主题回退底色。顶栏 Segment 和左右工具按钮共用 COUI FloatingToolbar 的混色与阴影，采样正文叠加凝光后的画面。新增主题通过 `MaterialRenderer` 实现普通容器材质，并在分段控件中处理同一请求。
 

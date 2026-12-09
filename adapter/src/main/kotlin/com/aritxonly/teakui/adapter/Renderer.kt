@@ -46,7 +46,14 @@ interface NavigationRenderer {
 
 @ThemeImplementation
 interface MaterialRenderer {
+    @Composable fun systemMaterialShadow(
+        shape: androidx.compose.ui.graphics.Shape,
+        alpha: Float = 1f,
+        alphaProvider: (() -> Float)? = null,
+    ): androidx.compose.ui.Modifier = androidx.compose.ui.Modifier
     @Composable fun systemMaterialSurface(): androidx.compose.ui.Modifier
+    @Composable fun interactiveSystemMaterialSurface(): androidx.compose.ui.Modifier =
+        systemMaterialInteraction().then(systemMaterialSurface())
     @Composable fun systemMaterialInteraction(): androidx.compose.ui.Modifier = androidx.compose.ui.Modifier
 }
 

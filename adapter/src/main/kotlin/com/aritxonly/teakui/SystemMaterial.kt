@@ -5,20 +5,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.graphics.Shape
 import com.aritxonly.teakui.adapter.LocalThemeAdapter
 import com.aritxonly.teakui.adapter.ThemeImplementation
 
 // 普通容器直接绘制材质；自带表面的控件可消费标记，避免双层模糊和阴影。
 private val systemMaterialElement = Modifier.composed { LocalThemeAdapter.current.systemMaterialSurface() }
 private val interactiveMaterialElement = Modifier.composed {
-    val adapter = LocalThemeAdapter.current
-    adapter.systemMaterialInteraction().then(adapter.systemMaterialSurface())
+    LocalThemeAdapter.current.interactiveSystemMaterialSurface()
 }
 private val materialMotionElement = Modifier.composed { LocalThemeAdapter.current.systemMaterialInteraction() }
 
 fun Modifier.systemMaterial(): Modifier = systemMaterial(interactive = false)
 
-/** interactive 为 COUI 加入随手指按压、拖动和释放的形变，点击动作仍由控件负责。 */
+/** COUI 可启用按压形变与跟手光斑，点击动作由控件负责。 */
 fun Modifier.systemMaterial(interactive: Boolean): Modifier {
     if (any { it === interactiveMaterialElement }) return this
     if (!any { it === systemMaterialElement }) return then(if (interactive) interactiveMaterialElement else systemMaterialElement)
@@ -29,11 +29,23 @@ fun Modifier.systemMaterial(interactive: Boolean): Modifier {
 }
 
 @ThemeImplementation
+fun Modifier.requestsSystemMaterial(): Boolean = any { it === systemMaterialElement || it === interactiveMaterialElement }
+
+@ThemeImplementation
 fun Modifier.requestsInteractiveSystemMaterial(): Boolean = any { it === interactiveMaterialElement }
+
+/** 供自绘组件把材质外阴影放在裁剪层之外，透明度只影响投影。 */
+@ThemeImplementation
+@Composable
+fun Modifier.systemMaterialShadow(
+    shape: Shape,
+    alpha: Float = 1f,
+    alphaProvider: (() -> Float)? = null,
+): Modifier = then(LocalThemeAdapter.current.systemMaterialShadow(shape, alpha, alphaProvider))
 
 @ThemeImplementation
 fun Modifier.consumeSystemMaterial(motionEnabled: Boolean = true): Modifier {
-    if (!any { it === systemMaterialElement || it === interactiveMaterialElement }) return this
+    if (!requestsSystemMaterial()) return this
     return foldIn<Modifier>(Modifier) { chain, element ->
         when {
             element === systemMaterialElement -> chain
@@ -54,7 +66,7 @@ fun TeakSegmentedBar(
     maxDisplay: SegmentMaxDisplay = SegmentMaxDisplay.All,
 ) {
     require(labels.size >= 2 && selected in labels.indices)
-    val material = modifier.any { it === systemMaterialElement || it === interactiveMaterialElement }
+    val material = modifier.requestsSystemMaterial()
     val layout = modifier.consumeSystemMaterial()
     LocalThemeAdapter.current.Segment(labels, selected, onSelect, layout, material, position, maxDisplay.count.takeIf { it < labels.size })
 }

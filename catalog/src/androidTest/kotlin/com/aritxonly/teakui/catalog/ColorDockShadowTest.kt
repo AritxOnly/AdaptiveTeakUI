@@ -33,10 +33,17 @@ import com.aritxonly.teakui.TeakTabBar
 import com.aritxonly.teakui.TeakAction
 import com.aritxonly.teakui.TeakUITheme
 import com.aritxonly.teakui.ThemeMode
+import com.aritxonly.teakui.adapter.ThemeImplementation
+import com.aritxonly.teakui.chrome.TeakRootLayerPage
+import com.aritxonly.teakui.chrome.teakPageCapture
+import com.aritxonly.teakui.material.LocalTeakBackdrop
 import com.aritxonly.teakui.material.TeakGlassSurface
 import com.aritxonly.teakui.material.TeakGlassIconButton
 import com.aritxonly.teakui.systemMaterial
+import com.aritxonly.teakui.systemMaterialShadow
 import com.aritxonly.teakui.toSegmentMaxDisplayNumber
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -115,6 +122,56 @@ class ColorDockShadowTest {
                         assertEquals("$state dark=$night sample=$i", expected, actual[i], 2f / 255)
                     }
                 }
+            }
+        }
+    }
+
+    private enum class ShadowCase { Flat, OneShadow, TwoShadows, Material, RepeatedMaterial, GlassSurface }
+
+    @OptIn(ThemeImplementation::class)
+    @Test fun systemMaterialAndConsumingSurfaceCastOneShadowInBothThemes() {
+        val mode = mutableStateOf(ThemeMode.Hyper)
+        val sample = mutableStateOf(ShadowCase.Flat)
+        rule.runOnUiThread {
+            rule.activity.setContent {
+                TeakUITheme(mode.value, dark = false) {
+                    val backdrop = rememberLayerBackdrop { drawContent() }
+                    TeakRootLayerPage(Modifier.fillMaxSize(), backdrop) {
+                        // 两种实现分别从同一块背景取样，浮层本身不参与录制。
+                        Box(Modifier.fillMaxSize().teakPageCapture().layerBackdrop(backdrop).background(Color(0xffeeeeee)))
+                        val bounds = Modifier.align(Alignment.Center).size(56.dp).testTag("shadow-target")
+                        CompositionLocalProvider(LocalTeakBackdrop provides backdrop) {
+                            when (sample.value) {
+                                ShadowCase.Flat -> Box(bounds)
+                                ShadowCase.OneShadow -> Box(bounds.systemMaterialShadow(CircleShape))
+                                ShadowCase.TwoShadows -> Box(bounds.systemMaterialShadow(CircleShape).systemMaterialShadow(CircleShape))
+                                ShadowCase.Material -> Box(bounds.systemMaterial())
+                                ShadowCase.RepeatedMaterial -> Box(bounds.systemMaterial().systemMaterial(interactive = true).systemMaterial())
+                                ShadowCase.GlassSurface -> TeakGlassSurface(
+                                    bounds.systemMaterial().systemMaterial(interactive = true), shape = CircleShape,
+                                ) {}
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        fun profile(case: ShadowCase): List<Float> {
+            rule.runOnIdle { sample.value = case }
+            rule.waitForIdle()
+            return outside(rule.onNodeWithTag("shadow-target").fetchSemanticsNode().boundsInRoot)
+        }
+        for (theme in listOf(ThemeMode.Hyper, ThemeMode.Color)) {
+            rule.runOnIdle { mode.value = theme }
+            val flat = profile(ShadowCase.Flat)
+            val single = profile(ShadowCase.OneShadow)
+            val double = profile(ShadowCase.TwoShadows)
+            // 先证明这些像素能区分 0、1、2 份投影，再以单份为基准比较组件。
+            assertTrue("Missing $theme shadow", flat.indices.any { flat[it] - single[it] > 2f / 255f })
+            assertTrue("Second $theme shadow indistinguishable", flat.indices.any { single[it] - double[it] > 2f / 255f })
+            for (case in listOf(ShadowCase.Material, ShadowCase.RepeatedMaterial, ShadowCase.GlassSurface)) {
+                val actual = profile(case)
+                for (i in actual.indices) assertEquals("$theme $case sample=$i", single[i], actual[i], 2f / 255f)
             }
         }
     }

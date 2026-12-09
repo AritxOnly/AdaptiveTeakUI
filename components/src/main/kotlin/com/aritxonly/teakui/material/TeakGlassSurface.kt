@@ -2,8 +2,11 @@
 
 package com.aritxonly.teakui.material
 
+import com.aritxonly.teakui.color.colorMaterialTouchLight
 import com.aritxonly.teakui.consumeSystemMaterial
 import com.aritxonly.teakui.requestsInteractiveSystemMaterial
+import com.aritxonly.teakui.requestsSystemMaterial
+import com.aritxonly.teakui.systemMaterialShadow
 import com.aritxonly.teakui.LocalTeakThemeMode
 import com.aritxonly.teakui.ThemeMode
 
@@ -12,7 +15,6 @@ import com.aritxonly.teakui.theme.LocalTeakControlEmphasis
 import com.aritxonly.teakui.theme.LocalTeakContentColors
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.background
-import com.aritxonly.teakui.chrome.LocalProgressiveTopBarMaterialHosted
 import com.aritxonly.teakui.chrome.topBarMaterialAlphaProvider
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -75,7 +77,8 @@ fun TeakGlassSurface(
 ) {
     val surfaceModifier = modifier.consumeSystemMaterial(motionEnabled = !com.aritxonly.teakui.theme.TeakUiStyle.isClassic)
     if (LocalTeakThemeMode.current == ThemeMode.Color && !com.aritxonly.teakui.theme.TeakUiStyle.isClassic) {
-        ColorGlassSurface(surfaceModifier, shape, tint, tintStyle, materialAlpha, contentAlignment, content)
+        val litModifier = if (modifier.requestsInteractiveSystemMaterial()) surfaceModifier.colorMaterialTouchLight(shape) else surfaceModifier
+        ColorGlassSurface(litModifier, shape, tint, tintStyle, materialAlpha, contentAlignment, content)
         return
     }
     val advancedMaterial = LocalTeakMaterialSpec.current
@@ -112,8 +115,12 @@ fun TeakGlassSurface(
     }
     val flatColor = flatBackgroundColor
         ?: top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainer
+    // 消费材质标记的表面接管外框；按钮和导航已有自己的外框时，内部底片不再画第二次。
+    val frame = if (modifier.requestsSystemMaterial()) {
+        surfaceModifier.systemMaterialShadow(shape, materialAlpha, materialAlphaProvider)
+    } else surfaceModifier
     Box(
-        modifier = surfaceModifier.clip(shape),
+        modifier = frame.clip(shape),
         contentAlignment = contentAlignment,
     ) {
         if (flatBackgroundAlpha > 0f) {
@@ -193,8 +200,6 @@ fun TeakGlassIconButton(
         return
     }
     val interactionSource = remember { MutableInteractionSource() }
-    val isDark = MaterialTheme.colorScheme.onSurface.luminance() > 0.5f
-
     val fineTuning = LocalTeakMaterialSpec.current.fineTuning
     val controlRecipe = remember(recipe, fineTuning) {
         (recipe ?: TeakGlassRecipes.floatingNavigation(fineTuning)).copy(surfaceRole = GlassSurfaceRole.Control)
@@ -205,18 +210,9 @@ fun TeakGlassIconButton(
     // Match floating navigation: elevation belongs to the outer frame, not the glass clip.
     Box(
         modifier = modifier.consumeSystemMaterial(motionEnabled = enabled)
+            .then(if (nativeMotion && enabled) Modifier.colorMaterialTouchLight(TeakGlassDefaults.Shape) else Modifier)
             .size(size)
-            .teakGlassShadow(
-                shape = TeakGlassDefaults.Shape,
-                isDark = isDark,
-                alpha = materialAlpha,
-                alphaProvider = materialAlphaProvider,
-                profile = if (LocalTeakControlEmphasis.current) {
-                    if (LocalProgressiveTopBarMaterialHosted.current) TeakGlassShadowProfile.ContentTopBarControl
-                    else TeakGlassShadowProfile.ContentControl
-                } else if (LocalProgressiveTopBarMaterialHosted.current) TeakGlassShadowProfile.TopBarControl
-                    else TeakGlassShadowProfile.Standard,
-            )
+            .teakGlassControlShadow(TeakGlassDefaults.Shape, materialAlpha, materialAlphaProvider)
             .then(if (nativeMotion) Modifier else Modifier.miuixControlFeedback(enabled = enabled,
                 shape = TeakGlassDefaults.Shape, overlay = !colorMode)),
     ) {

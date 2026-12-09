@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.LocalIndication
 import com.aritxonly.teakui.LocalTeakThemeMode
 import com.aritxonly.teakui.ThemeMode
+import com.aritxonly.teakui.color.colorMaterialTouchLight
 import com.aritxonly.teakui.consumeSystemMaterial
 import com.aritxonly.teakui.requestsInteractiveSystemMaterial
 import com.aritxonly.teakui.material.miuixControlFeedback
@@ -66,6 +67,7 @@ fun TeakGlassButton(
     val nativeMotion = colorMode && modifier.requestsInteractiveSystemMaterial()
     Box(
         modifier = modifier.consumeSystemMaterial(motionEnabled = colorMode && enabled)
+            .then(if (nativeMotion && enabled) Modifier.colorMaterialTouchLight(shape) else Modifier)
             .teakGlassShadow(shape, isDark = MaterialTheme.colorScheme.onSurface.luminance() > 0.5f)
             .then(if (nativeMotion) Modifier else Modifier.miuixControlFeedback(enabled, shape, overlay = !colorMode)),
         propagateMinConstraints = true,
