@@ -20,7 +20,6 @@ interface PageRenderer {
     val body: androidx.compose.ui.text.TextStyle @Composable get
     @Composable fun CustomPage(title: String, scroll: com.aritxonly.teakui.TeakPageScroll?, back: (() -> Unit)?, content: @Composable (androidx.compose.foundation.layout.PaddingValues) -> Unit,
         background: @Composable () -> Unit = {})
-    @Composable fun Theme(dark: Boolean, content: @Composable () -> Unit)
     @Composable fun Page(title: String, back: (() -> Unit)?, dock: @Composable () -> Unit, overlays: @Composable () -> Unit, action: com.aritxonly.teakui.TeakBarAction?, segments: com.aritxonly.teakui.TeakHeaderSegments?, listState: androidx.compose.foundation.lazy.LazyListState?, content: LazyListScope.() -> Unit,
         background: @Composable () -> Unit = {}, edgeToEdgeContent: Boolean = false)
 }
@@ -40,6 +39,7 @@ interface NavigationRenderer {
     @Composable fun Segment(labels: List<String>, selected: Int, select: (Int) -> Unit,
         modifier: androidx.compose.ui.Modifier, material: Boolean, position: androidx.compose.runtime.State<Float>?, overflowSlots: Int?)
 
+    @Composable fun AdaptiveDock(items: List<com.aritxonly.teakui.AdaptiveDockItem>, selected: String, select: (String) -> Unit, modifier: androidx.compose.ui.Modifier, selectedColor: androidx.compose.ui.graphics.Color, action: (@Composable () -> Unit)?)
     @Composable fun Rail(tabs: List<TeakTab>, selected: String, select: (String) -> Unit, action: TeakAction?)
     @Composable fun Dock(tabs: List<TeakTab>, selected: String, select: (String) -> Unit, action: TeakAction?)
 }

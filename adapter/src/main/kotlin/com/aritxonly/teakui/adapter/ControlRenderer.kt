@@ -6,9 +6,10 @@ import com.aritxonly.teakui.PresetButton
 
 @ThemeImplementation
 interface ControlRenderer {
+    @Composable fun MenuItem(text: String, onClick: () -> Unit, enabled: Boolean, selected: Boolean, contentColor: androidx.compose.ui.graphics.Color?)
     @Composable fun Loading(modifier: Modifier)
     @Composable fun Refresh(refreshing: Boolean, onRefresh: () -> Unit, content: @Composable () -> Unit)
-    @Composable fun OverlayHost(content: @Composable () -> Unit)
+    @Composable fun OverlayHost(containerColor: androidx.compose.ui.graphics.Color?, content: @Composable () -> Unit)
     @Composable fun IconAction(onClick: () -> Unit, enabled: Boolean, content: @Composable () -> Unit)
     @Composable fun Button(label: String, click: () -> Unit, modifier: Modifier, enabled: Boolean)
     @Composable fun Check(checked: Boolean, change: (Boolean) -> Unit, modifier: Modifier)

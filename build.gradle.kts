@@ -5,3 +5,5 @@ plugins {
     alias(libs.plugins.composeCompiler) apply false
 }
 
+
+subprojects { group = "com.aritxonly.teakui" }

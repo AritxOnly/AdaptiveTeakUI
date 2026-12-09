@@ -12,11 +12,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.layout.onSizeChanged
-import com.aritxonly.teak.common.chrome.*
-import com.aritxonly.teak.common.material.TeakGlassFloatingActionButton
-import com.aritxonly.teak.common.navigation.*
-import com.aritxonly.teak.common.settings.*
-import com.aritxonly.teak.common.theme.TeakTheme
+import com.aritxonly.teakui.chrome.*
+import com.aritxonly.teakui.material.TeakGlassFloatingActionButton
+import com.aritxonly.teakui.navigation.*
+import com.aritxonly.teakui.settings.*
 import com.aritxonly.teakui.TeakTab
 import com.aritxonly.teakui.TeakAction
 import com.aritxonly.teakui.ActionTone
@@ -36,16 +35,6 @@ object HyperAdapter : ThemeAdapter, com.aritxonly.teakui.TeakFormControls by Hyp
         com.aritxonly.teakui.TeakColors(it.primary, it.surfaceContainer, it.onBackground, it.onBackgroundVariant)
     }
     override val body: androidx.compose.ui.text.TextStyle @Composable get() = MiuixTheme.textStyles.main
-
-    @Composable override fun Theme(dark: Boolean, content: @Composable () -> Unit) {
-        val light = remember { hyperLightColors() }
-        val night = remember { hyperDarkColors() }
-        TeakTheme(
-            dark = dark, lightColors = light, darkColors = night,
-            materialColors = remember(dark) { appMaterialColors(dark, if (dark) night else light) },
-            content = content,
-        )
-    }
 
     @Composable override fun CustomPage(title: String, scroll: TeakPageScroll?, back: (() -> Unit)?, content: @Composable (PaddingValues) -> Unit,
         background: @Composable () -> Unit) {
@@ -124,11 +113,28 @@ object HyperAdapter : ThemeAdapter, com.aritxonly.teakui.TeakFormControls by Hyp
     @Composable override fun Input(title: String, value: String, change: (String) -> Unit) =
         TextField(value = value, onValueChange = change, label = title, modifier = Modifier.fillMaxWidth())
 
+    @Composable override fun AdaptiveDock(items: List<com.aritxonly.teakui.AdaptiveDockItem>, selected: String,
+        select: (String) -> Unit, modifier: Modifier, selectedColor: androidx.compose.ui.graphics.Color,
+        action: (@Composable () -> Unit)?) {
+        Row(modifier, horizontalArrangement = Arrangement.spacedBy(TeakFloatingTabBarDefaults.DetachedSpacing),
+            verticalAlignment = Alignment.CenterVertically) {
+            val mapped = items.map {
+                TeakFloatingTabItem(it.key, it.label,
+                    com.aritxonly.teakui.icons.rememberAntialiasedIconPainter(rememberVectorPainter(it.selectedIcon)),
+                    com.aritxonly.teakui.icons.rememberAntialiasedIconPainter(rememberVectorPainter(it.icon)),
+                    it.enabled, it.iconScale, it.badge)
+            }
+            TeakFloatingTabBar(mapped, selected, { select(it.key) }, Modifier.weight(1f, fill = false),
+                layout = TeakFloatingTabLayout.Stacked, selectedContentColor = selectedColor)
+            if (action != null) action()
+        }
+    }
+
     @Composable override fun Rail(tabs: List<TeakTab>, selected: String, select: (String) -> Unit, action: TeakAction?) {
         Column(Modifier.systemBarsPadding().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val items = tabs.map {
-                val painter = com.aritxonly.teak.common.icons.rememberAntialiasedIconPainter(rememberVectorPainter(it.icon))
+                val painter = com.aritxonly.teakui.icons.rememberAntialiasedIconPainter(rememberVectorPainter(it.icon))
                 TeakFloatingTabItem(it.key, it.label, painter, painter)
             }
             TeakNavigationRail(items, selected, { select(it.key) })
@@ -137,19 +143,9 @@ object HyperAdapter : ThemeAdapter, com.aritxonly.teakui.TeakFormControls by Hyp
     }
 
     @Composable override fun Dock(tabs: List<TeakTab>, selected: String, select: (String) -> Unit, action: TeakAction?) {
-        Row(Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            val items = tabs.map {
-                val painter = com.aritxonly.teak.common.icons.rememberAntialiasedIconPainter(rememberVectorPainter(it.icon))
-                TeakFloatingTabItem(it.key, it.label, painter, painter)
-            }
-            TeakFloatingTabBar(
-                items, selected, { select(it.key) }, Modifier.weight(1f, fill = false),
-                layout = TeakFloatingTabLayout.Stacked,
-                selectedContentColor = MiuixTheme.colorScheme.onSurface,
-            )
-            if (action != null) DetachedAction(action)
-        }
+        AdaptiveDock(tabs.map { com.aritxonly.teakui.AdaptiveDockItem(it.key, it.label, it.icon) },
+            selected, select, Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
+            Color.Unspecified, action?.let { { DetachedAction(it) } })
     }
 
     @Composable private fun DetachedAction(action: TeakAction) {

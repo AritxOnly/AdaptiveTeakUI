@@ -121,3 +121,33 @@ private fun MaterialBlurSpec.toMaterialBlurStyle(): MaterialBlurStyle = Material
         MaterialBlurBlendMode.GlowColorDodge -> MaterialBlendMode.GlowColorDodge
     },
 )
+
+/** 在正文之后叠加独立录制的顶栏，透明区域继续显示正文。 */
+@Composable
+fun rememberCombinedColorBackdrop(first: Backdrop?, second: Backdrop?): Backdrop? =
+    remember(first, second) {
+        when {
+            first == null -> second
+            second == null -> first
+            else -> object : Backdrop {
+                override val isCoordinatesDependent get() = first.isCoordinatesDependent || second.isCoordinatesDependent
+                override val offsetResidualX get() = first.offsetResidualX
+                override val offsetResidualY get() = first.offsetResidualY
+                override fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBackdrop(
+                    density: androidx.compose.ui.unit.Density,
+                    coordinates: androidx.compose.ui.layout.LayoutCoordinates?,
+                    layerBlock: (androidx.compose.ui.graphics.GraphicsLayerScope.() -> Unit)?,
+                    downscaleFactor: Int,
+                ) {
+                    with(first) { drawBackdrop(density, coordinates, layerBlock, downscaleFactor) }
+                    with(second) { drawBackdrop(density, coordinates, layerBlock, downscaleFactor) }
+                }
+            }
+        }
+    }
+
+@Composable
+fun rememberColorOverlayBackdrop(): LayerBackdrop? {
+    if (!LocalCouiBlurEnabled.current || !isRuntimeShaderSupported()) return null
+    return rememberLayerBackdrop { drawContent() }
+}

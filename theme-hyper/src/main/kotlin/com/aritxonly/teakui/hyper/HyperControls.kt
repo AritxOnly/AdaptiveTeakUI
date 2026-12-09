@@ -1,6 +1,7 @@
 package com.aritxonly.teakui.hyper
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.state.ToggleableState
 import com.aritxonly.teakui.adapter.*
@@ -10,14 +11,21 @@ import com.aritxonly.teakui.PresetButtonColors
 import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.basic.*
 import androidx.compose.foundation.layout.*
-import com.aritxonly.teak.common.modal.MiuixDialog
+import com.aritxonly.teakui.modal.MiuixDialog
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import com.aritxonly.teak.common.modal.MiuixBottomSheet
+import com.aritxonly.teakui.modal.MiuixBottomSheet
 
 @ThemeImplementation
 internal object HyperControls : ControlRenderer, OverlayRenderer {
-    @Composable override fun OverlayHost(content: @Composable () -> Unit) {
-        Scaffold(contentWindowInsets = WindowInsets(0, 0, 0, 0)) { content() }
+    @Composable override fun MenuItem(text: String, onClick: () -> Unit, enabled: Boolean, selected: Boolean, contentColor: Color?) {
+        top.yukonga.miuix.kmp.glass.GlassPopupItem(
+            text = text, onClick = onClick, enabled = enabled, selected = selected,
+            contentColor = contentColor ?: top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onSurfaceContainer,
+        )
+    }
+
+    @Composable override fun OverlayHost(containerColor: Color?, content: @Composable () -> Unit) {
+        Scaffold(containerColor = containerColor ?: MiuixTheme.colorScheme.surface, contentWindowInsets = WindowInsets(0, 0, 0, 0)) { content() }
     }
 
     @Composable override fun IconAction(onClick: () -> Unit, enabled: Boolean, content: @Composable () -> Unit) =

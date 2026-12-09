@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.aritxonly.teakui"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
@@ -27,7 +27,12 @@ kotlin {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     api(project(":adapter"))
+    api(project(":components"))
+    implementation(libs.coui.ui)
+    implementation(libs.coui.preference)
+    implementation(libs.coui.blur)
     implementation(project(":theme-hyper"))
     implementation(project(":theme-color"))
 }

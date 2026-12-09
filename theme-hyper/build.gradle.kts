@@ -4,8 +4,8 @@ plugins {
 }
 
 android {
-    namespace = "com.aritxonly.teak.common"
-    compileSdk = 37
+    namespace = "com.aritxonly.teakui.hyper"
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
@@ -30,6 +30,7 @@ kotlin {
 dependencies {
     testImplementation("junit:junit:4.13.2")
     implementation(project(":adapter"))
+    implementation(project(":components"))
     // 原组件的厂商类型只在 Hyper 实现内可见。
     implementation(libs.compose.runtime)
     implementation(libs.compose.foundation)

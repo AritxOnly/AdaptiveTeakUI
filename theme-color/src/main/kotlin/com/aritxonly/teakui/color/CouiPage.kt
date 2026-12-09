@@ -138,7 +138,6 @@ fun CouiPageScaffold(
         modifier = modifier,
         topBar = {
             CompositionLocalProvider(
-                LocalToolbarMaterial provides true,
                 LocalPageBackdrop provides backdrop,
                 LocalMaterialBackdrop provides materialBackdrop,
             ) {
@@ -294,18 +293,22 @@ fun CouiPageTopBar(
     bottomContent: @Composable () -> Unit = {},
 ) {
     val colors = COUITheme.colorScheme
+    val glowBackdrop = if (backdrop != null) rememberColorOverlayBackdrop() else null
+    val foregroundBackdrop = rememberMaterialBackdropProvider(rememberCombinedColorBackdrop(backdrop, glowBackdrop))
     // A transparent bar with a glow suppresses the divider like COUI 17; a null glow keeps a solid bar.
     val barColor = if (backdrop != null) Color.Transparent else colors.backgroundWithCard
     val glow: (@Composable BoxScope.() -> Unit)? = if (backdrop != null) {
         {
-            TopAppBarGlow(
-                backdrop = backdrop,
-                scrollOffsetPx = if (style == CouiTopBarStyle.Small || (wide && style == CouiTopBarStyle.Large))
-                    pinnedGlowOffsetPx(scrollBehavior) else scrollBehavior.glowScrollOffsetPx(),
-                isDark = colors.isDark,
-                baseColor = colors.backgroundWithCard,
-                enabled = true,
-            )
+            Box(Modifier.fillMaxSize().then(if (glowBackdrop != null) Modifier.layerBackdrop(glowBackdrop) else Modifier)) {
+                TopAppBarGlow(
+                    backdrop = backdrop,
+                    scrollOffsetPx = if (style == CouiTopBarStyle.Small || (wide && style == CouiTopBarStyle.Large))
+                        pinnedGlowOffsetPx(scrollBehavior) else scrollBehavior.glowScrollOffsetPx(),
+                    isDark = colors.isDark,
+                    baseColor = colors.backgroundWithCard,
+                    enabled = true,
+                )
+            }
         }
     } else {
         null
@@ -321,37 +324,39 @@ fun CouiPageTopBar(
             }
         }
     }
-    if (style == CouiTopBarStyle.Small || (wide && style == CouiTopBarStyle.Large)) {
-        SmallTopAppBar(
-            title = title,
-            modifier = modifier,
-            subtitle = subtitle,
-            color = barColor,
-            scrollBehavior = scrollBehavior,
-            glow = glow,
-            navigationIcon = navigationIcon,
-            actions = actions,
-            bottomContent = bottomContent,
-        )
-    } else {
-        // The settings home bar keeps the default title morph, so the small title stays pinned.
-        val home = style == CouiTopBarStyle.SettingsHome
-        TopAppBar(
-            title = title,
-            modifier = modifier,
-            subtitle = subtitle,
-            color = barColor,
-            scrollBehavior = scrollBehavior,
-            expandedHeight = if (home) 116.dp else TopAppBarDefaults.ExpandedHeight,
-            largeTitleFontSize = if (home) 40.sp else TopAppBarDefaults.largeTitleFontSize(),
-            titlePadding = if (home) 24.dp else Dp.Unspecified,
-            largeTitleBottomMargin = if (home) 18.dp else Dp.Unspecified,
-            glow = glow,
-            navigationIcon = navigationIcon,
-            actions = actions,
-            searchState = searchState,
-            bottomContent = bottomContent,
-        )
+    CompositionLocalProvider(LocalMaterialBackdrop provides foregroundBackdrop) {
+        if (style == CouiTopBarStyle.Small || (wide && style == CouiTopBarStyle.Large)) {
+            SmallTopAppBar(
+                title = title,
+                modifier = modifier,
+                subtitle = subtitle,
+                color = barColor,
+                scrollBehavior = scrollBehavior,
+                glow = glow,
+                navigationIcon = navigationIcon,
+                actions = actions,
+                bottomContent = bottomContent,
+            )
+        } else {
+            // The settings home bar keeps the default title morph, so the small title stays pinned.
+            val home = style == CouiTopBarStyle.SettingsHome
+            TopAppBar(
+                title = title,
+                modifier = modifier,
+                subtitle = subtitle,
+                color = barColor,
+                scrollBehavior = scrollBehavior,
+                expandedHeight = if (home) 116.dp else TopAppBarDefaults.ExpandedHeight,
+                largeTitleFontSize = if (home) 40.sp else TopAppBarDefaults.largeTitleFontSize(),
+                titlePadding = if (home) 24.dp else Dp.Unspecified,
+                largeTitleBottomMargin = if (home) 18.dp else Dp.Unspecified,
+                glow = glow,
+                navigationIcon = navigationIcon,
+                actions = actions,
+                searchState = searchState,
+                bottomContent = bottomContent,
+            )
+        }
     }
 }
 

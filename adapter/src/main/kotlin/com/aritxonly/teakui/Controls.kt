@@ -2,6 +2,7 @@
 package com.aritxonly.teakui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import com.aritxonly.teakui.adapter.*
 
@@ -44,8 +45,21 @@ fun TeakPullToRefresh(refreshing: Boolean, onRefresh: () -> Unit, content: @Comp
     LocalThemeAdapter.current.Refresh(refreshing, onRefresh, content)
 
 @Composable
-fun TeakOverlayHost(content: @Composable () -> Unit) = LocalThemeAdapter.current.OverlayHost(content)
+fun TeakOverlayHost(content: @Composable () -> Unit) = LocalThemeAdapter.current.OverlayHost(null, content)
+
+@Composable
+fun TeakOverlayHost(containerColor: Color, content: @Composable () -> Unit) =
+    LocalThemeAdapter.current.OverlayHost(containerColor, content)
 
 @Composable
 fun TeakIconButton(onClick: () -> Unit, enabled: Boolean = true, content: @Composable () -> Unit) =
     LocalThemeAdapter.current.IconAction(onClick, enabled, content)
+
+@Composable
+fun TeakMenuItem(
+    text: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    selected: Boolean = false,
+    contentColor: Color? = null,
+) = LocalThemeAdapter.current.MenuItem(text, onClick, enabled, selected, contentColor)

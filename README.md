@@ -26,13 +26,14 @@ TeakUITheme(mode = ThemeMode.Hyper) {
 | --- | --- |
 | adapter | 公开组件、作用域和稳定值类型。实现主题通过需要 opt-in 的 Page、Preference、Control、Navigation 和 Overlay 接口接入 |
 | teakui | 装配内置实现与设备策略，应用的唯一入口 |
-| theme-hyper | bdFun 的渐进顶栏、柔光玻璃、下拉、浮动导航，以及同源 Deadliner 弹层和控件 |
+| components | 可组合的页面骨架、顶栏、玻璃表面、导航、菜单、设置和弹层，包含共享图标资源 |
+| theme-hyper | 把 Hyper 的组件接口接到柔光玻璃、渐进顶栏及 Miuix 控件 |
 | theme-color | COUI 2.1.0 的主题、偏好项、凝光顶栏、悬浮底栏、侧栏、对话框和底部面板 |
 | catalog | 使用公共 API 的 Android 示例，无网络账户和后端依赖 |
 
 嵌入业务列表时，`TeakForm` 提供原生分组卡片、设置入口、下拉选项、单选、复选、开关、滑杆和单行输入。业务页可将已有列表状态传给 `TeakListPage`，通过 `TeakPullToRefresh` 接入刷新动作，在双栏窗口中单独使用 `TeakNavigationRail`。
 
-列表入口 `TeakListPage` 和 `TeakSettingsPage` 自动关联滚动状态。自定义布局可用 `TeakPage(title, scroll = teakScroll(listState)) { padding -> … }` 并将同一状态及留白交给内容。两个主题统一使用 bdFun 的 Hyper 蓝（#3482FF），Color 使用 COUI 官方单色主题生成配套色。Hyper 底栏的图标在上、文字在下，有色独立按钮使用 onPrimary 前景色。浅色页面与分组底色分别为 #F3F3F3 和 #FFFFFF，深色分别为 #000000 和 #242424。bdFun 设置分类图标和颜色来自原应用的 settings-seperation.json。列表页和设置页的 topBarAction 提供随主题呈现的顶部操作。Hyper 顶部操作区在回顶时回到平面态，页面只录制内容，浮层和底栏在录制层之外采样。Color 使用 COUI 的 `TopAppBarGlow`。固定顶栏从列表的实际位置计算凝光强度，折叠顶栏使用官方的 `glowScrollOffsetPx()`。分段顶栏先绘制页面凝光，中央 Segment 轨道和两侧工具按钮在它上面共用 COUI 的 materialPanel 底色、边缘光与外阴影。选中框在轨道之上单独绘制。
+列表入口 `TeakListPage` 和 `TeakSettingsPage` 自动关联滚动状态。自定义布局可用 `TeakPage(title, scroll = teakScroll(listState)) { padding -> … }` 并将同一状态及留白交给内容。两个主题统一使用 bdFun 的 Hyper 蓝（#3482FF），Color 使用 COUI 官方单色主题生成配套色。Hyper 底栏的图标在上、文字在下，有色独立按钮使用 onPrimary 前景色。浅色页面与分组底色分别为 #F3F3F3 和 #FFFFFF，深色分别为 #000000 和 #242424。bdFun 设置分类图标和颜色来自原应用的 settings-seperation.json。列表页和设置页的 topBarAction 提供随主题呈现的顶部操作。Hyper 顶部操作区在回顶时回到平面态，页面只录制内容，浮层和底栏在录制层之外采样。Color 使用 COUI 的 `TopAppBarGlow`。固定顶栏从列表的实际位置计算凝光强度，折叠顶栏使用官方的 `glowScrollOffsetPx()`。分段顶栏先绘制页面凝光，中央 Segment 轨道和两侧工具按钮在它上面共用 COUI FloatingToolbar 的背景材质和外阴影。选中框在轨道之上单独绘制。
 
 `TeakNavigationScaffold` 按当前窗口宽度选择底栏或侧栏，`TeakTabBar` 可用于明确需要底栏的页面。独立动作使用 `TeakAction`，可省略，可选择 Neutral 或 Accent。设置与表单提供 Toggle、Picker、NavigationRow、ValueRow、TextField 以及独立开关、复选、按钮与滑杆。页面的 `overlays` 插槽承载 `TeakAlert` 和 `TeakSheet`。
 
@@ -47,7 +48,7 @@ TeakSegmentedBar(labels, selected, onSelect, maxDisplay = 3.toSegmentMaxDisplayN
 Box(Modifier.size(48.dp).systemMaterial(), contentAlignment = Alignment.Center) { icon() }
 ```
 
-将 `modifier = Modifier.systemMaterial()` 传给 `TeakHeaderSegments` 即可在页面顶栏启用。省略时使用平面分段控件。默认完整展示所有选项。用 `3.toSegmentMaxDisplayNumber()` 设置上限，支持任意正奇数。已有的 `SegmentMaxDisplay.Three` 等写法仍可使用。选项总数可以是偶数。设置上限后，选项数超过上限时，两个主题共用 bdFun 的布局、边缘提示、拖动与吸附，可用 `position` 关联连续翻页位置。此时 Color 使用 COUI 的选中框与文字配色。完整展示时 Color 使用官方 SegmentButton。Hyper 的顶栏和底栏可采样背后的页面，录制中的列表内容使用主题回退表面。COUI 的普通容器在浮层槽位读取页面录制层，应用官方悬浮工具栏的模糊和混色配方。录制层内部使用主题回退底色。顶栏 Segment 和左右工具按钮在已绘制的凝光背景上共用 materialPanel。新增主题通过 `MaterialRenderer` 实现普通容器材质，并在分段控件中处理同一请求。
+将 `modifier = Modifier.systemMaterial()` 传给 `TeakHeaderSegments` 即可在页面顶栏启用。省略时使用平面分段控件。默认完整展示所有选项。用 `3.toSegmentMaxDisplayNumber()` 设置上限，支持任意正奇数。已有的 `SegmentMaxDisplay.Three` 等写法仍可使用。选项总数可以是偶数。设置上限后，选项数超过上限时，两个主题共用 bdFun 的布局、边缘提示、拖动与吸附，可用 `position` 关联连续翻页位置。此时 Color 使用 COUI 的选中框与文字配色。完整展示时 Color 使用官方 SegmentButton。Hyper 的顶栏和底栏可采样背后的页面，录制中的列表内容使用主题回退表面。COUI 的普通容器在浮层槽位读取页面录制层，应用官方悬浮工具栏的模糊和混色配方。录制层内部使用主题回退底色。顶栏 Segment 和左右工具按钮共用 COUI FloatingToolbar 的混色与阴影，采样正文叠加凝光后的画面。新增主题通过 `MaterialRenderer` 实现普通容器材质，并在分段控件中处理同一请求。
 
 整数转换同时支持常量和运行时数据。Catalog 已在调用模块启用 Kotlin 编译检查。其他 Android 模块使用相同的构建配置即可在编译时拒绝偶数、零和负数常量：
 
@@ -76,7 +77,7 @@ TeakAlert(
 
 ## 运行 Demo
 
-使用 JDK 21、Android SDK 37 和 Build Tools 37.0.0。从本仓库根目录执行：
+使用 JDK 21、Android SDK 37.2 和 Build Tools 37.0.0。从本仓库根目录执行：
 
 ```sh
 python3 tools/setup-miuix.py
@@ -84,7 +85,7 @@ python3 tools/setup-miuix.py
 ./gradlew :catalog:installDebug
 ```
 
-准备 Miuix 的脚本也接受 `--source /path/to/pinned-snapshot`。Gradle 也支持通过 `MIUIX_SOURCE` 指向现成的固定快照。Demo 的 applicationId 是 `com.aritxonly.teakui.catalog`。
+必须先准备含补丁的 Miuix 快照，缺失时构建不会回退到 Maven。准备 Miuix 的脚本也接受 `--source /path/to/pinned-snapshot`。Gradle 也支持通过 `MIUIX_SOURCE` 指向现成的固定快照。Demo 的 applicationId 是 `com.aritxonly.teakui.catalog`。
 
 | Demo 入口 | 可体验内容 |
 | --- | --- |
@@ -120,3 +121,5 @@ python3 tools/check-deadliner-pages.py ../Deadliner
 - Color 依赖 Maven Central 的 COUI 2.1.0。页面和材质桥接参考官方 `2a6ac547` 示例，随项目保留 Apache 2.0 许可证。[官方脚手架](https://github.com/suqi8/coui/blob/2a6ac5478295fee5f086f66da18f5ef770dd430f/.claude/skills/coui-app/references/scaffold.md) · [许可证](theme-color/COUI-LICENSE)
 - 仓库沿用 bdFun 的 GPLv3 许可证。[LICENSE](LICENSE)
 
+
+Miuix 固定于 compose-miuix-ui 的 `bc1024d78a154f5167efff262ae5ed66264c481e`（Apache-2.0）。`tools/setup-miuix.py` 在固定源码上应用 `tools/miuix-patches/` 中的导航、玻璃弹层补丁以及脚本中的下拉刷新几何补丁；这些修改与 bdFun 共用。升级上游时应重新核对补丁与许可证。`--target` 可指定输出目录，供组合构建宿主复用同一份脚本和补丁。

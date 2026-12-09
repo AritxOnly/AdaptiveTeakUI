@@ -1,0 +1,27 @@
+name: Build and test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - run: sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0'
+      - run: python3 tools/setup-miuix.py
+      - uses: gradle/actions/setup-gradle@v4
+      - run: python3 -m unittest discover -s tools/icons -p 'test_*.py'
+      - run: ./gradlew :catalog:assembleDebug :teakui:assembleDebug :components:testDebugUnitTest :theme-hyper:testDebugUnitTest :theme-color:testDebugUnitTest :adapter:testDebugUnitTest :teakui:testDebugUnitTest :segment-compiler:test --stacktrace

@@ -7,12 +7,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teak.common.chrome.LocalTopBarScrollProgress
-import com.aritxonly.teak.common.chrome.LocalTopBarButtonMaterialProgress
-import com.aritxonly.teak.common.material.*
-import com.aritxonly.teak.common.navigation.ScrollableSegment
-import com.aritxonly.teak.common.navigation.AdaptiveScrollableTabs
-import com.aritxonly.teak.common.navigation.ImmersiveTextTabRow
+import com.aritxonly.teakui.chrome.LocalTopBarScrollProgress
+import com.aritxonly.teakui.chrome.LocalTopBarButtonMaterialProgress
+import com.aritxonly.teakui.material.*
+import com.aritxonly.teakui.navigation.ScrollableSegment
+import com.aritxonly.teakui.navigation.AdaptiveScrollableTabs
+import com.aritxonly.teakui.navigation.ImmersiveTextTabRow
 import com.aritxonly.teakui.adapter.MaterialRenderer
 import com.aritxonly.teakui.adapter.ThemeImplementation
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -20,7 +20,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 private fun materialProgress(): Float {
     val scroll = LocalTopBarScrollProgress.current ?: return 1f
-    return maxOf(scroll, LocalTopBarButtonMaterialProgress.current).coerceIn(0f, 1f)
+    return maxOf(scroll, LocalTopBarButtonMaterialProgress.current.value).coerceIn(0f, 1f)
 }
 
 @ThemeImplementation

@@ -7,6 +7,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.Constraints
 import com.aritxonly.teakui.*
 import com.aritxonly.teakui.adapter.*
 import io.github.suqi8.coui.kmp.basic.*
@@ -24,11 +29,6 @@ object ColorAdapter : ThemeAdapter, com.aritxonly.teakui.TeakFormControls by Col
         com.aritxonly.teakui.TeakColors(it.primary, it.backgroundWithCard, it.labelPrimary, it.labelSecondary)
     }
     override val body: androidx.compose.ui.text.TextStyle @Composable get() = COUITheme.textStyles.bodyM
-
-    @Composable override fun Theme(dark: Boolean, content: @Composable () -> Unit) {
-        val accent = remember { COUIThemeColor.fromColor(TeakPalette.HyperBlue) }
-        COUITheme(colors = if (dark) darkColorScheme(accent) else lightColorScheme(accent), content = content)
-    }
 
     @Composable override fun CustomPage(title: String, scroll: TeakPageScroll?, back: (() -> Unit)?, content: @Composable (PaddingValues) -> Unit,
         background: @Composable () -> Unit) {
@@ -70,6 +70,29 @@ object ColorAdapter : ThemeAdapter, com.aritxonly.teakui.TeakFormControls by Col
     @Composable override fun Input(title: String, value: String, change: (String) -> Unit) =
         TextField(value = value, onValueChange = change, label = title, modifier = Modifier.fillMaxWidth())
 
+    @Composable override fun AdaptiveDock(items: List<com.aritxonly.teakui.AdaptiveDockItem>, selected: String,
+        select: (String) -> Unit, modifier: Modifier, selectedColor: androidx.compose.ui.graphics.Color,
+        action: (@Composable () -> Unit)?) {
+        val defaults = FloatingNavigationBarDefaults
+        val capsuleWidth = defaults.HorizontalPadding * 2 + defaults.ItemMaxWidth * items.size +
+            defaults.ItemSpacing * (items.size - 1).coerceAtLeast(0)
+        Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically) {
+            ColorDockTrack(Modifier.weight(1f, fill = false)) {
+                    FloatingNavigationBar(modifier = Modifier.width(capsuleWidth),
+                        horizontalOutSidePadding = 0.dp, defaultWindowInsetsPadding = false) {
+                        items.forEach { tab ->
+                            FloatingNavigationBarItem(selected == tab.key, { select(tab.key) },
+                                if (selected == tab.key) tab.selectedIcon else tab.icon, tab.label,
+                                enabled = tab.enabled, badge = tab.badge?.let { if (it == "99+") 100 else it.toIntOrNull() ?: 0 },
+                                colors = defaults.itemColors(selectedColor = if (selectedColor == androidx.compose.ui.graphics.Color.Unspecified) COUITheme.colorScheme.primary else selectedColor))
+                        }
+                    }
+            }
+            if (action != null) action()
+        }
+    }
+
     @Composable override fun Rail(tabs: List<TeakTab>, selected: String, select: (String) -> Unit, action: TeakAction?) {
         NavigationRail(header = if (action == null) null else { { DetachedAction(action) } }) {
             tabs.forEach { tab -> NavigationRailItem(selected == tab.key, { select(tab.key) }, tab.icon, tab.label) }
@@ -78,21 +101,16 @@ object ColorAdapter : ThemeAdapter, com.aritxonly.teakui.TeakFormControls by Col
 
     @Composable override fun Dock(tabs: List<TeakTab>, selected: String, select: (String) -> Unit, action: TeakAction?) {
         val defaults = FloatingNavigationBarDefaults
-        val capsuleWidth = defaults.HorizontalPadding * 2 + defaults.ItemMaxWidth * tabs.size +
-            defaults.ItemSpacing * (tabs.size - 1)
-        val accessoryWidth = if (action == null) 0.dp else defaults.ExpansionSlotSize + defaults.ExpansionSpacing
-        Box(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            // COUI 在窄屏将胶囊和附件分置容器两端，用组合的实际宽度保持官方附件间距。
-            FloatingNavigationBar(
-                modifier = Modifier.width(capsuleWidth + accessoryWidth),
-                horizontalOutSidePadding = 0.dp,
-                defaultWindowInsetsPadding = false,
-                expansion = action?.let { { DetachedAction(it) } },
-            ) {
-                tabs.forEach { tab -> FloatingNavigationBarItem(selected == tab.key, { select(tab.key) }, tab.icon, tab.label) }
+        val width = defaults.HorizontalPadding * 2 + defaults.ItemMaxWidth * tabs.size +
+            defaults.ItemSpacing * (tabs.size - 1).coerceAtLeast(0) +
+            if (action == null) 0.dp else defaults.ExpansionSlotSize + defaults.ExpansionSpacing
+        Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
+            contentAlignment = Alignment.Center) {
+            ColorDockTrack {
+                FloatingNavigationBar(modifier = Modifier.width(width), horizontalOutSidePadding = 0.dp,
+                    defaultWindowInsetsPadding = false, expansion = action?.let { { DetachedAction(it) } }) {
+                    tabs.forEach { tab -> FloatingNavigationBarItem(selected == tab.key, { select(tab.key) }, tab.icon, tab.label) }
+                }
             }
         }
     }
@@ -106,5 +124,21 @@ object ColorAdapter : ThemeAdapter, com.aritxonly.teakui.TeakFormControls by Col
                 Icon(action.icon, action.label, tint = colors.onPrimary)
             }
         }
+    }
+}
+
+/** COUI 原生胶囊高 56dp，连同外边距等比缩放，并向布局报告轨道的可见高度。 */
+@Composable
+private fun ColorDockTrack(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val targetHeight = LocalAdaptiveDockHeight.current
+    val scale = dockCapsuleScale(targetHeight.value, FloatingNavigationBarDefaults.Height.value)
+    val density = LocalDensity.current
+    val scaledDensity = Density(density.density * scale, density.fontScale)
+    Box(modifier.layout { measurable, constraints ->
+        val child = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+        val height = constraints.constrainHeight(targetHeight.roundToPx())
+        layout(child.width, height) { child.placeRelative(0, dockChildOffset(height, child.height)) }
+    }) {
+        CompositionLocalProvider(LocalDensity provides scaledDensity, content = content)
     }
 }

@@ -1,6 +1,7 @@
 package com.aritxonly.teakui.color
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.state.ToggleableState
 import com.aritxonly.teakui.adapter.*
@@ -17,8 +18,16 @@ import io.github.suqi8.coui.kmp.overlay.*
 
 @ThemeImplementation
 internal object ColorControls : ControlRenderer, OverlayRenderer {
-    @Composable override fun OverlayHost(content: @Composable () -> Unit) {
-        Scaffold(contentWindowInsets = WindowInsets(0, 0, 0, 0)) { content() }
+    @Composable override fun MenuItem(text: String, onClick: () -> Unit, enabled: Boolean, selected: Boolean, contentColor: Color?) {
+        val defaults = DropdownDefaults.dropdownColors()
+        val colors = if (contentColor == null || contentColor == Color.Unspecified) defaults
+            else DropdownDefaults.dropdownColors(contentColor = contentColor)
+        DropdownImpl(text = text, optionSize = 1, isSelected = selected, index = 0,
+            dropdownColors = colors, enabled = enabled, onSelectedIndexChange = { onClick() })
+    }
+
+    @Composable override fun OverlayHost(containerColor: Color?, content: @Composable () -> Unit) {
+        Scaffold(containerColor = containerColor ?: COUITheme.colorScheme.backgroundWithCard, contentWindowInsets = WindowInsets(0, 0, 0, 0)) { content() }
     }
 
     @Composable override fun IconAction(onClick: () -> Unit, enabled: Boolean, content: @Composable () -> Unit) =

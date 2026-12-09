@@ -10,10 +10,8 @@ import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import com.aritxonly.teakui.adapter.segment.ChannelSegmentContent
 import com.aritxonly.teakui.adapter.segment.ChannelSegmentStyle
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -21,8 +19,8 @@ import com.aritxonly.teakui.adapter.MaterialRenderer
 import com.aritxonly.teakui.adapter.ThemeImplementation
 import io.github.suqi8.coui.kmp.basic.SegmentButton
 import io.github.suqi8.coui.kmp.basic.SegmentButtonDefaults
-import io.github.suqi8.coui.kmp.effect.COUIMaterialEffect.materialPanel
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.unit.DpOffset
@@ -31,30 +29,27 @@ import io.github.suqi8.coui.kmp.effect.LocalCOUIMaterialEffectEnabled
 import io.github.suqi8.coui.kmp.basic.FloatingToolbarDefaults
 import io.github.suqi8.coui.kmp.theme.COUITheme
 
-internal val LocalToolbarMaterial = staticCompositionLocalOf { false }
-
 @ThemeImplementation
 internal object ColorMaterial : MaterialRenderer {
-    @Composable override fun systemMaterialSurface(): Modifier {
-        // 顶栏已对页面做过凝光处理，继续在该层上使用工具按钮配方以保持一致。
-        if (LocalToolbarMaterial.current) return toolbarPanel()
-        val scheme = COUITheme.colorScheme
-        val provider = LocalMaterialBackdrop.current
-        if (provider == null || !LocalCOUIMaterialEffectEnabled.current) {
-            return Modifier.background(scheme.bar, CircleShape)
-        }
-        val spec = FloatingToolbarDefaults.backdropSpec(scheme.isDark)
-        val backdrop = remember(provider, spec) { provider.materialBackdrop(spec, CircleShape) }
-        val radius = FloatingToolbarDefaults.ShadowElevation
-        val shadow = remember(radius) { Shadow(radius = radius, color = Color.Black,
-            offset = DpOffset(0.dp, radius * .2f), alpha = 45f / 255f) }
-        return Modifier.dropShadow(CircleShape, shadow).then(backdrop)
-    }
+    @Composable override fun systemMaterialSurface(): Modifier = colorSystemMaterial(CircleShape)
 }
 
 @Composable
-private fun toolbarPanel(): Modifier =
-    Modifier.materialPanel(remember { MutableInteractionSource() }, cornerRadius = 1000.dp, motionEnabled = false)
+fun colorSystemMaterial(shape: Shape): Modifier {
+    val scheme = COUITheme.colorScheme
+    val provider = LocalMaterialBackdrop.current
+    val radius = FloatingToolbarDefaults.ShadowElevation
+    // COUI 2.1.0 的 floatingNavigationBarShadow 为 internal；此处保留其同源配方。
+    val shadow = remember(radius) { Shadow(radius = radius, color = Color.Black,
+        offset = DpOffset(0.dp, radius * .2f), alpha = 45f / 255f) }
+    val fill = if (provider == null || !LocalCOUIMaterialEffectEnabled.current) {
+        Modifier.background(scheme.bar, shape)
+    } else {
+        val spec = FloatingToolbarDefaults.backdropSpec(scheme.isDark)
+        remember(provider, spec, shape) { provider.materialBackdrop(spec, shape) }
+    }
+    return Modifier.dropShadow(shape, shadow).then(fill)
+}
 
 @OptIn(ThemeImplementation::class)
 @Composable
