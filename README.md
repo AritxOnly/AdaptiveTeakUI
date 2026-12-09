@@ -43,6 +43,8 @@ Deadliner 任务首页使用 `TeakHeaderSegments` 在顶栏中央切换任务和
 
 ### 分段顶栏和系统材质
 
+`TeakRootPage` 从外层 `TeakUITheme` 读取设计风格。Hyper 使用 bdFun 基于 MIUIX 调整的标题位置、折叠动画和宽屏布局。Color 的折叠标题由 COUI `TopAppBar` 绘制，固定标题由 `SmallTopAppBar` 绘制。保留业务列表时，在首项用 `TeakLargeTitle` 提供大标题，配合 `TrackTeakPageScroll` 绑定列表滚动。沉浸式页面只有右侧操作时，可在已有材质宿主内使用 `TeakActionTopBar`。
+
 在 `TeakUITheme` 内，独立分段控件和顶栏配置接受相同的材质修饰符。普通 Compose 容器也能使用它。
 
 ```kotlin

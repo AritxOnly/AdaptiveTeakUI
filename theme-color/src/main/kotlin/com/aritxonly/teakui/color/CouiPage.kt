@@ -273,6 +273,14 @@ internal fun ColorToolbarButton(onClick: () -> Unit, modifier: Modifier = Modifi
     }
 }
 
+/** ColorOS 标题栏的返回按钮，整颗按钮和图标共享一个可访问性名称。 */
+@Composable
+fun CouiToolbarBackButton(onBack: () -> Unit, tint: Color = COUITheme.colorScheme.labelPrimary) {
+    ColorToolbarButton(onClick = onBack) {
+        Icon(imageVector = COUIIcons.Back, contentDescription = "返回", tint = tint)
+    }
+}
+
 /** The page top bar, with the COUI 17 condensed-light glow when the page is recorded into [backdrop]. */
 @Composable
 fun CouiPageTopBar(
@@ -330,13 +338,7 @@ private fun CouiTopBarWithContainer(
     }
     val navigationIcon: @Composable () -> Unit = {
         if (onBack != null) {
-            ColorToolbarButton(onClick = onBack) {
-                Icon(
-                    imageVector = COUIIcons.Back,
-                    contentDescription = null,
-                    tint = colors.labelPrimary,
-                )
-            }
+            CouiToolbarBackButton(onBack)
         }
     }
     CompositionLocalProvider(LocalMaterialBackdrop provides foregroundBackdrop) {

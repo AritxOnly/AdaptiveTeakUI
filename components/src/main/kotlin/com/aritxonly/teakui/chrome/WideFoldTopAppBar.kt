@@ -17,6 +17,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.aritxonly.teakui.LocalTeakThemeMode
+import com.aritxonly.teakui.ThemeMode
+import io.github.suqi8.coui.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
@@ -111,5 +114,21 @@ fun AdaptiveMiuixTopAppBar(
         top.yukonga.miuix.kmp.basic.TopAppBar(title = title, largeTitle = largeTitle,
             modifier = modifier, color = color, scrollBehavior = scrollBehavior,
             navigationIcon = navigationIcon, actions = actions, bottomContent = bottomContent)
+    }
+}
+
+/** 沉浸页的操作栏使用宿主提供的背景材质，各主题负责自己的高度、状态栏留白和操作布局。 */
+@Composable
+fun TeakActionTopBar(modifier: Modifier = Modifier, actions: @Composable RowScope.() -> Unit) {
+    if (LocalTeakThemeMode.current == ThemeMode.Color) {
+        SmallTopAppBar(
+            title = "",
+            modifier = modifier,
+            color = Color.Transparent,
+            showDivider = false,
+            actions = actions,
+        )
+    } else {
+        AdaptiveMiuixTopAppBar(title = "", modifier = modifier, color = Color.Transparent, actions = actions)
     }
 }

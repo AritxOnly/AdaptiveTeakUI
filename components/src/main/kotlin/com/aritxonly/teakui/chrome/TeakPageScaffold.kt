@@ -43,6 +43,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aritxonly.teakui.LocalTeakThemeMode
+import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.material.LocalTeakBackdrop
 import com.aritxonly.teakui.material.LocalTeakMaterialSpec
 import top.yukonga.miuix.kmp.blur.BlendColorEntry
@@ -155,7 +157,7 @@ internal val TeakBarProgressiveBlur = ProgressiveBlur.Top.copy(
 )
 
 /** 搜索页顶栏从下方抬进画面的距离：搜索结果面板本身就是从下往上，顶栏跟着同一条方向。 */
-private val SearchedChromeRise = 14.dp
+internal val SearchedChromeRise = 14.dp
 
 private const val ClassicBarBlurRadius = 16f
 
@@ -324,6 +326,11 @@ fun TeakLargeTitle(
     drawnAsPinnedCopy: Boolean = false,
     showOnWide: Boolean = false,
 ) {
+    val colorOwner = LocalColorRootTitle.current
+    if (colorOwner != null && !showOnWide && !drawnAsPinnedCopy) {
+        ColorRootTitlePlaceholder(colorOwner, title, subtitle, modifier)
+        return
+    }
     // 经典页面不再在内容里画大标题，标题常驻顶栏；这里只保留顶栏占位，让内容从栏下开始。
     if (com.aritxonly.teakui.theme.TeakUiStyle.isClassic && LocalTeakClassicChrome.current) {
         Spacer(Modifier.height(56.dp))
@@ -527,6 +534,9 @@ fun TeakPageScaffold(
     content: @Composable () -> Unit,
 ) {
     val wide = isWideFoldTopBar()
+    val colorTitle = if (showTopBar && title != null && LocalTeakThemeMode.current == ThemeMode.Color) {
+        rememberColorRootTitleState(title, pageState, pinned = wide || titleAlwaysVisible)
+    } else null
     val backdrop = rememberLayerBackdrop {
         drawRect(backgroundColor)
         drawContent()
@@ -540,6 +550,7 @@ fun TeakPageScaffold(
         LocalTeakPageScrollState provides pageState,
         LocalTeakClassicChrome provides com.aritxonly.teakui.theme.TeakUiStyle.isClassic,
         LocalTeakLargeTitleAnchor provides largeTitleState,
+        LocalColorRootTitle provides colorTitle,
     ) {
         TeakRootLayerPage(
             backdrop = backdrop,
@@ -568,7 +579,7 @@ fun TeakPageScaffold(
             }
             Box(modifier = Modifier.fillMaxSize()) { overlay() }
             // 点顶栏回顶：常开。画在顶栏按钮之前（下面），空白处才吃掉点击。
-            TeakStatusBarScrollToTop(
+            if (colorTitle == null) TeakStatusBarScrollToTop(
                 pageState = pageState,
                 belowStatusBar = if (showTopBar && !wide) TeakChromeDefaults.TopBarHeight else 0.dp,
             )
@@ -605,7 +616,17 @@ fun TeakPageScaffold(
                 } else {
                     Modifier
                 }
-                ProgressiveTopBarMaterial(modifier = topBarLayer) {
+                if (colorTitle != null && title != null) {
+                    ColorRootTopBar(
+                        title = title, owner = colorTitle, pageState = pageState, glyphColor = topBarGlyphColor,
+                        onBack = if (showBackButton) onBack else null,
+                        slots = TeakRootBarSlots(topBarLeading, topBarCenter, topBarActions),
+                        searchTitle = searchTitle, searchProgress = {
+                            maxOf(underlayProgress, largeTitleState.searchUnderlayProgress.floatValue, searchTitleProgress).coerceIn(0f, 1f)
+                        },
+                        modifier = topBarLayer,
+                    )
+                } else ProgressiveTopBarMaterial(modifier = topBarLayer) {
                     if (title != null && !wide) {
                         if (!com.aritxonly.teakui.theme.TeakUiStyle.isClassic &&
                             largeTitleState.present > 0

@@ -36,9 +36,14 @@ fun TeakStatusBarScrollToTop(
     pageState: TeakPageScrollState,
     modifier: Modifier = Modifier,
     belowStatusBar: Dp = 0.dp,
+) = TeakTopBarScrollToTop(pageState, modifier, belowStatusBar, requireStatusBar = true)
+
+@Composable
+internal fun TeakTopBarScrollToTop(
+    pageState: TeakPageScrollState, modifier: Modifier, belowStatusBar: Dp, requireStatusBar: Boolean,
 ) {
     val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    if (statusBar <= 0.dp) return
+    if (statusBar <= 0.dp && (requireStatusBar || belowStatusBar <= 0.dp)) return
     val scope = rememberCoroutineScope()
     val interaction = remember { MutableInteractionSource() }
     val action = remember(pageState, scope) {
