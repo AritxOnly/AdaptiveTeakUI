@@ -57,6 +57,8 @@ internal fun liquidToolMaterial(
         )
     }
 
+    // ALG 透镜需要圆角半径；自定义路径仍可按原轮廓采样、模糊和混色。
+    val supportsLens = shape is com.kyant.shapes.RoundedRectangularShape || shape is androidx.compose.foundation.shape.CornerBasedShape
     return Modifier
         .drawBackdrop(
             backdrop = backdrop,
@@ -64,9 +66,9 @@ internal fun liquidToolMaterial(
             effects = {
                 if (isLight) vibrancy()
                 blur(blurRadius.toPx())
-                if (refractionEnabled) lens(15.dp.toPx(), (if (isLight) 32.dp else 19.dp).toPx(), depthEffect = true)
+                if (refractionEnabled && supportsLens) lens(15.dp.toPx(), (if (isLight) 32.dp else 19.dp).toPx(), depthEffect = true)
             },
-            highlight = { originEdgeHighlight(isLight) },
+            highlight = { if (supportsLens) originEdgeHighlight(isLight) else null },
             shadow = { null },
             layerBlock = if (isInteractive) {
                 {
