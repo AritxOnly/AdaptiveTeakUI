@@ -87,7 +87,33 @@ internal fun appMaterialColors(dark: Boolean, colors: Colors): androidx.compose.
 }
 
 internal fun originColors(base: Colors, dark: Boolean): Colors {
-    val background = if (dark) Color(0xFF101013) else Color(0xFFF2F2F5)
-    val card = if (dark) Color(0xFF222226) else Color.White
-    return base.copy(background = background, surface = background, surfaceContainer = card)
+    if (!dark) return base.copy(
+        background = Color(0xFFF2F2F5),
+        surface = Color(0xFFF2F2F5),
+        surfaceContainer = Color.White,
+    )
+
+    // Origin 的暗色层级在纯黑底上递进，控件同时读取这些色阶和应用传入的主色。
+    val foreground = Color(0xFFEDEDED)
+    val secondary = Color(0xFFA6A6A6)
+    return base.copy(
+        background = Color.Black,
+        onBackground = foreground,
+        onBackgroundVariant = secondary,
+        surface = Color.Black,
+        onSurface = foreground,
+        surfaceVariant = Color(0xFF181818),
+        onSurfaceSecondary = foreground.copy(alpha = .80f),
+        onSurfaceVariantSummary = secondary,
+        disabledOnSurface = secondary.copy(alpha = .50f),
+        surfaceContainer = Color(0xFF202020),
+        onSurfaceContainer = foreground,
+        onSurfaceContainerVariant = secondary,
+        surfaceContainerHigh = Color(0xFF292929),
+        onSurfaceContainerHigh = foreground,
+        surfaceContainerHighest = Color(0xFF303030),
+        onSurfaceContainerHighest = foreground,
+        outline = Color(0xFF545454),
+        dividerLine = Color(0xFF383838),
+    )
 }

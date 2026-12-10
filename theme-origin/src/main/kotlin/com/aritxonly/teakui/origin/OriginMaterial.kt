@@ -39,8 +39,8 @@ internal fun originGlass(
     val base = when {
         light && neutral && !panel -> colors.background
         light -> colors.surfaceContainer
-        panel -> Color(0xFF101010)
-        else -> lerp(colors.surfaceContainer, Color.White, .12f)
+        panel -> colors.surfaceVariant
+        else -> colors.surfaceContainerHigh
     }
     val surface = if (neutral) base else lerp(base, colors.primary, if (light) .18f else .07f)
     val alpha = when {

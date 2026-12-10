@@ -56,8 +56,27 @@ fun TeakUITheme(
     }
     val material = if (mode == ThemeMode.Origin) {
         val palette = if (dark) night else light
-        materialColors.copy(background = palette.background, surface = palette.surface,
-            surfaceContainer = palette.surfaceContainer, primary = palette.primary)
+        val neutral = appMaterialColors(dark, palette)
+        val themed = materialColors.copy(
+            background = neutral.background,
+            surface = neutral.surface,
+            surfaceContainer = neutral.surfaceContainer,
+            primary = palette.primary,
+        )
+        if (!dark) themed else themed.copy(
+            onBackground = neutral.onBackground,
+            onSurface = neutral.onSurface,
+            surfaceVariant = neutral.surfaceVariant,
+            onSurfaceVariant = neutral.onSurfaceVariant,
+            surfaceDim = palette.background,
+            surfaceBright = palette.surfaceContainerHighest,
+            surfaceContainerLowest = palette.background,
+            surfaceContainerLow = palette.surfaceVariant,
+            surfaceContainerHigh = palette.surfaceContainerHigh,
+            surfaceContainerHighest = palette.surfaceContainerHighest,
+            outline = palette.outline,
+            outlineVariant = palette.dividerLine,
+        )
     } else materialColors
     val host: @Composable () -> Unit = {
         retainPage {

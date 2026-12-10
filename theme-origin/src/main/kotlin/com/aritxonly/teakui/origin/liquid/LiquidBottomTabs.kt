@@ -16,6 +16,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -98,6 +100,7 @@ internal fun LiquidBottomTabs(
 
         val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
         val animationScope = rememberCoroutineScope()
+        var committedDragIndex by remember(tabsCount) { mutableIntStateOf(-1) }
         val dampedDragAnimation = remember(animationScope, tabsCount, tabWidth, isLtr) {
             DampedDragAnimation(
                 animationScope = animationScope,
@@ -109,7 +112,10 @@ internal fun LiquidBottomTabs(
                 onDragStarted = {},
                 onDragStopped = { cancelled ->
                     val targetIndex = targetValue.fastRoundToInt().fastCoerceIn(0, tabsCount - 1)
+                    val selectionChanged = !cancelled && currentSelected != targetIndex
+                    if (selectionChanged) committedDragIndex = targetIndex
                     val accepted = !cancelled && currentSelect(targetIndex)
+                    if (!accepted) committedDragIndex = -1
                     animateToValue(if (accepted) targetIndex.toFloat() else currentSelected.toFloat())
                     animationScope.launch {
                         offsetAnimation.animateTo(
@@ -132,9 +138,10 @@ internal fun LiquidBottomTabs(
             )
         }
         LaunchedEffect(selectedTabIndex, dampedDragAnimation) {
-            if (dampedDragAnimation.targetValue != selectedTabIndex.toFloat()) {
-                dampedDragAnimation.animateToValue(selectedTabIndex.toFloat())
+            if (committedDragIndex != selectedTabIndex && dampedDragAnimation.targetValue != selectedTabIndex.toFloat()) {
+                dampedDragAnimation.animateTapTo(selectedTabIndex.toFloat())
             }
+            committedDragIndex = -1
         }
 
         val interactiveHighlight = remember(dampedDragAnimation, isLtr, tabWidth) {
@@ -264,8 +271,9 @@ internal fun LiquidBottomTabs(
                     },
                     layerBlock = {
                         // 透镜静止时略宽于单格，按下沿横向展开，竖向保持贴近轨道。
-                        scaleX = dampedDragAnimation.scaleX * 1.06f
-                        scaleY = lerp(1f, dampedDragAnimation.scaleY, .44f)
+                        val tap = dampedDragAnimation.tapDeformation
+                        scaleX = dampedDragAnimation.scaleX * lerp(1.06f, 1.35f, tap)
+                        scaleY = lerp(1f, dampedDragAnimation.scaleY, .67f) * lerp(1f, .73f, tap)
                         // 拖动的末帧速度可能晚于释放回调，静止时应恢复到单个 Tab 的宽度。
                         val velocity = dampedDragAnimation.velocity * dampedDragAnimation.pressProgress / 10f
                         scaleX /= 1f - (velocity * 0.75f).fastCoerceIn(-0.2f, 0.2f)
