@@ -1,7 +1,5 @@
 package com.aritxonly.teakui.chrome
 
-import com.aritxonly.teakui.systemMaterial
-import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
@@ -101,9 +99,11 @@ fun TeakTopGlassButton(
     content: @Composable BoxScope.() -> Unit,
 ) {
     if (com.aritxonly.teakui.LocalTeakThemeMode.current == com.aritxonly.teakui.ThemeMode.Origin) {
-        val lens = if (LocalJoinedTools.current) Modifier else Modifier.systemMaterial(interactive = true)
-        Box(modifier.size(44.dp).then(lens).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
-            contentAlignment = Alignment.Center, content = content)
+        val lens = if (LocalJoinedTools.current) Modifier else topBarToolMaterial()
+        Box(modifier.size(TeakChromeDefaults.currentTopBarButtonSize).then(lens).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
+            contentAlignment = Alignment.Center) {
+            Box(Modifier.size(TeakChromeDefaults.currentTopBarIconSize), contentAlignment = Alignment.Center, content = content)
+        }
         return
     }
     val revealed = LocalTeakTopOverlayRevealed.current

@@ -40,7 +40,7 @@ internal fun OriginTopBar(bar: TeakRootBar, page: TeakPageScrollState, transitio
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 if (bar.showBack) {
                     TeakTopGlassButton(bar.onBack, Modifier.semantics { contentDescription = "返回" }) {
-                        AppGlyph(AdaptiveTeakUIIcons.current.Back, ink, size = 22.dp)
+                        AppGlyph(AdaptiveTeakUIIcons.current.Back, ink, size = TeakChromeDefaults.currentTopBarIconSize)
                     }
                     Spacer(Modifier.width(10.dp))
                 }

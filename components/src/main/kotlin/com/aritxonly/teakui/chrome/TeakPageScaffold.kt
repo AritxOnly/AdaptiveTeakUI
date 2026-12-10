@@ -2,6 +2,8 @@
 
 package com.aritxonly.teakui.chrome
 
+import com.aritxonly.teakui.LocalTeakThemeMode
+import com.aritxonly.teakui.ThemeMode
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.RowScope
@@ -67,6 +69,10 @@ object TeakChromeDefaults {
     /** 顶部 overlay：返回键 / 操作按钮所在这一行的高度与内边距。 */
     val TopBarButtonSize: Dp = 42.dp
     val TopBarIconSize: Dp = 22.dp
+    val currentTopBarButtonSize: Dp
+        @Composable get() = if (LocalTeakThemeMode.current == ThemeMode.Origin) 38.dp else TopBarButtonSize
+    val currentTopBarIconSize: Dp
+        @Composable get() = if (LocalTeakThemeMode.current == ThemeMode.Origin) 20.dp else TopBarIconSize
     val TopOverlayHorizontalPadding: Dp = 12.dp
     val TopOverlayVerticalPadding: Dp = 8.dp
     val TopOverlayHeight: Dp = TopBarButtonSize + TopOverlayVerticalPadding * 2

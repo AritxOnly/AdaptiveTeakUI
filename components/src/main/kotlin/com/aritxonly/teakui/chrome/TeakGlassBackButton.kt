@@ -41,7 +41,7 @@ import com.aritxonly.teakui.icons.teakBackIcon
 fun TeakGlassBackButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    size: Dp = TeakChromeDefaults.TopBarButtonSize,
+    size: Dp = TeakChromeDefaults.currentTopBarButtonSize,
     revealed: Boolean = true,
     light: Boolean = false,
     /** 自定义箭头颜色（个人主页压在头图上时做黑白渐变用）。 */
@@ -80,6 +80,7 @@ fun TeakGlassBackButton(
             TeakGlassIconButton(
                 onClick = onClick,
                 size = size,
+                topBarTool = true,
                 recipe = recipe,
                 backdrop = LocalTeakBackdrop.current,
                 materialAlpha = if (hostedAlpha == null) fallbackReveal else 1f,
@@ -92,7 +93,7 @@ fun TeakGlassBackButton(
             contentDescription = "返回",
             tint = glyph,
             modifier = Modifier
-                .size(TeakChromeDefaults.TopBarIconSize)
+                .size(TeakChromeDefaults.currentTopBarIconSize)
                 .align(Alignment.Center),
         )
         // 透明热区：没有背景时也能点。

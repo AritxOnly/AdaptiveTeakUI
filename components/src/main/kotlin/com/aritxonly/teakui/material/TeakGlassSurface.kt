@@ -16,6 +16,7 @@ import com.aritxonly.teakui.theme.LocalTeakControlEmphasis
 import com.aritxonly.teakui.theme.LocalTeakContentColors
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.background
+import com.aritxonly.teakui.chrome.topBarToolMaterial
 import com.aritxonly.teakui.chrome.topBarMaterialAlphaProvider
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -191,6 +192,7 @@ fun TeakGlassIconButton(
     materialAlphaProvider: (() -> Float)? = topBarMaterialAlphaProvider(),
     flatBackgroundAlpha: Float = 0f,
     neutralTintProgress: Float = 0f,
+    topBarTool: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     // 经典样式：顶栏按钮只保留图标，不再画圆底。
@@ -207,7 +209,7 @@ fun TeakGlassIconButton(
     }
     if (LocalTeakThemeMode.current == ThemeMode.Origin) {
         Box(modifier.consumeSystemMaterial(motionEnabled = false).size(size)
-            .then(Modifier.systemMaterial(interactive = enabled))
+            .then(if (topBarTool) topBarToolMaterial(enabled) else Modifier.systemMaterial(interactive = enabled))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) { content() }
         return
     }

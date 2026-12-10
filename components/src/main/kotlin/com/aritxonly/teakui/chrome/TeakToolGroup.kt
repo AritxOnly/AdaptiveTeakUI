@@ -7,7 +7,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teakui.LocalTeakThemeMode
 import com.aritxonly.teakui.ThemeMode
-import com.aritxonly.teakui.systemMaterial
+import com.aritxonly.teakui.adapter.LocalThemeAdapter
+import com.aritxonly.teakui.adapter.ThemeImplementation
+
+@OptIn(ThemeImplementation::class)
+@Composable
+internal fun topBarToolMaterial(interactive: Boolean = true) =
+    LocalThemeAdapter.current.topBarToolMaterial(interactive)
 
 enum class TeakToolArrangement { Joined, Separate }
 
@@ -19,7 +25,7 @@ fun TeakToolGroup(arrangement: TeakToolArrangement = TeakToolArrangement.Joined,
     content: @Composable RowScope.() -> Unit) {
     val joined = LocalTeakThemeMode.current == ThemeMode.Origin && arrangement == TeakToolArrangement.Joined
     CompositionLocalProvider(LocalJoinedTools provides joined) {
-        Row(if (joined) Modifier.systemMaterial(interactive = true) else Modifier,
+        Row(if (joined) topBarToolMaterial() else Modifier,
             horizontalArrangement = Arrangement.spacedBy(if (joined) 0.dp else TeakChromeDefaults.TopOverlayItemSpacing),
             verticalAlignment = Alignment.CenterVertically, content = content)
     }

@@ -57,6 +57,8 @@ interface MaterialRenderer : PageMaterialRenderer {
     @Composable fun systemMaterialSurface(): androidx.compose.ui.Modifier
     @Composable fun interactiveSystemMaterialSurface(): androidx.compose.ui.Modifier =
         systemMaterialInteraction().then(systemMaterialSurface())
+    @Composable fun topBarToolMaterial(interactive: Boolean): androidx.compose.ui.Modifier =
+        if (interactive) interactiveSystemMaterialSurface() else systemMaterialSurface()
     @Composable fun systemMaterialInteraction(): androidx.compose.ui.Modifier = androidx.compose.ui.Modifier
 }
 

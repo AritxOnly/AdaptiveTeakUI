@@ -22,12 +22,13 @@ internal fun Modifier.originShadow(shape: Shape, alpha: Float = 1f) = dropShadow
     Shadow(radius = 12.dp, color = Color.Black.copy(alpha = .11f * alpha.coerceIn(0f, 1f)), offset = DpOffset(0.dp, 2.dp)))
 
 @Composable
-internal fun originGlass(interactive: Boolean = false): Modifier {
+internal fun originGlass(interactive: Boolean = false, neutral: Boolean = false): Modifier {
     val colors = MiuixTheme.colorScheme
     val spec = LocalTeakMaterialSpec.current
+    val surface = if (neutral) colors.surfaceContainer else lerp(colors.surfaceContainer, colors.primary, .18f)
     return liquidToolMaterial(rememberOriginBackdrop(), interactive,
         spec.textureBlurEnabled && spec.fineTuning.refractionEnabled,
-        lerp(colors.surfaceContainer, colors.primary, .18f).copy(alpha = .48f))
+        surface.copy(alpha = .48f))
 }
 
 @Composable

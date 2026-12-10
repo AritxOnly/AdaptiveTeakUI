@@ -24,6 +24,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @ThemeImplementation
 object OriginAdapter : ThemeAdapter by HyperAdapter {
     override val body: androidx.compose.ui.text.TextStyle @Composable get() = OriginTextStyles.body
+    @Composable override fun topBarToolMaterial(interactive: Boolean) = originGlass(interactive, neutral = true)
     @Composable override fun systemMaterialSurface() = originGlass()
     @Composable override fun systemMaterialInteraction() = originInteraction()
     @Composable override fun interactiveSystemMaterialSurface() = originGlass(interactive = true)
