@@ -1,3 +1,5 @@
+@file:Suppress("INVISIBLE_REFERENCE", "INVISIBLE_MEMBER")
+
 package com.aritxonly.teakui.color
 
 import androidx.compose.foundation.background
@@ -13,6 +15,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import io.github.suqi8.coui.kmp.basic.popupMaterialEffect
+import io.github.suqi8.coui.kmp.basic.rememberPopupPanelLight
+import io.github.suqi8.coui.kmp.effect.LocalCOUIMaterialEffectEnabled
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
@@ -74,9 +80,14 @@ fun ColorPageGlow(modifier: Modifier = Modifier, baseColor: Color? = null, dark:
 fun Modifier.colorChromePopupSurface(shape: Shape): Modifier {
     val source = LocalColorChromeSource.current
     val colors = COUITheme.colorScheme
-    return if (source != null && LocalCouiBlurEnabled.current && !LocalRecordingPage.current) {
+    val surface = if (source != null && LocalCouiBlurEnabled.current && !LocalRecordingPage.current) {
         couiMaterialBlur(source, MaterialBlurDefaults.popup(colors.isDark), shape = shape)
     } else background(colors.bar, shape)
+    // 模糊和凝光描边是 COUI 原生弹窗中两道独立的绘制，即使无采样源也可以绘制描边。
+    return surface.clip(shape).popupMaterialEffect(
+        enabled = LocalCOUIMaterialEffectEnabled.current,
+        spotLight = rememberPopupPanelLight(),
+    )
 }
 
 @Composable

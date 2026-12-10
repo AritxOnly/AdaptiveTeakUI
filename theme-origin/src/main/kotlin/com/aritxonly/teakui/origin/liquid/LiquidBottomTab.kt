@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.kyant.shapes.Capsule
 
 internal val LocalLiquidBottomTabScale =
-    staticCompositionLocalOf { { 1f } }
+    staticCompositionLocalOf<(() -> Float)?> { null }
 
 @Composable
 internal fun RowScope.LiquidBottomTab(
@@ -32,18 +32,20 @@ internal fun RowScope.LiquidBottomTab(
     Column(
         modifier
             .clip(Capsule())
-            .selectable(
-                selected = selected,
-                enabled = enabled,
-                interactionSource = null,
-                indication = null,
-                role = Role.Tab,
-                onClick = onClick
+            .then(
+                if (scale != null) Modifier else Modifier.selectable(
+                    selected = selected,
+                    enabled = enabled,
+                    interactionSource = null,
+                    indication = null,
+                    role = Role.Tab,
+                    onClick = onClick,
+                ),
             )
             .fillMaxHeight()
             .weight(1f)
             .graphicsLayer {
-                val scale = scale()
+                val scale = scale?.invoke() ?: 1f
                 scaleX = scale
                 scaleY = scale
             },

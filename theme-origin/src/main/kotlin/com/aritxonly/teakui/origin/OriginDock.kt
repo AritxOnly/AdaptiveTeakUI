@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.*
 import com.aritxonly.teakui.AdaptiveDockItem
 import com.aritxonly.teakui.LocalAdaptiveDockHeight
 import com.aritxonly.teakui.material.LocalTeakMaterialSpec
+import com.aritxonly.teakui.navigation.TeakFloatingTabBarDefaults
 import com.aritxonly.teakui.origin.liquid.LiquidBottomTab
 import com.aritxonly.teakui.origin.liquid.LiquidBottomTabs
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -31,6 +32,10 @@ internal fun OriginDock(items: List<AdaptiveDockItem>, selected: String, select:
     val accent = if (selectedColor == Color.Unspecified) MiuixTheme.colorScheme.primary else selectedColor
     val colors = MiuixTheme.colorScheme
     val spec = LocalTeakMaterialSpec.current
+    val railMaxWidth = minOf(
+        TeakFloatingTabBarDefaults.MaximumWidth,
+        TeakFloatingTabBarDefaults.MaximumItemWidth * items.size,
+    )
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         LiquidBottomTabs(
             selectedTabIndex = index,
@@ -45,7 +50,7 @@ internal fun OriginDock(items: List<AdaptiveDockItem>, selected: String, select:
             isLightTheme = colors.background.luminance() > .4f,
             refractionEnabled = spec.textureBlurEnabled && spec.fineTuning.refractionEnabled,
             height = LocalAdaptiveDockHeight.current.coerceAtLeast(52.dp),
-            modifier = Modifier.weight(1f, fill = false).widthIn(max = 92.dp * items.size).fillMaxWidth().selectableGroup(),
+            modifier = Modifier.weight(1f, fill = false).widthIn(max = railMaxWidth).fillMaxWidth().selectableGroup(),
         ) {
             items.forEachIndexed { i, item ->
                 LiquidBottomTab(selected = i == index, enabled = item.enabled, onClick = { select(item.key) }) {
