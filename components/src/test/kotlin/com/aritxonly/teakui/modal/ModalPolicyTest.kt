@@ -13,6 +13,12 @@ class ModalPolicyTest {
         assertEquals(36.dp, sheetBottomCornerRadius(1200.dp, 560.dp))
     }
 
+    @Test fun originSheetMeetsTheBottomEdgeUntilWidthCapped() {
+        assertEquals(0.dp, sheetBottomCornerRadius(411.dp, 560.dp, origin = true))
+        assertEquals(0.dp, sheetBottomCornerRadius(560.dp, 560.dp, origin = true))
+        assertEquals(36.dp, sheetBottomCornerRadius(840.dp, 560.dp, origin = true))
+    }
+
     @Test fun modalResolverPreservesAppTuningInsteadOfDeadlinerDefaults() {
         val tuning = TeakMaterialFineTuning.Default.copy(
             dialogBackgroundAlpha = 0.61f, dialogBlurRadiusDp = 90f,
