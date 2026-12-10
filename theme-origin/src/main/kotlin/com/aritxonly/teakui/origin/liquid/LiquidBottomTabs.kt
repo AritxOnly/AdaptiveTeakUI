@@ -164,6 +164,7 @@ internal fun LiquidBottomTabs(
                         if (refractionEnabled) lens(24.dp.toPx(), railRefraction.toPx())
                     },
                     highlight = { edge },
+                    shadow = { Shadow(radius = 16.dp, alpha = if (isLightTheme) .40f else .32f) },
                     layerBlock = {
                         val progress = dampedDragAnimation.pressProgress
                         val scale = lerp(1f, 1f + 16f.dp.toPx() / size.width, progress)
@@ -209,7 +210,11 @@ internal fun LiquidBottomTabs(
                             val progress = dampedDragAnimation.pressProgress
                             edge.copy(alpha = edge.alpha * progress)
                         },
-                        onDrawSurface = { drawRect(containerColor) }
+                        onDrawSurface = {
+                            drawRect(containerColor)
+                            // 选中底色进入透镜采样层，在主题色图标与文字的下方。
+                            drawRect(restingSelection, alpha = 1f - dampedDragAnimation.pressProgress)
+                        }
                     )
                     .then(interactiveHighlight.modifier)
                     .height(height - 8.dp)
@@ -268,7 +273,6 @@ internal fun LiquidBottomTabs(
                     },
                     onDrawSurface = {
                         val progress = dampedDragAnimation.pressProgress
-                        drawRect(restingSelection, alpha = 1f - progress)
                         drawRect(Color.Black.copy(alpha = 0.03f * progress))
                     }
                 )
