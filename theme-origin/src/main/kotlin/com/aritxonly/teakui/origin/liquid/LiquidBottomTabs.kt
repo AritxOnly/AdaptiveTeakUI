@@ -256,7 +256,8 @@ internal fun LiquidBottomTabs(
                     layerBlock = {
                         scaleX = dampedDragAnimation.scaleX
                         scaleY = dampedDragAnimation.scaleY
-                        val velocity = dampedDragAnimation.velocity / 10f
+                        // 拖动的末帧速度可能晚于释放回调，静止时应恢复到单个 Tab 的宽度。
+                        val velocity = dampedDragAnimation.velocity * dampedDragAnimation.pressProgress / 10f
                         scaleX /= 1f - (velocity * 0.75f).fastCoerceIn(-0.2f, 0.2f)
                         scaleY *= 1f - (velocity * 0.25f).fastCoerceIn(-0.2f, 0.2f)
                     },
