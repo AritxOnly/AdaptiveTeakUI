@@ -854,11 +854,13 @@ private fun DragHandleArea(
             ),
         contentAlignment = handleAlignment,
     ) {
-        TeakGrabberBar(
-            width = pressWidth.value.dp,
-            pressed = isPressing.floatValue > 0f,
-            color = dragHandleColor,
-        )
+        if (com.aritxonly.teakui.LocalTeakThemeMode.current != com.aritxonly.teakui.ThemeMode.Origin) {
+            TeakGrabberBar(
+                width = pressWidth.value.dp,
+                pressed = isPressing.floatValue > 0f,
+                color = dragHandleColor,
+            )
+        }
     }
 }
 
