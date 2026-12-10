@@ -1,6 +1,8 @@
 package com.aritxonly.teakui.chrome
 
 import androidx.compose.runtime.*
+import com.aritxonly.teakui.adapter.LocalThemeAdapter
+import com.aritxonly.teakui.adapter.ThemeImplementation
 
 val LocalTeakTopOverlayRevealed = compositionLocalOf { true }
 val LocalProgressiveTopBarMaterialHosted = staticCompositionLocalOf { false }
@@ -17,6 +19,13 @@ val LocalTopBarButtonMaterialProgress = staticCompositionLocalOf<State<Float>> {
     mutableStateOf(0f)
 }
 
+/** Origin 工具常驻，滚动只驱动后方的渐进模糊。 */
+@Composable
+@OptIn(ThemeImplementation::class)
+fun topBarToolScrollState(): State<Float>? =
+    if (LocalProgressiveTopBarMaterialHosted.current && LocalThemeAdapter.current.toolMaterialFollowsScroll)
+        LocalTopBarButtonMaterialProgress.current else null
+
 /**
  * 顶栏按钮/阴影的 draw 期 alpha 提供器。
  *
@@ -26,7 +35,6 @@ val LocalTopBarButtonMaterialProgress = staticCompositionLocalOf<State<Float>> {
  */
 @Composable
 fun topBarMaterialAlphaProvider(): (() -> Float)? {
-    if (!LocalProgressiveTopBarMaterialHosted.current) return null
-    val state = LocalTopBarButtonMaterialProgress.current
+    val state = topBarToolScrollState() ?: return null
     return remember(state) { { state.value.coerceIn(0f, 1f) } }
 }

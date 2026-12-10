@@ -55,11 +55,7 @@ fun TeakGlassBackButton(
     val fallbackReveal = rememberManualProgress(if (revealed) 1f else 0f, 300f)
     // 经典顶栏常驻，返回键也常驻平面圆底，不随滚动淡入。
     // 顶栏宿主内：alpha 只在绘制阶段读取，避免滚动渐显每帧重组。
-    val hostedAlpha = if (LocalProgressiveTopBarMaterialHosted.current) {
-        LocalTopBarButtonMaterialProgress.current
-    } else {
-        null
-    }
+    val hostedAlpha = topBarToolScrollState()
     val revealVisible = if (hostedAlpha != null) {
         val visible by remember(hostedAlpha) { derivedStateOf { hostedAlpha.value > 0.01f } }
         visible

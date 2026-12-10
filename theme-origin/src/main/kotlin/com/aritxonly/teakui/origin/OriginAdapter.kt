@@ -25,6 +25,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @ThemeImplementation
 object OriginAdapter : ThemeAdapter by HyperAdapter {
     override val body: androidx.compose.ui.text.TextStyle @Composable get() = OriginTextStyles.body
+    override val toolMaterialFollowsScroll = false
     override val actionMenuCornerRadius get() = 28.dp
     @Composable override fun actionMenuSurface(shape: Shape, useMaterial: Boolean) =
         if (useMaterial) originGlass(neutral = true, shape = shape, blurRadius = 14.dp, panel = true)
