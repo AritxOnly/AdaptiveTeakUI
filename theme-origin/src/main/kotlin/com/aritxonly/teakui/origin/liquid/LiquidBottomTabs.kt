@@ -1,4 +1,6 @@
 // Adapted from Kyant0/AndroidLiquidGlass, Apache-2.0. See theme-origin/NOTICE.md.
+@file:OptIn(com.aritxonly.teakui.adapter.ThemeImplementation::class)
+
 package com.aritxonly.teakui.origin.liquid
 
 import androidx.compose.animation.core.Animatable
@@ -33,15 +35,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastCoerceIn
 import androidx.compose.ui.util.fastRoundToInt
 import androidx.compose.ui.util.lerp
+import com.aritxonly.teakui.material.OriginGlassWhiteOverlay
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.backdrop.drawBackdrop
-import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.effects.lens
-import com.kyant.backdrop.effects.vibrancy
-import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.shadow.InnerShadow
 import com.kyant.backdrop.shadow.Shadow
 import com.kyant.shapes.RoundedCornerStyle
@@ -61,14 +61,13 @@ internal fun LiquidBottomTabs(
     tabsCount: Int,
     accentColor: Color,
     isLightTheme: Boolean,
+    containerColor: Color,
     refractionEnabled: Boolean,
     height: Dp,
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit
 ) {
-    val containerColor =
-        if (isLightTheme) Color(0xFFFAFAFA).copy(0.4f)
-        else Color(0xFF121212).copy(0.4f)
+    val glassEdge = originEdgeHighlight(isLightTheme)
 
     val currentSelect by rememberUpdatedState(onTabSelected)
     val currentSelected by rememberUpdatedState(selectedTabIndex)
@@ -155,18 +154,19 @@ internal fun LiquidBottomTabs(
                 .drawBackdrop(
                     backdrop = backdrop,
                     shape = { Capsule(RoundedCornerStyle.Continuous) },
-                    effects = {
-                        vibrancy()
-                        blur(3f.dp.toPx())
-                        if (refractionEnabled) lens(24f.dp.toPx(), 24f.dp.toPx())
-                    },
+                    effects = { originGlassOptics(isLightTheme, 8.dp, refractionEnabled) },
+                    highlight = { glassEdge },
+                    shadow = { null },
                     layerBlock = {
                         val progress = dampedDragAnimation.pressProgress
                         val scale = lerp(1f, 1f + 16f.dp.toPx() / size.width, progress)
                         scaleX = scale
                         scaleY = scale
                     },
-                    onDrawSurface = { drawRect(containerColor) }
+                    onDrawSurface = {
+                        drawRect(containerColor)
+                        drawRect(OriginGlassWhiteOverlay)
+                    }
                 )
                 .then(interactiveHighlight.modifier)
                 .height(height)
@@ -193,19 +193,17 @@ internal fun LiquidBottomTabs(
                         backdrop = backdrop,
                         shape = { Capsule(RoundedCornerStyle.Continuous) },
                         effects = {
-                            val progress = dampedDragAnimation.pressProgress
-                            vibrancy()
-                            blur(3f.dp.toPx())
-                            if (refractionEnabled) lens(
-                                24f.dp.toPx() * progress,
-                                24f.dp.toPx() * progress
-                            )
+                            originGlassOptics(isLightTheme, 8.dp, refractionEnabled, dampedDragAnimation.pressProgress)
                         },
                         highlight = {
                             val progress = dampedDragAnimation.pressProgress
-                            Highlight.Default.copy(width = 1.dp, alpha = progress)
+                            glassEdge.copy(alpha = glassEdge.alpha * progress)
                         },
-                        onDrawSurface = { drawRect(containerColor) }
+                        shadow = { null },
+                        onDrawSurface = {
+                            drawRect(containerColor)
+                            drawRect(OriginGlassWhiteOverlay)
+                        }
                     )
                     .then(interactiveHighlight.modifier)
                     .height(height - 8.dp)
@@ -240,7 +238,7 @@ internal fun LiquidBottomTabs(
                     },
                     highlight = {
                         val progress = dampedDragAnimation.pressProgress
-                        Highlight.Default.copy(width = 1.dp, alpha = progress)
+                        glassEdge.copy(alpha = glassEdge.alpha * progress)
                     },
                     shadow = {
                         val progress = dampedDragAnimation.pressProgress

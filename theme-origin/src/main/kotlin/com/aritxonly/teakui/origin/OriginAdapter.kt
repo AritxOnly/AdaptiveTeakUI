@@ -12,6 +12,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import com.aritxonly.teakui.material.OriginGlassWhiteOverlay
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
@@ -54,7 +56,7 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
             Color.White.copy(alpha = .18f), Color.White.copy(alpha = .035f), Color.White.copy(alpha = .10f),
         ))
         val fill = if (scrim == Color.Transparent) Color(0xD01A1B1D) else scrim
-        return Modifier.background(fill, shape).border(Dp.Hairline, rim, shape)
+        return Modifier.background(OriginGlassWhiteOverlay.compositeOver(fill), shape).border(Dp.Hairline, rim, shape)
     }
 
     @Composable override fun topBarToolMaterial(interactive: Boolean) =

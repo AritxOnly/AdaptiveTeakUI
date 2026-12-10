@@ -15,6 +15,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
@@ -24,6 +25,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.util.fastCoerceIn
+import androidx.compose.ui.unit.dp
 import com.kyant.backdrop.RuntimeShader
 import com.kyant.backdrop.asComposeShader
 import com.kyant.backdrop.isRuntimeShaderSupported
@@ -31,6 +33,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.tanh
 
 internal class InteractiveHighlight(
     val animationScope: CoroutineScope,
@@ -77,6 +81,17 @@ half4 main(float2 coord) {
             drawContent()
         }
 
+    fun chromeMotion(): Modifier = chromeGestureModifier.graphicsLayer {
+        val drag = offset
+        val horizontal = tanh(drag.x / 34.dp.toPx())
+        val vertical = tanh(drag.y / 28.dp.toPx())
+        val expansion = 2.dp.toPx() * pressProgress.coerceIn(0f, 1f)
+        translationX = 12.dp.toPx() * horizontal
+        translationY = 9.dp.toPx() * vertical
+        scaleX = 1f + expansion / size.width.coerceAtLeast(1f) + .06f * abs(horizontal)
+        scaleY = 1f + expansion / size.height.coerceAtLeast(1f) + .06f * abs(vertical)
+    }
+
     fun chromeOverlay(shape: Shape): Modifier = Modifier.drawWithCache {
         val path = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
         onDrawWithContent {
@@ -86,7 +101,7 @@ half4 main(float2 coord) {
     }
 
     // 用 Initial 观察同一组触点，点击检测仍由按钮负责。短按也至少保留一帧可见的高光。
-    val chromeGestureModifier = Modifier.pointerInput(this) {
+    private val chromeGestureModifier = Modifier.pointerInput(this) {
         var release: Job? = null
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)

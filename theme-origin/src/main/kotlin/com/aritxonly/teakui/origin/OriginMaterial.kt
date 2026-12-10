@@ -7,7 +7,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.shadow.Shadow
@@ -17,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.aritxonly.teakui.material.LocalTeakMaterialSpec
 import com.aritxonly.teakui.origin.liquid.InteractiveHighlight
 import com.aritxonly.teakui.origin.liquid.liquidToolMaterial
+import top.yukonga.miuix.kmp.theme.Colors
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal val OriginCapsule = com.aritxonly.teakui.material.TeakLensCapsule
@@ -37,6 +37,18 @@ internal fun originGlass(
     val colors = MiuixTheme.colorScheme
     val spec = LocalTeakMaterialSpec.current
     val light = colors.background.luminance() >= .4f
+    return liquidToolMaterial(
+        backdrop = backdrop,
+        isInteractive = interactive,
+        refractionEnabled = spec.textureBlurEnabled && spec.fineTuning.refractionEnabled,
+        surfaceColor = tint ?: originGlassTint(colors, light, neutral, panel),
+        isLight = light,
+        shape = shape,
+        blurRadius = blurRadius,
+    )
+}
+
+internal fun originGlassTint(colors: Colors, light: Boolean, neutral: Boolean = true, panel: Boolean = false): Color {
     val base = when {
         light && neutral && !panel -> colors.background
         light -> colors.surfaceContainer
@@ -44,25 +56,12 @@ internal fun originGlass(
         else -> colors.surfaceContainerHigh
     }
     val surface = if (neutral) base else lerp(base, colors.primary, if (light) .18f else .07f)
-    val alpha = when {
-        panel -> if (light) .80f else .66f
-        else -> if (light) .56f else .66f
-    }
-    return liquidToolMaterial(backdrop, interactive,
-        spec.textureBlurEnabled && spec.fineTuning.refractionEnabled,
-        tint ?: surface.copy(alpha = alpha), light, shape, blurRadius)
+    return surface.copy(alpha = if (!light) .66f else if (panel) .80f else .56f)
 }
 
 @Composable
 internal fun originInteraction(): Modifier {
     val scope = rememberCoroutineScope()
     val highlight = remember(scope) { InteractiveHighlight(scope) }
-    return Modifier
-        .graphicsLayer {
-            val expansion = 2.dp.toPx() * highlight.pressProgress.coerceIn(0f, 1f)
-            scaleX = 1f + expansion / size.width.coerceAtLeast(1f)
-            scaleY = 1f + expansion / size.height.coerceAtLeast(1f)
-        }
-        .then(highlight.chromeOverlay(OriginCapsule))
-        .then(highlight.chromeGestureModifier)
+    return highlight.chromeMotion().then(highlight.chromeOverlay(OriginCapsule))
 }

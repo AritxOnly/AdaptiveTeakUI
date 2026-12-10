@@ -32,6 +32,7 @@ internal fun OriginDock(items: List<AdaptiveDockItem>, selected: String, select:
     val accent = if (selectedColor == Color.Unspecified) MiuixTheme.colorScheme.primary else selectedColor
     val colors = MiuixTheme.colorScheme
     val spec = LocalTeakMaterialSpec.current
+    val light = colors.background.luminance() >= .4f
     val railMaxWidth = TeakFloatingTabBarDefaults.maximumDockWidth(items.size)
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         LiquidBottomTabs(
@@ -44,7 +45,8 @@ internal fun OriginDock(items: List<AdaptiveDockItem>, selected: String, select:
             backdrop = rememberOriginBackdrop(),
             tabsCount = items.size,
             accentColor = accent,
-            isLightTheme = colors.background.luminance() > .4f,
+            isLightTheme = light,
+            containerColor = originGlassTint(colors, light),
             refractionEnabled = spec.textureBlurEnabled && spec.fineTuning.refractionEnabled,
             height = LocalAdaptiveDockHeight.current.coerceAtLeast(52.dp),
             modifier = Modifier.weight(1f, fill = false).widthIn(max = railMaxWidth).fillMaxWidth().selectableGroup(),
