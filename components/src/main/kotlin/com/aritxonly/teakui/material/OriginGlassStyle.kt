@@ -17,9 +17,9 @@ fun originGlassWhiteOverlay(isLight: Boolean): Color =
 
 @ThemeImplementation
 fun originGlassShadowStyle(isLight: Boolean): Shadow = Shadow(
-    radius = 12.dp,
-    color = Color.Black.copy(alpha = if (isLight) .20f else .28f),
-    offset = DpOffset(0.dp, 3.dp),
+    radius = 17.dp,
+    color = Color.Black.copy(alpha = if (isLight) .12f else .18f),
+    offset = DpOffset(0.dp, 1.5.dp),
 )
 
 @ThemeImplementation
