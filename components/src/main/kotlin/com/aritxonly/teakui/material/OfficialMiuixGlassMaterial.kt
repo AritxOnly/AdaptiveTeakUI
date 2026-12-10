@@ -18,7 +18,7 @@ import top.yukonga.miuix.kmp.material.GlassShape
 enum class GlassSurfaceRole { Control, FloatingBar, Panel, TopBar }
 
 /** No custom shader/blur/edge parameters are fed into the official presets. */
-internal fun Modifier.officialMiuixGlassMaterial(
+fun Modifier.officialMiuixGlassMaterial(
     backdrop: Backdrop,
     shape: Shape,
     isDark: Boolean,

@@ -1,15 +1,13 @@
 package com.aritxonly.teakui.settings
 
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.state.ToggleableState
-import io.github.suqi8.coui.kmp.basic.Checkbox as ColorCheckbox
-import io.github.suqi8.coui.kmp.basic.CheckboxDefaults as ColorCheckboxDefaults
-import top.yukonga.miuix.kmp.basic.Checkbox as HyperCheckbox
-import top.yukonga.miuix.kmp.basic.CheckboxDefaults as HyperCheckboxDefaults
 import com.aritxonly.teakui.LocalTeakThemeMode
 import com.aritxonly.teakui.ThemeMode
+import com.aritxonly.teakui.TeakForm
 
 @Composable
 internal fun isColorTheme() = LocalTeakThemeMode.current == ThemeMode.Color
@@ -22,17 +20,22 @@ fun TeakNavigationPreference(
     summary: String? = null,
     startAction: @Composable (() -> Unit)? = null,
     onClick: () -> Unit,
-) {
-    if (isColorTheme()) {
-        io.github.suqi8.coui.kmp.preference.ArrowPreference(
-            title = title, modifier = modifier, summary = summary, startAction = startAction, onClick = onClick,
-        )
-    } else {
-        top.yukonga.miuix.kmp.preference.ArrowPreference(
-            title = title, modifier = modifier, summary = summary, startAction = startAction, onClick = onClick,
-        )
-    }
-}
+) = TeakNavigationPreference(title, false, modifier, summary, startAction, onClick)
+
+@Composable
+fun TeakNavigationPreference(
+    title: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    summary: String? = null,
+    startAction: @Composable (() -> Unit)? = null,
+    onClick: () -> Unit,
+) = TeakForm.NavigationPreference(title, selected, modifier, summary, startAction, onClick)
+
+/** 正文标题搭配自定义尾部控件，各主题沿用原生设置行的布局。 */
+@Composable
+fun TeakSettingsControlRow(title: String, enabled: Boolean, controls: @Composable RowScope.() -> Unit) =
+    TeakForm.ControlRow(title, enabled, controls)
 
 /** 复选框允许整行接管点击，保留空回调和半选态。 */
 @Composable
@@ -42,17 +45,7 @@ fun TeakCheckbox(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     uncheckedBackground: Color? = null,
-) {
-    if (isColorTheme()) {
-        val colors = uncheckedBackground?.let { ColorCheckboxDefaults.checkboxColors(uncheckedBackgroundColor = it) }
-            ?: ColorCheckboxDefaults.checkboxColors()
-        ColorCheckbox(state, onClick, modifier, enabled = enabled, colors = colors)
-    } else {
-        val colors = uncheckedBackground?.let { HyperCheckboxDefaults.checkboxColors(uncheckedBackgroundColor = it) }
-            ?: HyperCheckboxDefaults.checkboxColors()
-        HyperCheckbox(state, onClick, modifier, enabled = enabled, colors = colors)
-    }
-}
+) = TeakForm.CheckboxControl(state, onClick, modifier, enabled, uncheckedBackground)
 
 /** 拖动时只更新预览，抬手后由页面保存，避免字号变化中断手势。 */
 @Composable
@@ -65,18 +58,4 @@ fun TeakPreferenceSlider(
     magnetThreshold: Float,
     onValueChange: (Float) -> Unit,
     onValueChangeFinished: () -> Unit,
-) {
-    if (isColorTheme()) {
-        io.github.suqi8.coui.kmp.preference.SliderPreference(
-            value, onValueChange, title = title, valueText = valueText, valueRange = valueRange,
-            keyPoints = keyPoints, showKeyPoints = false, magnetThreshold = magnetThreshold,
-            onValueChangeFinished = onValueChangeFinished,
-        )
-    } else {
-        top.yukonga.miuix.kmp.preference.SliderPreference(
-            value, onValueChange, title = title, valueText = valueText, valueRange = valueRange,
-            keyPoints = keyPoints, showKeyPoints = false, magnetThreshold = magnetThreshold,
-            onValueChangeFinished = onValueChangeFinished,
-        )
-    }
-}
+) = TeakForm.PreferenceSlider(title, value, valueText, valueRange, keyPoints, magnetThreshold, onValueChange, onValueChangeFinished)

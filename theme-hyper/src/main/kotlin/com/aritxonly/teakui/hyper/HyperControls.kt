@@ -17,6 +17,11 @@ import com.aritxonly.teakui.modal.MiuixBottomSheet
 
 @ThemeImplementation
 internal object HyperControls : ControlRenderer, OverlayRenderer {
+    @Composable
+    override fun SearchDock(query: String, active: Boolean, hint: String, onActivate: () -> Unit,
+        onQueryChange: (String) -> Unit, onSearch: (String) -> Unit, compact: Boolean, modifier: Modifier) =
+        HyperSearchDock(query, active, hint, onActivate, onQueryChange, onSearch, compact, modifier)
+
     @Composable override fun MenuItem(text: String, onClick: () -> Unit, enabled: Boolean, selected: Boolean, contentColor: Color?) {
         top.yukonga.miuix.kmp.glass.GlassPopupItem(
             text = text, onClick = onClick, enabled = enabled, selected = selected,

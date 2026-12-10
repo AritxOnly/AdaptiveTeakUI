@@ -23,7 +23,7 @@ import io.github.suqi8.coui.kmp.preference.*
 import io.github.suqi8.coui.kmp.theme.*
 
 @ThemeImplementation
-object ColorAdapter : ThemeAdapter, com.aritxonly.teakui.TeakFormControls by ColorForm, MaterialRenderer by ColorMaterial, ControlRenderer by ColorControls, OverlayRenderer by ColorControls {
+object ColorAdapter : ThemeAdapter, TopBarRenderer by ColorTopBars, com.aritxonly.teakui.TeakFormControls by ColorForm, MaterialRenderer by ColorMaterial, ControlRenderer by ColorControls, OverlayRenderer by ColorControls {
     override fun backIcon(fallback: ImageVector): ImageVector = COUIIcons.Back
 
     @Composable override fun Segment(labels: List<String>, selected: Int, select: (Int) -> Unit,

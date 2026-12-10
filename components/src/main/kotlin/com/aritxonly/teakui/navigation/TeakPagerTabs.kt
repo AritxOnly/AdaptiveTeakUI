@@ -1,9 +1,10 @@
+@file:OptIn(com.aritxonly.teakui.adapter.ThemeImplementation::class)
+
 package com.aritxonly.teakui.navigation
 
 import com.aritxonly.teakui.material.teakContentControlShadow
-import com.aritxonly.teakui.LocalTeakThemeMode
+import com.aritxonly.teakui.adapter.LocalThemeAdapter
 import com.aritxonly.teakui.TeakSegmentedBar
-import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.systemMaterial
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -105,7 +106,7 @@ fun TeakPagerTabs(
 ) {
     val colors = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
     val selection = SegmentSelection.pager(colors.primary, colors.onBackground)
-    if (LocalTeakThemeMode.current == ThemeMode.Color && options.size >= 2 &&
+    if (LocalThemeAdapter.current.useSegmentForPagerTabs && options.size >= 2 &&
         !com.aritxonly.teakui.theme.TeakUiStyle.isClassic &&
         indicatorStyle == TeakTabIndicatorStyle.Pill && !transparentBackground
     ) {

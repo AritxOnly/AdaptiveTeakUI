@@ -1,4 +1,4 @@
-package com.aritxonly.teakui.chrome
+package com.aritxonly.teakui.color
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,7 +44,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teakui.color.CouiToolbarBackButton
+import com.aritxonly.teakui.chrome.LocalProgressiveTopBarMaterialHosted
+import com.aritxonly.teakui.chrome.LocalTeakTopOverlayRevealed
+import com.aritxonly.teakui.chrome.LocalTopBarButtonMaterialProgress
+import com.aritxonly.teakui.chrome.TeakPageScrollState
+import com.aritxonly.teakui.chrome.TeakRootBarSlots
+import com.aritxonly.teakui.chrome.TeakTopBarScrollToTop
 import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
 import io.github.suqi8.coui.kmp.basic.ScrollBehavior
 import io.github.suqi8.coui.kmp.basic.SmallTopAppBar
@@ -53,6 +58,8 @@ import io.github.suqi8.coui.kmp.basic.TopAppBarDefaults
 import io.github.suqi8.coui.kmp.basic.TopAppBarState
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import kotlin.math.roundToInt
+
+private val SearchTitleRise = 14.dp
 
 internal class ColorRootTitleState(val pinned: Boolean) {
     // 首项离开惰性列表后仍由页面持有文案，回顶、跳转、切换栏目使用同一份标题。
@@ -133,12 +140,12 @@ internal fun ColorRootTopBar(
             val spacer = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
             layout(spacer.width, height) { spacer.place(0, 0) }
         })
-        TeakColorTopBarGlow {
+        ColorTopBarGlow {
             Box(Modifier.matchParentSize().wrapContentHeight(align = Alignment.Top, unbounded = true)
                 .graphicsLayer {
                     val p = searchProgress()
                     if (search) {
-                        translationY = SearchedChromeRise.toPx() * (1f - p)
+                        translationY = SearchTitleRise.toPx() * (1f - p)
                         alpha = ((p - 0.5f) * 2f).coerceIn(0f, 1f)
                     } else {
                         scaleX = 1f - 0.1f * p

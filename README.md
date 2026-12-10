@@ -33,7 +33,9 @@ TeakUITheme(mode = ThemeMode.Hyper) {
 | theme-color | COUI 2.1.0 的主题、偏好项、凝光顶栏、悬浮底栏、侧栏、对话框和底部面板 |
 | catalog | 使用公共 API 的 Android 示例，无网络账户和后端依赖 |
 
-嵌入业务列表时，`TeakForm` 提供原生分组卡片、设置入口、下拉选项、单选、复选、开关、滑杆和单行输入。业务页可将已有列表状态传给 `TeakListPage`，通过 `TeakPullToRefresh` 接入刷新动作，在双栏窗口中单独使用 `TeakNavigationRail`。
+新增内置主题时，在对应的主题模块实现 `ThemeAdapter`。其中 `TopBarRenderer` 负责标题、操作和系统栏留白，渐进顶栏的 `ProgressiveTopBarLayers` 提供显现进度、背景绘制及前景材质源，`TeakFormControls` 负责设置行与分组表面。材质实现通过 `PageMaterialRenderer` 注册页面录层、正文录制和独立浮层的采样源，`TeakPageMaterialSource` 传递 Compose 的绘制上下文及实时坐标。在 `:teakui` 的 `RegisteredThemes.kt` 注册该模式的适配器和 Compose 主题宿主后，`supportedModes` 会包含新主题。在 `:adapter` 的 `deviceThemeMode` 中设置匹配厂商，使用“跟随”的应用页面就会走新主题的实现。
+
+嵌入业务列表时，`TeakForm` 提供原生分组卡片、设置入口、下拉选项、单选、复选、开关、滑杆和单行输入。业务页可将已有列表状态传给 `TeakListPage`，通过 `TeakPullToRefresh` 接入刷新动作，在双栏窗口中单独使用 `TeakNavigationRail`。使用 `TeakSettingsGroupCard { item(key) { … } }` 声明分组卡片及各行。Color 由 COUI 的 `CardListGroup` 将组内分隔线对齐标题，并处理首末行、选择态和按压反馈。
 
 列表入口 `TeakListPage` 和 `TeakSettingsPage` 自动关联滚动状态。自定义布局可用 `TeakPage(title, scroll = teakScroll(listState)) { padding -> … }` 并将同一状态及留白交给内容。两个主题统一使用 bdFun 的 Hyper 蓝（#3482FF），Color 使用 COUI 官方单色主题生成配套色。Hyper 底栏的图标在上、文字在下，有色独立按钮使用 onPrimary 前景色。浅色页面与分组底色分别为 #F3F3F3 和 #FFFFFF，深色分别为 #000000 和 #242424。bdFun 设置分类图标和颜色来自原应用的 settings-seperation.json。列表页和设置页的 topBarAction 提供随主题呈现的顶部操作。Hyper 顶部操作区在回顶时回到平面态，页面只录制内容，浮层和底栏在录制层之外采样。Color 使用 COUI 的 `TopAppBarGlow`。固定顶栏从列表的实际位置计算凝光强度，折叠顶栏使用官方的 `glowScrollOffsetPx()`。分段顶栏先绘制页面凝光，中央 Segment 轨道和两侧工具按钮在它上面共用 COUI FloatingToolbar 的背景材质和外阴影。选中框在轨道之上单独绘制。
 

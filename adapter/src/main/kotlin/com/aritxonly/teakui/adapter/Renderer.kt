@@ -36,6 +36,8 @@ interface PreferenceRenderer {
 
 @ThemeImplementation
 interface NavigationRenderer {
+    /** 用主题 Segment 承载原有分页和频道栏。Hyper 沿用原版式的宽度和进度动画。 */
+    val useSegmentForPagerTabs: Boolean get() = true
     fun backIcon(fallback: androidx.compose.ui.graphics.vector.ImageVector): androidx.compose.ui.graphics.vector.ImageVector = fallback
     @Composable fun Segment(labels: List<String>, selected: Int, select: (Int) -> Unit,
         modifier: androidx.compose.ui.Modifier, material: Boolean, position: androidx.compose.runtime.State<Float>?, overflowSlots: Int?)
@@ -46,7 +48,7 @@ interface NavigationRenderer {
 }
 
 @ThemeImplementation
-interface MaterialRenderer {
+interface MaterialRenderer : PageMaterialRenderer {
     @Composable fun systemMaterialShadow(
         shape: androidx.compose.ui.graphics.Shape,
         alpha: Float = 1f,
@@ -59,7 +61,7 @@ interface MaterialRenderer {
 }
 
 @ThemeImplementation
-interface ThemeAdapter : com.aritxonly.teakui.TeakFormControls, MaterialRenderer, PageRenderer, PreferenceRenderer, NavigationRenderer, ControlRenderer, OverlayRenderer
+interface ThemeAdapter : TopBarRenderer, com.aritxonly.teakui.TeakFormControls, MaterialRenderer, PageRenderer, PreferenceRenderer, NavigationRenderer, ControlRenderer, OverlayRenderer
 
 @ThemeImplementation
 val LocalThemeAdapter = staticCompositionLocalOf<ThemeAdapter> { error("Wrap this page in TeakUITheme") }

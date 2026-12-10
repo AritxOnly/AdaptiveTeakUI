@@ -1,0 +1,88 @@
+package com.aritxonly.teakui.color
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
+import io.github.suqi8.coui.kmp.blur.Backdrop as CouiBackdrop
+import io.github.suqi8.coui.kmp.blur.MaterialBlurDefaults
+import io.github.suqi8.coui.kmp.blur.couiMaterialBlur
+import io.github.suqi8.coui.kmp.blur.TopAppBarGlow
+import io.github.suqi8.coui.kmp.blur.TopAppBarGlowDefaults
+import io.github.suqi8.coui.kmp.blur.layerBackdrop
+import io.github.suqi8.coui.kmp.effect.LocalMaterialBackdrop
+import io.github.suqi8.coui.kmp.effect.LocalPopupMaterialBlur
+import io.github.suqi8.coui.kmp.theme.COUITheme
+
+private val LocalColorChromeSource = staticCompositionLocalOf<CouiBackdrop?> { null }
+private val LocalRecordingPage = staticCompositionLocalOf { false }
+
+@Composable
+fun ProvideColorChromeBackdrop(backdrop: CouiBackdrop?, content: @Composable () -> Unit) {
+    CompositionLocalProvider(
+        LocalRecordingPage provides false,
+        LocalColorChromeSource provides backdrop,
+        LocalMaterialBackdrop provides rememberMaterialBackdropProvider(backdrop),
+        LocalPopupMaterialBlur provides rememberPopupMaterialBlur(backdrop),
+        content = content,
+    )
+}
+
+@Composable
+fun ColorPageRecording(content: @Composable () -> Unit) {
+    // 禁止正文采样正在录制自己的图层，独立弹窗仍然可以读页面的显示列表。
+    CompositionLocalProvider(LocalRecordingPage provides true, LocalMaterialBackdrop provides null, content = content)
+}
+
+@Composable
+fun ColorPageGlow(modifier: Modifier = Modifier, baseColor: Color? = null, dark: Boolean? = null) {
+    val colors = COUITheme.colorScheme
+    val source = LocalColorChromeSource.current
+    Box(modifier) {
+        if (source != null && !LocalRecordingPage.current && LocalCouiBlurEnabled.current) {
+            TopAppBarGlow(
+                backdrop = source,
+                scrollOffsetPx = with(LocalDensity.current) { TopAppBarGlowDefaults.AlphaScrollThreshold.toPx() },
+                isDark = dark ?: colors.isDark,
+                baseColor = baseColor ?: colors.backgroundWithCard,
+                enabled = true,
+            )
+        } else {
+            Box(Modifier.fillMaxSize().background(baseColor ?: colors.bar))
+        }
+    }
+}
+
+@Composable
+fun Modifier.colorChromePopupSurface(shape: Shape): Modifier {
+    val source = LocalColorChromeSource.current
+    val colors = COUITheme.colorScheme
+    return if (source != null && LocalCouiBlurEnabled.current && !LocalRecordingPage.current) {
+        couiMaterialBlur(source, MaterialBlurDefaults.popup(colors.isDark), shape = shape)
+    } else background(colors.bar, shape)
+}
+
+@Composable
+fun rememberColorChromeWithOverlay(overlay: CouiBackdrop?): CouiBackdrop? =
+    rememberCombinedColorBackdrop(LocalColorChromeSource.current, overlay)
+
+/** 在自定义顶栏中把凝光层与正文合成后交给前景控件采样。 */
+@Composable
+fun BoxScope.ColorTopBarGlow(
+    baseColor: Color? = null, dark: Boolean? = null, content: @Composable BoxScope.() -> Unit,
+) {
+    val overlay = rememberColorOverlayBackdrop()
+    val source = rememberColorChromeWithOverlay(overlay)
+    ColorPageGlow(
+        Modifier.matchParentSize().then(if (overlay != null) Modifier.layerBackdrop(overlay) else Modifier),
+        baseColor, dark,
+    )
+    CompositionLocalProvider(LocalMaterialBackdrop provides rememberMaterialBackdropProvider(source)) { content() }
+}

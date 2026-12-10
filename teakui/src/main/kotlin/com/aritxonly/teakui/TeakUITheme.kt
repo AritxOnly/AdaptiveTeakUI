@@ -4,18 +4,12 @@ package com.aritxonly.teakui
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import com.aritxonly.teakui.theme.TeakContentTheme
-import io.github.suqi8.coui.kmp.effect.LocalCOUIMaterialEffectEnabled
-import io.github.suqi8.coui.kmp.theme.COUITheme
-import io.github.suqi8.coui.kmp.theme.COUIThemeColor
-import io.github.suqi8.coui.kmp.theme.darkColorScheme
-import io.github.suqi8.coui.kmp.theme.lightColorScheme
 import top.yukonga.miuix.kmp.theme.Colors
 import androidx.compose.runtime.*
-import com.aritxonly.teakui.adapter.*
-import com.aritxonly.teakui.color.ColorAdapter
-import com.aritxonly.teakui.hyper.HyperAdapter
+import com.aritxonly.teakui.adapter.LocalThemeAdapter
+import com.aritxonly.teakui.adapter.ThemeImplementation
 
-val supportedModes: Set<ThemeMode> = setOf(ThemeMode.Hyper, ThemeMode.Color)
+val supportedModes: Set<ThemeMode> get() = registeredModes
 
 @Composable
 fun TeakUITheme(mode: ThemeMode = deviceThemeMode(), content: @Composable () -> Unit) {
@@ -53,23 +47,8 @@ fun TeakUITheme(
                 refractionEnabled, fontScale, hapticsEnabled, predictiveBackEnabled, content)
         }
     }
-    when (mode) {
-        ThemeMode.Hyper -> CompositionLocalProvider(
-            LocalTeakThemeMode provides mode, LocalThemeAdapter provides HyperAdapter, content = host,
-        )
-        ThemeMode.Color -> {
-            val primary = if (dark) darkColors.primary else lightColors.primary
-            val scheme = remember(dark, primary) {
-                val accent = COUIThemeColor.fromColor(primary)
-                if (dark) darkColorScheme(accent) else lightColorScheme(accent)
-            }
-            CompositionLocalProvider(
-                LocalTeakThemeMode provides mode, LocalThemeAdapter provides ColorAdapter,
-                LocalCOUIMaterialEffectEnabled provides blurEnabled,
-            ) {
-                COUITheme(colors = scheme, textStyles = adaptiveColorTextStyles()) { TeakOverlayHost(content = host) }
-            }
-        }
-        else -> error("Unsupported theme: $mode")
+    val theme = registeredTheme(mode)
+    CompositionLocalProvider(LocalTeakThemeMode provides mode, LocalThemeAdapter provides theme.adapter) {
+        theme.provide(dark, (if (dark) darkColors else lightColors).primary, blurEnabled, host)
     }
 }

@@ -25,7 +25,9 @@ import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.theme.*
 
 @ThemeImplementation
-object HyperAdapter : ThemeAdapter, com.aritxonly.teakui.TeakFormControls by HyperForm, MaterialRenderer by HyperMaterial, ControlRenderer by HyperControls, OverlayRenderer by HyperControls {
+object HyperAdapter : ThemeAdapter, TopBarRenderer by HyperTopBars, com.aritxonly.teakui.TeakFormControls by HyperForm, MaterialRenderer by HyperMaterial, ControlRenderer by HyperControls, OverlayRenderer by HyperControls {
+    override val useSegmentForPagerTabs = false
+
     @Composable override fun Segment(labels: List<String>, selected: Int, select: (Int) -> Unit,
         modifier: Modifier, material: Boolean, position: androidx.compose.runtime.State<Float>?, overflowSlots: Int?) {
         HyperSegment(labels, selected, select, modifier, material, position, overflowSlots)

@@ -2,15 +2,69 @@ package com.aritxonly.teakui.color
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.RowScope
+import io.github.suqi8.coui.kmp.basic.BasicComponent
+import io.github.suqi8.coui.kmp.basic.BasicComponentDefaults
+import io.github.suqi8.coui.kmp.basic.Checkbox
+import io.github.suqi8.coui.kmp.basic.CheckboxDefaults
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.*
 import com.aritxonly.teakui.TeakFormControls
+import io.github.suqi8.coui.kmp.basic.CardListGroup
 import io.github.suqi8.coui.kmp.basic.TextField
 import io.github.suqi8.coui.kmp.preference.*
 
 internal object ColorForm : TeakFormControls {
+    @Composable override fun ValueRow(title: String, value: String) {
+        BasicComponent(title = title, endActions = {
+            Text(value, color = com.aritxonly.teakui.TeakUI.colors.secondaryContent, style = COUITheme.textStyles.bodyS)
+        })
+    }
+
+    @Composable override fun ActionRow(title: String, trailing: String, color: Color?, leading: (@Composable () -> Unit)?, onClick: () -> Unit) {
+        ArrowPreference(title = title, startAction = leading, onClick = onClick,
+            titleColor = BasicComponentDefaults.titleColor(color = color ?: com.aritxonly.teakui.TeakUI.colors.content),
+            endActions = { if (trailing.isNotBlank()) Text(trailing, style = COUITheme.textStyles.bodyXS) })
+    }
+
+    @Composable override fun DropdownRow(title: String, description: String, options: List<String>, selected: Int,
+        onSelected: (Int) -> Unit, modifier: Modifier, accentColor: Color?, panelWidth: Dp, closedValue: String?, onOpen: (() -> Unit)?) {
+        OverlayDropdownPreference(items = options, selectedIndex = selected.coerceIn(options.indices), title = title,
+            modifier = modifier, summary = description.takeIf { it.isNotBlank() }, onSelectedIndexChange = onSelected,
+            onExpandedChange = { if (it) onOpen?.invoke() })
+    }
+
+    @Composable override fun CheckboxControl(state: ToggleableState, onClick: (() -> Unit)?, modifier: Modifier,
+        enabled: Boolean, uncheckedBackground: Color?) {
+        val colors = uncheckedBackground?.let { CheckboxDefaults.checkboxColors(uncheckedBackgroundColor = it) }
+            ?: CheckboxDefaults.checkboxColors()
+        Checkbox(state, onClick, modifier, enabled = enabled, colors = colors)
+    }
+
+    @Composable override fun PreferenceSlider(title: String, value: Float, valueText: String, valueRange: ClosedFloatingPointRange<Float>,
+        keyPoints: List<Float>, magnetThreshold: Float, onValueChange: (Float) -> Unit, onValueChangeFinished: () -> Unit) {
+        SliderPreference(value, onValueChange, title = title, valueText = valueText, valueRange = valueRange,
+            keyPoints = keyPoints, showKeyPoints = false, magnetThreshold = magnetThreshold,
+            onValueChangeFinished = onValueChangeFinished)
+    }
+
+    @Composable override fun PreferenceRows(rows: List<Pair<Any, @Composable () -> Unit>>) {
+        CardListGroup { rows.forEach { (id, row) -> item(key = id, content = row) } }
+    }
+
+    @Composable override fun NavigationPreference(title: String, selected: Boolean, modifier: Modifier, summary: String?, startAction: (@Composable () -> Unit)?, onClick: () -> Unit) =
+        ArrowPreference(title = title, selected = selected, modifier = modifier, summary = summary, startAction = startAction, onClick = onClick)
+
+    @Composable override fun ControlRow(title: String, enabled: Boolean, controls: @Composable RowScope.() -> Unit) =
+        BasicComponent(title = title, enabled = enabled, endActions = controls)
+
     @Composable override fun Card(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) =
         io.github.suqi8.coui.kmp.basic.Card(modifier = modifier, content = content)
 

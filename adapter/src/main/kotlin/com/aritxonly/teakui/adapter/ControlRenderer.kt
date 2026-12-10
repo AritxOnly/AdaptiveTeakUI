@@ -6,6 +6,8 @@ import com.aritxonly.teakui.PresetButton
 
 @ThemeImplementation
 interface ControlRenderer {
+    @Composable fun SearchDock(query: String, active: Boolean, hint: String, onActivate: () -> Unit,
+        onQueryChange: (String) -> Unit, onSearch: (String) -> Unit, compact: Boolean, modifier: Modifier)
     @Composable fun MenuItem(text: String, onClick: () -> Unit, enabled: Boolean, selected: Boolean, contentColor: androidx.compose.ui.graphics.Color?)
     @Composable fun Loading(modifier: Modifier)
     @Composable fun Refresh(refreshing: Boolean, onRefresh: () -> Unit, content: @Composable () -> Unit)

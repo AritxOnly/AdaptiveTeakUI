@@ -1,9 +1,10 @@
+@file:OptIn(com.aritxonly.teakui.adapter.ThemeImplementation::class)
+
 package com.aritxonly.teakui.navigation
 
-import com.aritxonly.teakui.LocalTeakThemeMode
+import com.aritxonly.teakui.adapter.LocalThemeAdapter
 import com.aritxonly.teakui.SegmentMaxDisplay
 import com.aritxonly.teakui.TeakSegmentedBar
-import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.systemMaterial
 import com.aritxonly.teakui.toSegmentMaxDisplayNumber
 import androidx.compose.animation.animateColorAsState
@@ -74,7 +75,7 @@ fun AdaptiveScrollableTabs(
     maxVisibleItems: Int = 3,
 ) {
     if (options.isEmpty()) return
-    if (options.size >= 2 && LocalTeakThemeMode.current == ThemeMode.Color &&
+    if (options.size >= 2 && LocalThemeAdapter.current.useSegmentForPagerTabs &&
         !com.aritxonly.teakui.theme.TeakUiStyle.isClassic
     ) {
         val display = if (scrollable) normalizedTabLimit(maxVisibleItems).toSegmentMaxDisplayNumber()

@@ -1,88 +1,31 @@
 package com.aritxonly.teakui.chrome
 
-import com.aritxonly.teakui.LocalTeakThemeMode
-import com.aritxonly.teakui.ThemeMode
-
-import com.aritxonly.teakui.material.*
-
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teakui.material.LocalTeakBackdrop
-import com.aritxonly.teakui.material.LocalTeakMaterialSpec
-import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.blur.progressiveTextureBlur
-import com.aritxonly.teakui.color.rememberColorOverlayBackdrop
-import com.aritxonly.teakui.color.rememberMaterialBackdropProvider
-import io.github.suqi8.coui.kmp.blur.layerBackdrop as couiLayerBackdrop
-import io.github.suqi8.coui.kmp.effect.LocalMaterialBackdrop
+import com.aritxonly.teakui.adapter.LocalThemeAdapter
+import com.aritxonly.teakui.adapter.ThemeImplementation
+import com.aritxonly.teakui.material.TopBarGlassShadowHost
 import kotlin.math.ceil
 import kotlin.math.max
 
-val LocalProgressiveTopBarMaterialHosted = staticCompositionLocalOf { false }
-val LocalTopBarScrollProgress = androidx.compose.runtime.compositionLocalOf<Float?> { null }
-
-/**
- * 顶栏按钮的材质进度。
- *
- * 这里故意暴露 `State<Float>` 而不是 Float：滚动渐显只应在 draw 阶段读取，
- * 不能因为进度变化让整个顶栏重新组合、重新测量。按钮/阴影请用
- * `graphicsLayer { alpha = state.value }` 这类绘制期读法。
- */
-val LocalTopBarButtonMaterialProgress = staticCompositionLocalOf<State<Float>> {
-    mutableStateOf(0f)
-}
-
-/**
- * 顶栏按钮/阴影的 draw 期 alpha 提供器。
- *
- * 不在顶栏材质宿主内时返回 null，调用方继续使用静态 [materialAlpha]；
- * 在宿主内时返回读取 [LocalTopBarButtonMaterialProgress] 的 lambda，
- * 让进度只在绘制阶段生效。
- */
-@Composable
-fun topBarMaterialAlphaProvider(): (() -> Float)? {
-    if (!LocalProgressiveTopBarMaterialHosted.current) return null
-    val state = LocalTopBarButtonMaterialProgress.current
-    return remember(state) { { state.value.coerceIn(0f, 1f) } }
-}
-
-internal const val ProgressiveTopBarBlurRadiusDp = TeakChromeDefaults.BarBlurRadius
-internal const val ProgressiveTopBarBlurFadeStart = TeakChromeDefaults.BarBlurStartFraction
-internal const val ProgressiveTopBarOverlayTopAlpha = TeakChromeDefaults.BarTintAlpha
-internal const val ProgressiveTopBarOverlayEndFraction = 0.80f
-private const val ProgressiveTopBarEdgeFadeStart = 0.88f
 internal const val ProgressiveTopBarContentEndFraction = 0.75f
 internal const val ProgressiveTopBarMinimumContentHeightDp = 56f
 internal const val ProgressiveTopBarMaterialHeightTrimDp = 6f
@@ -94,10 +37,6 @@ internal data class ProgressiveTopBarHeightMetrics(
     val occupiedHeightPx: Int,
     val materialHeightPx: Int,
 )
-
-/** Keeps progressive blur in lockstep with the scroll-driven soft-glass reveal. */
-internal fun resolveProgressiveTopBarMaterialProgress(scrollProgress: Float?): Float =
-    scrollProgress?.coerceIn(0f, 1f) ?: 0f
 
 internal fun resolveProgressiveTopBarHeightMetrics(
     measuredTopBarHeightPx: Int,
@@ -126,12 +65,12 @@ internal fun resolveProgressiveTopBarHeightMetrics(
 }
 
 /**
- * Draws a Miuix progressive backdrop beneath the top-bar foreground. When advanced material is
- * disabled, the existing transparent gradient remains as the intentional lightweight fallback.
+ * 按主题选择渐进材质。背景与前景分开测量，两个主题共用正文避让和边缘留白。
  *
  * 实现要点：内容只组合、测量一次；顶部渐显由 [State] 在 draw 阶段读取。
  * 这样滚动渐显期间不会重新 subcompose，也不会重新测量顶栏（对齐 MIUIX GlassTopAppBar 的结构）。
  */
+@OptIn(ThemeImplementation::class)
 @Composable
 fun ProgressiveTopBarMaterial(
     enabled: Boolean = true,
@@ -159,10 +98,8 @@ fun ProgressiveTopBarMaterial(
     content: @Composable BoxScope.() -> Unit,
 ) {
     if (!enabled) { Box(modifier, content = content); return }
-    val color = LocalTeakThemeMode.current == ThemeMode.Color
-    val glowBackdrop = if (color) rememberColorOverlayBackdrop() else null
-    val glowProvider = rememberMaterialBackdropProvider(rememberColorChromeWithOverlay(glowBackdrop))
-    val materialTarget = if (color) 1f else resolveProgressiveTopBarMaterialProgress(LocalTopBarScrollProgress.current)
+    val layers = LocalThemeAdapter.current.progressiveTopBarLayers()
+    val materialTarget = layers.targetProgress(LocalTopBarScrollProgress.current).coerceIn(0f, 1f)
     val materialProgress = animateFloatAsState(
         targetValue = materialTarget,
         animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing),
@@ -189,26 +126,17 @@ fun ProgressiveTopBarMaterial(
         modifier = modifier,
         content = {
             if (materialVisible) {
-                if (color) ColorPageGlow(Modifier.fillMaxSize().then(
-                    if (glowBackdrop != null) Modifier.couiLayerBackdrop(glowBackdrop) else Modifier
-                ))
-                else ProgressiveTopBarBackground(
-                    materialProgress = materialProgress,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                Box { layers.Background(materialProgress, Modifier.matchParentSize()) }
             }
-            CompositionLocalProvider(
-                LocalProgressiveTopBarMaterialHosted provides true,
-                LocalTopBarButtonMaterialProgress provides materialProgress,
-                LocalMaterialBackdrop provides if (color) glowProvider else LocalMaterialBackdrop.current,
-            ) {
-                // Include custom and raw MIUIX headers, outside their clipping/transition layers.
-                // This foreground is drawn after the progressive backdrop, never into its recorder.
-                TopBarGlassShadowHost {
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        content = content,
-                    )
+            Box {
+                CompositionLocalProvider(
+                    LocalProgressiveTopBarMaterialHosted provides true,
+                    LocalTopBarButtonMaterialProgress provides materialProgress,
+                ) {
+                    layers.Foreground {
+                        // 前景和阴影绘制在背景录制层之外。
+                        TopBarGlassShadowHost { Box(Modifier.fillMaxWidth(), content = content) }
+                    }
                 }
             }
         },
@@ -255,85 +183,3 @@ fun ProgressiveTopBarMaterial(
         }
     }
 }
-
-@Composable
-private fun ProgressiveTopBarBackground(
-    materialProgress: State<Float>,
-    modifier: Modifier = Modifier,
-) {
-    val surface = MaterialTheme.colorScheme.surface
-    val advancedMaterial = LocalTeakMaterialSpec.current
-    val backdrop = LocalTeakBackdrop.current
-    if (advancedMaterial.useOfficialMiuixGlass && advancedMaterial.textureBlurEnabled &&
-        backdrop != null && top.yukonga.miuix.kmp.material.isRuntimeShaderSupported()) {
-        // Keep the app's edge fade and scroll ownership, with the official action-bar body.
-        Box(modifier.graphicsLayer {
-            alpha = materialProgress.value.coerceIn(0f, 1f)
-            compositingStrategy = CompositingStrategy.Offscreen
-        }.drawWithContent {
-            drawContent()
-            drawRect(
-                brush = Brush.verticalGradient(
-                    0f to Color.White,
-                    ProgressiveTopBarBlurFadeStart to Color.White,
-                    1f to Color.Transparent,
-                ),
-                blendMode = BlendMode.DstIn,
-            )
-        }.officialMiuixGlassMaterial(
-            backdrop = backdrop,
-            shape = RectangleShape,
-            isDark = MaterialTheme.colorScheme.onSurface.luminance() > 0.5f,
-            role = GlassSurfaceRole.TopBar,
-        ))
-        return
-    }
-    val usesBackdrop = advancedMaterial.enabled && backdrop != null
-    val materialLayer = if (usesBackdrop) Modifier.progressiveTopBarEdgeLayer(materialProgress)
-        else Modifier.graphicsLayer { alpha = materialProgress.value.coerceIn(0f, 1f) }
-    Box(modifier.then(materialLayer)) {
-        if (usesBackdrop) {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .progressiveTopBarBackdrop(requireNotNull(backdrop)),
-            )
-        }
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .background(
-                    Brush.verticalGradient(
-                        colorStops = arrayOf(
-                            0f to surface.copy(alpha = ProgressiveTopBarOverlayTopAlpha),
-                            ProgressiveTopBarOverlayEndFraction to Color.Transparent,
-                            1f to Color.Transparent,
-                        ),
-                    ),
-                ),
-        )
-    }
-}
-
-private fun Modifier.progressiveTopBarBackdrop(backdrop: Backdrop): Modifier = progressiveTextureBlur(
-    backdrop = backdrop,
-    shape = RectangleShape,
-    blurRadius = ProgressiveTopBarBlurRadiusDp,
-    gradient = TeakBarProgressiveBlur,
-)
-
-/** 模糊半径归零时采样层依然在绘制。让末端的采样像素逐渐交还给底下的正文。 */
-internal fun Modifier.progressiveTopBarEdgeLayer(progress: State<Float>): Modifier =
-    graphicsLayer {
-        alpha = progress.value.coerceIn(0f, 1f)
-        compositingStrategy = CompositingStrategy.Offscreen
-    }.drawWithCache {
-        val tail = Brush.verticalGradient(
-            ProgressiveTopBarEdgeFadeStart to Color.White,
-            1f to Color.Transparent,
-        )
-        onDrawWithContent {
-            drawContent()
-            drawRect(brush = tail, blendMode = BlendMode.DstIn)
-        }
-    }

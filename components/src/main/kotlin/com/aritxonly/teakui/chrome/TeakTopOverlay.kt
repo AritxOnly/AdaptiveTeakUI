@@ -29,7 +29,6 @@ import com.aritxonly.teakui.material.TeakGlassIconButton
 import com.aritxonly.teakui.material.TeakGlassRecipes
 
 /** 顶部玻璃按钮共享的“是否已露出玻璃底”状态。 */
-internal val LocalTeakTopOverlayRevealed = compositionLocalOf { true }
 
 /**
  * 页面顶部 overlay 的统一布局。

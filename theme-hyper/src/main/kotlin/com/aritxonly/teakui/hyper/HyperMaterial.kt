@@ -14,6 +14,8 @@ import com.aritxonly.teakui.material.*
 import com.aritxonly.teakui.navigation.ScrollableSegment
 import com.aritxonly.teakui.navigation.AdaptiveScrollableTabs
 import com.aritxonly.teakui.navigation.ImmersiveTextTabRow
+import com.aritxonly.teakui.adapter.TeakPageMaterialSource
+import com.aritxonly.teakui.chrome.rememberMiuixMaterialSource
 import com.aritxonly.teakui.adapter.MaterialRenderer
 import com.aritxonly.teakui.adapter.ThemeImplementation
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -26,6 +28,10 @@ private fun materialProgress(): Float {
 
 @ThemeImplementation
 internal object HyperMaterial : MaterialRenderer {
+    @Composable override fun ProvideMaterialSource(source: TeakPageMaterialSource?, content: @Composable () -> Unit) {
+        CompositionLocalProvider(LocalSystemGlassBackdrop provides rememberMiuixMaterialSource(source), content = content)
+    }
+
     @Composable override fun systemMaterialShadow(shape: Shape, alpha: Float, alphaProvider: (() -> Float)?): Modifier =
         Modifier.hyperMaterialControlShadow(shape, alpha, alphaProvider)
 

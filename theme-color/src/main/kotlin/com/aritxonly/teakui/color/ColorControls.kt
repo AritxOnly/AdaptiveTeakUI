@@ -1,13 +1,16 @@
 package com.aritxonly.teakui.color
 
 import androidx.compose.runtime.Composable
+import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.state.ToggleableState
 import com.aritxonly.teakui.adapter.*
 import com.aritxonly.teakui.PresetButton
 import com.aritxonly.teakui.PresetButtonRole
 import com.aritxonly.teakui.PresetButtonColors
+import com.aritxonly.teakui.systemMaterial
 import androidx.compose.ui.unit.dp
 import io.github.suqi8.coui.kmp.basic.*
 import io.github.suqi8.coui.kmp.blur.MaterialBlurDefaults
@@ -18,6 +21,23 @@ import io.github.suqi8.coui.kmp.overlay.*
 
 @ThemeImplementation
 internal object ColorControls : ControlRenderer, OverlayRenderer {
+    @Composable
+    override fun SearchDock(query: String, active: Boolean, hint: String, onActivate: () -> Unit,
+        onQueryChange: (String) -> Unit, onSearch: (String) -> Unit, compact: Boolean, modifier: Modifier) {
+        val frame = if (compact) modifier.then(colorMaterialFill(RectangleShape)).padding(horizontal = 16.dp, vertical = 6.dp)
+            else modifier.padding(horizontal = 16.dp, vertical = 8.dp).systemMaterial()
+        Box(frame) {
+            // 输入框使用 COUI 自带的提示、清除与焦点动作；外框只绘制一份材质与阴影。
+            InputField(
+                query = query, onQueryChange = onQueryChange, onSearch = onSearch,
+                expanded = active, onExpandedChange = { if (it && !active) onActivate() },
+                modifier = Modifier.fillMaxWidth().animateContentSize().heightIn(min = if (compact) 44.dp else 48.dp),
+                label = hint, material = false,
+                colors = SearchBarDefaults.searchBarColors(backgroundColor = Color.Transparent),
+            )
+        }
+    }
+
     @Composable override fun MenuItem(text: String, onClick: () -> Unit, enabled: Boolean, selected: Boolean, contentColor: Color?) {
         val defaults = DropdownDefaults.dropdownColors()
         val colors = if (contentColor == null || contentColor == Color.Unspecified) defaults

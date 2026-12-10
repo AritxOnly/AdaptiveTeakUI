@@ -1,32 +1,23 @@
+@file:OptIn(com.aritxonly.teakui.adapter.ThemeImplementation::class)
+
 package com.aritxonly.teakui.chrome
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-
-/** 固定顶栏与其前景插槽。 */
-class TeakRootBar(
-    val title: String?, val onBack: () -> Unit,
-    val show: Boolean = true, val showBack: Boolean = true, val backRevealed: Boolean? = null,
-    val titleAlwaysVisible: Boolean = false, val blurFraction: Float = 1f,
-    val materialProgress: Float? = null, val glyphColor: Color? = null,
-    val slots: TeakRootBarSlots = TeakRootBarSlots(),
-)
-
-class TeakRootBarSlots(
-    val leading: @Composable RowScope.() -> Unit = {},
-    val center: @Composable BoxScope.() -> Unit = {},
-    val actions: @Composable RowScope.() -> Unit = {},
-)
-
-/** 页面搜索切换的原始动画参数。 */
-class TeakRootTransition(
-    val progress: Float = 0f, val alpha: Float = 1f, val blur: Float = 0f,
-    val topBarAlpha: Float = 1f, val searchTitle: String? = null, val searchTitleProgress: Float = 0f,
-)
+import com.aritxonly.teakui.adapter.LocalThemeAdapter
+import com.aritxonly.teakui.interaction.blockTouches
+import com.aritxonly.teakui.material.LocalTeakBackdrop
+import com.aritxonly.teakui.search.teakSearchUnderlay
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 
 class TeakRootOverlays(
     val content: @Composable BoxScope.() -> Unit = {},
@@ -42,16 +33,65 @@ fun TeakRootPage(
     backgroundColor: Color = MaterialTheme.colorScheme.background, limitContentWidth: Boolean = true,
     modifier: Modifier = Modifier, content: @Composable () -> Unit,
 ) {
-    TeakPageScaffold(
-        title = bar.title, onBack = bar.onBack, modifier = modifier, pageState = pageState,
-        backRevealed = bar.backRevealed, showBackButton = bar.showBack, backgroundColor = backgroundColor,
-        contentModifier = contentModifier, limitContentWidth = limitContentWidth, showTopBar = bar.show,
-        topBarLeading = bar.slots.leading, topBarCenter = bar.slots.center, topBarActions = bar.slots.actions,
-        topBarGlyphColor = bar.glyphColor, overlay = overlays.content, menuOverlay = overlays.menu,
-        topOverlay = overlays.top, underlayProgress = transition.progress, underlayAlpha = transition.alpha,
-        underlayBlurProgress = transition.blur, topBarAlpha = transition.topBarAlpha,
-        titleAlwaysVisible = bar.titleAlwaysVisible, barBlurFraction = bar.blurFraction,
-        topBarMaterialProgress = bar.materialProgress, searchTitle = transition.searchTitle,
-        searchTitleProgress = transition.searchTitleProgress, content = content,
-    )
+    TeakRootPageLayout(bar, transition, overlays, pageState, contentModifier, backgroundColor, limitContentWidth,
+        modifier, background = {}, content = content)
+}
+
+@Composable
+internal fun TeakRootPageLayout(
+    bar: TeakRootBar, transition: TeakRootTransition, overlays: TeakRootOverlays, pageState: TeakPageScrollState,
+    contentModifier: Modifier, backgroundColor: Color, limitContentWidth: Boolean, modifier: Modifier,
+    background: @Composable () -> Unit, content: @Composable () -> Unit,
+) {
+    val wide = isWideFoldTopBar()
+    val backdrop = rememberLayerBackdrop {
+        drawRect(backgroundColor)
+        drawContent()
+    }
+    com.aritxonly.teakui.modal.RegisterAdvancedMaterialModalBackdrop(backdrop)
+    val largeTitleState = remember { TeakLargeTitleAnchorState() }
+    CompositionLocalProvider(
+        LocalTeakBackdrop provides backdrop,
+        LocalTeakPageScrollState provides pageState,
+        LocalTeakClassicChrome provides com.aritxonly.teakui.theme.TeakUiStyle.isClassic,
+        LocalTeakLargeTitleAnchor provides largeTitleState,
+    ) {
+        LocalThemeAdapter.current.ProvideTopBar(bar.title.takeIf { bar.show }, pageState, wide || bar.titleAlwaysVisible) {
+            TeakRootLayerPage(
+                backdrop = backdrop,
+                modifier = modifier
+                    .fillMaxSize()
+                    .background(backgroundColor),
+            ) {
+                TeakPageSourceBox(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .teakPageCapture().layerBackdrop(backdrop)
+                        .teakSearchUnderlay(transition.progress, transition.alpha, transition.blur)
+                        .then(if (transition.progress > 0.001f) Modifier.blockTouches(true) else Modifier),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .then(contentModifier),
+                    ) {
+                        background()
+                        if (bar.title != null && limitContentWidth) {
+                            TeakScrollContainer(pageState.scrollableState, Modifier.fillMaxSize(), content = content)
+                        } else content()
+                        // 大标题已移到顶栏前景层绘制（不进入 backdrop 录制），避免被顶栏渐进模糊二次模糊。
+                    }
+                }
+                Box(Modifier.fillMaxSize(), content = overlays.content)
+                if (bar.show) {
+                    val pageTransition = transition.copy(contentSearchProgress = {
+                        maxOf(transition.contentSearchProgress(), largeTitleState.searchUnderlayProgress.floatValue)
+                    })
+                    com.aritxonly.teakui.TeakTopBar(bar, pageState, pageTransition)
+                } else TeakStatusBarScrollToTop(pageState)
+                Box(Modifier.fillMaxSize(), content = overlays.menu)
+                Box(Modifier.fillMaxSize(), content = overlays.top)
+            }
+        }
+    }
 }
