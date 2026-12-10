@@ -16,7 +16,8 @@ import com.aritxonly.teakui.theme.LocalTeakControlEmphasis
 import com.aritxonly.teakui.theme.LocalTeakContentColors
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.background
-import com.aritxonly.teakui.chrome.topBarToolMaterial
+import com.aritxonly.teakui.adapter.LocalThemeAdapter
+import com.aritxonly.teakui.chrome.rememberPageMaterialSource
 import com.aritxonly.teakui.chrome.topBarMaterialAlphaProvider
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -78,13 +79,6 @@ fun TeakGlassSurface(
     neutralChrome: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    if (LocalTeakThemeMode.current == ThemeMode.Origin && (neutralChrome || modifier.requestsSystemMaterial()) &&
-        !com.aritxonly.teakui.theme.TeakUiStyle.isClassic) {
-        val surface = if (neutralChrome) modifier.consumeSystemMaterial(motionEnabled = false)
-            .then(topBarToolMaterial(modifier.requestsInteractiveSystemMaterial())) else modifier
-        Box(surface, contentAlignment = contentAlignment, content = content)
-        return
-    }
     val surfaceModifier = modifier.consumeSystemMaterial(motionEnabled = !com.aritxonly.teakui.theme.TeakUiStyle.isClassic)
     if (LocalTeakThemeMode.current == ThemeMode.Color && !com.aritxonly.teakui.theme.TeakUiStyle.isClassic) {
         val litModifier = if (modifier.requestsInteractiveSystemMaterial()) surfaceModifier.colorMaterialTouchLight(shape) else surfaceModifier
@@ -126,7 +120,7 @@ fun TeakGlassSurface(
     val flatColor = flatBackgroundColor
         ?: top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainer
     // 消费材质标记的表面接管外框；按钮和导航已有自己的外框时，内部底片不再画第二次。
-    val frame = if (modifier.requestsSystemMaterial()) {
+    val frame = if (LocalTeakThemeMode.current == ThemeMode.Hyper && modifier.requestsSystemMaterial()) {
         surfaceModifier.systemMaterialShadow(shape, materialAlpha, materialAlphaProvider)
     } else surfaceModifier
     Box(
@@ -143,27 +137,20 @@ fun TeakGlassSurface(
                     .background(flatColor, shape),
             )
         }
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .graphicsLayer {
-                    alpha = resolvedAlpha()
-                }
-                // 底色用 tint 自身的透明度：模糊正常时它被盖住，模糊不可用时
-                // 至少还是半透明的玻璃感，而不是一块纯白板。
-                .background(resolvedTint.copy(alpha = (resolvedTint.alpha * baseAlpha).coerceIn(0f, 1f)))
+        val layer = Modifier.matchParentSize().graphicsLayer { alpha = resolvedAlpha() }
+        val optics = LocalThemeAdapter.current.glassSurface(
+            shape = shape, source = rememberPageMaterialSource(backdrop), tint = tint.takeUnless { neutralChrome },
+            neutral = neutralChrome || tintStyle == GlassTintStyle.Neutral, panel = recipe?.surfaceRole == GlassSurfaceRole.Panel,
+        ) {
+            Modifier.background(resolvedTint.copy(alpha = (resolvedTint.alpha * baseAlpha).coerceIn(0f, 1f)))
                 .teakGlassMaterial(
-                    advancedMaterial = advancedMaterial,
-                    backdrop = backdrop,
-                    shape = shape,
-                    tint = resolvedTint,
-                    tintStyle = tintStyle,
-                    isDark = isDark,
-                    recipe = resolvedRecipe,
-                    interaction = interaction,
-                ),
-        )
-        if (LocalTeakControlEmphasis.current && advancedMaterial.enabled) {
+                    advancedMaterial = advancedMaterial, backdrop = backdrop, shape = shape,
+                    tint = resolvedTint, tintStyle = tintStyle, isDark = isDark,
+                    recipe = resolvedRecipe, interaction = interaction,
+                )
+        }
+        Box(layer.then(optics))
+        if (LocalTeakThemeMode.current == ThemeMode.Hyper && LocalTeakControlEmphasis.current && advancedMaterial.enabled) {
             val highlight = LocalTeakContentColors.current.glassHighlight
             // 宽而柔和的渐变光带，不沿轮廓描线，也不覆盖中性灰底。
             Box(Modifier.matchParentSize()
@@ -211,9 +198,15 @@ fun TeakGlassIconButton(
         return
     }
     if (LocalTeakThemeMode.current == ThemeMode.Origin) {
-        Box(modifier.consumeSystemMaterial(motionEnabled = false).size(size)
-            .then(if (topBarTool) topBarToolMaterial(enabled) else Modifier.systemMaterial(interactive = enabled))
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) { content() }
+        TeakGlassSurface(
+            modifier = modifier.consumeSystemMaterial(motionEnabled = false).size(size)
+                .systemMaterial(interactive = enabled)
+                .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+            backdrop = backdrop, tint = tint, tintStyle = tintStyle,
+            neutralChrome = topBarTool, recipe = recipe,
+            materialAlpha = materialAlpha, materialAlphaProvider = materialAlphaProvider,
+            flatBackgroundAlpha = flatBackgroundAlpha,
+        ) { content() }
         return
     }
     val interactionSource = remember { MutableInteractionSource() }

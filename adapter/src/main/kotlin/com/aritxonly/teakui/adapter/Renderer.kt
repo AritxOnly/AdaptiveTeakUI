@@ -1,5 +1,6 @@
 package com.aritxonly.teakui.adapter
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -57,6 +58,15 @@ interface MaterialRenderer : PageMaterialRenderer {
     /** 非空时，操作菜单的材质、圆角和内容边距由当前主题接管。 */
     val actionMenuCornerRadius: androidx.compose.ui.unit.Dp? get() = null
     @Composable fun actionMenuSurface(shape: androidx.compose.ui.graphics.Shape, useMaterial: Boolean): androidx.compose.ui.Modifier = androidx.compose.ui.Modifier
+    /** 有独立采样源的页内玻璃。空源表示宿主禁止采样，防止读回自身。 */
+    @Composable fun glassSurface(
+        shape: androidx.compose.ui.graphics.Shape, source: TeakPageMaterialSource?,
+        tint: androidx.compose.ui.graphics.Color?, neutral: Boolean, panel: Boolean,
+        recipe: @Composable () -> androidx.compose.ui.Modifier,
+    ): androidx.compose.ui.Modifier
+    /** 视频 SurfaceView 独立合成，白色控件需要可透视的深色面板。 */
+    @Composable fun videoOverlaySurface(shape: androidx.compose.ui.graphics.Shape, scrim: androidx.compose.ui.graphics.Color): androidx.compose.ui.Modifier =
+        androidx.compose.ui.Modifier.background(scrim, shape)
     @Composable fun systemMaterialSurface(): androidx.compose.ui.Modifier
     @Composable fun interactiveSystemMaterialSurface(): androidx.compose.ui.Modifier =
         systemMaterialInteraction().then(systemMaterialSurface())

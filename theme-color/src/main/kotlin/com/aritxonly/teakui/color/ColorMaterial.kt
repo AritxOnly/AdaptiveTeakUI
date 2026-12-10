@@ -3,6 +3,7 @@ package com.aritxonly.teakui.color
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
+import com.aritxonly.teakui.adapter.TeakPageMaterialSource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -17,6 +18,10 @@ import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @ThemeImplementation
 internal object ColorMaterial : MaterialRenderer, PageMaterialRenderer by ColorPageMaterial {
+    @Composable override fun glassSurface(shape: Shape, source: TeakPageMaterialSource?,
+        tint: androidx.compose.ui.graphics.Color?, neutral: Boolean, panel: Boolean,
+        recipe: @Composable () -> Modifier): Modifier = colorMaterialBase(shape)
+
     @Composable override fun systemMaterialShadow(shape: Shape, alpha: Float, alphaProvider: (() -> Float)?): Modifier =
         Modifier.colorFloatingShadow(shape, alpha, alphaProvider)
     @Composable override fun systemMaterialInteraction(): Modifier = colorMaterialInteraction()

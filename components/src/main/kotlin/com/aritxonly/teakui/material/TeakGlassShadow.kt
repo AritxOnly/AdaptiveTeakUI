@@ -131,7 +131,7 @@ internal fun Modifier.teakGlassShadow(
     /** 顶栏宿主内使用：在 draw 阶段读取 alpha，避免每帧重组阴影宿主。 */
     alphaProvider: (() -> Float)? = null,
 ): Modifier {
-    if (LocalTeakThemeMode.current == ThemeMode.Color ||
+    if (LocalTeakThemeMode.current == ThemeMode.Color || LocalTeakThemeMode.current == ThemeMode.Origin ||
         LocalTeakGlassShadowSuppressed.current) return this
     val material = LocalTeakMaterialSpec.current
     val official = material.useOfficialMiuixGlass

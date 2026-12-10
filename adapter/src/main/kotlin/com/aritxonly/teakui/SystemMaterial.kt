@@ -18,6 +18,10 @@ private val materialMotionElement = Modifier.composed { LocalThemeAdapter.curren
 
 fun Modifier.systemMaterial(): Modifier = systemMaterial(interactive = false)
 
+/** 放在视频上方的控件面板。视频与 Compose 分层时无需录制视频帧。 */
+@Composable
+fun Modifier.teakVideoOverlaySurface(shape: Shape): Modifier = then(LocalThemeAdapter.current.videoOverlaySurface(shape, androidx.compose.ui.graphics.Color.Transparent))
+
 /** COUI 可启用按压形变与跟手光斑，点击动作由控件负责。 */
 fun Modifier.systemMaterial(interactive: Boolean): Modifier {
     if (any { it === interactiveMaterialElement }) return this

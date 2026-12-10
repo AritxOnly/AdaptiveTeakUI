@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import com.aritxonly.teakui.color.colorMaterialBase
+import com.aritxonly.teakui.adapter.LocalThemeAdapter
 import com.aritxonly.teakui.color.colorMaterialOpacity
 import com.aritxonly.teakui.color.colorSurfaceStroke
 import com.aritxonly.teakui.ThemeMode
@@ -23,7 +23,8 @@ internal fun ColorGlassSurface(
     modifier: Modifier, shape: Shape, tint: Color?, tintStyle: GlassTintStyle, materialAlpha: Float,
     contentAlignment: Alignment, content: @Composable BoxScope.() -> Unit,
 ) {
-    val base = colorMaterialBase(shape)
+    val base = LocalThemeAdapter.current.glassSurface(shape, source = null, tint = tint,
+        neutral = tintStyle == GlassTintStyle.Neutral, panel = false) { Modifier }
     Box(modifier, propagateMinConstraints = true, contentAlignment = contentAlignment) {
         val seed = if (tintStyle == GlassTintStyle.Neutral) null else tint
         Box(Modifier.matchParentSize().colorMaterialOpacity(materialAlpha)
@@ -44,5 +45,5 @@ internal fun colorGlassMaterial(shape: Shape): Modifier {
 fun Modifier.teakMediaControlMaterial(shape: Shape, scrim: Color): Modifier {
     return if (LocalTeakThemeMode.current == ThemeMode.Color) {
         then(colorGlassMaterial(shape)).background(scrim, shape)
-    } else background(scrim, shape)
+    } else then(LocalThemeAdapter.current.videoOverlaySurface(shape, scrim))
 }

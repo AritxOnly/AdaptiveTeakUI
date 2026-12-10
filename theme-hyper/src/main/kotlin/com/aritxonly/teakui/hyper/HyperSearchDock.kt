@@ -53,7 +53,7 @@ internal fun HyperSearchDock(
             Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) { input() }
         }
     } else {
-        TeakGlassSurface(modifier.padding(horizontal = 16.dp, vertical = 8.dp).systemMaterial()) {
+        TeakGlassSurface(modifier.padding(horizontal = 16.dp, vertical = 8.dp).systemMaterial(), neutralChrome = true) {
             // 尺寸动画自带矩形裁剪，只包住内容，让胶囊的主题投影可以向外绘制。
             Box(Modifier.fillMaxWidth().animateContentSize()) { input() }
         }

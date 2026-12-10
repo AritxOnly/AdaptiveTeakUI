@@ -14,9 +14,10 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 已有页面只录制一次内容，ALG 直接按当前窗口坐标读取这一层。 */
 @Composable
-internal fun rememberOriginBackdrop(): Backdrop {
-    val source = if (LocalTeakMaterialSpec.current.textureBlurEnabled)
-        LocalSystemGlassBackdrop.current ?: LocalTeakBackdrop.current else null
+internal fun rememberOriginBackdrop(
+    backdrop: top.yukonga.miuix.kmp.blur.Backdrop? = LocalSystemGlassBackdrop.current ?: LocalTeakBackdrop.current,
+): Backdrop {
+    val source = backdrop.takeIf { LocalTeakMaterialSpec.current.textureBlurEnabled }
     val fallback = MiuixTheme.colorScheme.surfaceContainer
     return remember(source, fallback) {
         object : Backdrop {

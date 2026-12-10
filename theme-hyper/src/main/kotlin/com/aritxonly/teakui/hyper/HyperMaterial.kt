@@ -28,6 +28,10 @@ private fun materialProgress(): Float {
 
 @ThemeImplementation
 internal object HyperMaterial : MaterialRenderer {
+    @Composable override fun glassSurface(shape: Shape, source: TeakPageMaterialSource?,
+        tint: androidx.compose.ui.graphics.Color?, neutral: Boolean, panel: Boolean,
+        recipe: @Composable () -> Modifier): Modifier = recipe()
+
     @Composable override fun ProvideMaterialSource(source: TeakPageMaterialSource?, content: @Composable () -> Unit) {
         CompositionLocalProvider(LocalSystemGlassBackdrop provides rememberMiuixMaterialSource(source), content = content)
     }

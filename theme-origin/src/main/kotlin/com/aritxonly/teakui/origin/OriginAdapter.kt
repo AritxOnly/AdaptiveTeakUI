@@ -32,6 +32,30 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
     @Composable override fun MenuItem(text: String, onClick: () -> Unit, enabled: Boolean, selected: Boolean, contentColor: Color?) =
         OriginMenuAction(text, onClick, enabled, selected, contentColor)
 
+    @Composable override fun glassSurface(shape: Shape, source: TeakPageMaterialSource?, tint: Color?,
+        neutral: Boolean, panel: Boolean, recipe: @Composable () -> Modifier) = originGlass(
+        shape = shape, neutral = neutral, panel = panel, tint = tint,
+        blurRadius = if (panel) 14.dp else 8.dp,
+        backdrop = rememberOriginBackdrop(rememberMiuixMaterialSource(source)),
+    )
+
+    @Composable override fun RecordPageMaterial(content: @Composable () -> Unit) {
+        // 正文正在写入底片，玻璃只能采样由内层页面显式提供的独立录层。
+        CompositionLocalProvider(
+            com.aritxonly.teakui.material.LocalTeakBackdrop provides null,
+            com.aritxonly.teakui.material.LocalSystemGlassBackdrop provides null,
+            content = content,
+        )
+    }
+
+    @Composable override fun videoOverlaySurface(shape: Shape, scrim: Color): Modifier {
+        val rim = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(
+            Color.White.copy(alpha = .18f), Color.White.copy(alpha = .035f), Color.White.copy(alpha = .10f),
+        ))
+        val fill = if (scrim == Color.Transparent) Color(0xD01A1B1D) else scrim
+        return Modifier.background(fill, shape).border(Dp.Hairline, rim, shape)
+    }
+
     @Composable override fun topBarToolMaterial(interactive: Boolean) = originGlass(interactive, neutral = true)
     @Composable override fun systemMaterialSurface() = originGlass()
     @Composable override fun systemMaterialInteraction() = originInteraction()

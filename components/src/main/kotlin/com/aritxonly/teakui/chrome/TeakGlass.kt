@@ -49,10 +49,18 @@ fun TeakGlass(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
+    val adapter = com.aritxonly.teakui.adapter.LocalThemeAdapter.current
+    val interactive = onClick != null || modifier.requestsInteractiveSystemMaterial()
     val surface = if (LocalTeakThemeMode.current == ThemeMode.Color) {
-        colorSystemMaterial(shape, interactive = onClick != null || modifier.requestsInteractiveSystemMaterial()).clip(shape)
+        colorSystemMaterial(shape, interactive = interactive).clip(shape)
     } else {
-        hyperGlassSurface(shape, elevation, interaction, onClick != null)
+        // 页内控件可位于采集层本身，仅使用宿主明确注册给浮层的源。
+        val source = rememberPageMaterialSource(com.aritxonly.teakui.material.LocalSystemGlassBackdrop.current)
+        val optics = adapter.glassSurface(shape, source, tint = null, neutral = true, panel = false) {
+            hyperGlassSurface(shape, elevation, interaction, onClick != null)
+        }
+        if (interactive && LocalTeakThemeMode.current == ThemeMode.Origin) adapter.systemMaterialInteraction().then(optics)
+        else optics
     }
     Box(
         modifier = modifier.consumeSystemMaterial(motionEnabled = false).then(surface).then(

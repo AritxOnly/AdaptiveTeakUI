@@ -30,6 +30,8 @@ internal fun originGlass(
     shape: Shape = com.kyant.shapes.Capsule(com.kyant.shapes.RoundedCornerStyle.Continuous),
     blurRadius: Dp = 8.dp,
     panel: Boolean = false,
+    tint: Color? = null,
+    backdrop: com.kyant.backdrop.Backdrop = rememberOriginBackdrop(),
 ): Modifier {
     val colors = MiuixTheme.colorScheme
     val spec = LocalTeakMaterialSpec.current
@@ -45,9 +47,9 @@ internal fun originGlass(
         panel -> if (light) .80f else .66f
         else -> if (light) .56f else .66f
     }
-    return liquidToolMaterial(rememberOriginBackdrop(), interactive,
+    return liquidToolMaterial(backdrop, interactive,
         spec.textureBlurEnabled && spec.fineTuning.refractionEnabled,
-        surface.copy(alpha = alpha), light, shape, blurRadius)
+        tint ?: surface.copy(alpha = alpha), light, shape, blurRadius)
 }
 
 @Composable
