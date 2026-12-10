@@ -27,6 +27,7 @@ interface TeakFormControls {
     @Composable fun ActionRow(title: String, trailing: String, color: Color?, leading: (@Composable () -> Unit)?, onClick: () -> Unit)
     @Composable fun DropdownRow(title: String, description: String, options: List<String>, selected: Int,
         onSelected: (Int) -> Unit, modifier: Modifier, accentColor: Color?, panelWidth: Dp, closedValue: String?, onOpen: (() -> Unit)?)
+    @Composable fun RadioControl(selected: Boolean, onClick: (() -> Unit)?, modifier: Modifier, enabled: Boolean)
     @Composable fun CheckboxControl(state: ToggleableState, onClick: (() -> Unit)?, modifier: Modifier, enabled: Boolean, uncheckedBackground: Color?)
     @Composable fun PreferenceSlider(title: String, value: Float, valueText: String, valueRange: ClosedFloatingPointRange<Float>,
         keyPoints: List<Float>, magnetThreshold: Float, onValueChange: (Float) -> Unit, onValueChangeFinished: () -> Unit, enabled: Boolean = true)

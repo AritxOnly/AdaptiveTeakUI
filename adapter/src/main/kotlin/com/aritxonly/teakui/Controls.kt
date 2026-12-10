@@ -20,6 +20,10 @@ fun TeakSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: M
     LocalThemeAdapter.current.ToggleControl(checked, onCheckedChange, modifier)
 
 @Composable
+fun TeakRadioButton(selected: Boolean, onClick: (() -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) =
+    TeakForm.RadioControl(selected, onClick, modifier, enabled)
+
+@Composable
 fun TeakCheckbox(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier) =
     LocalThemeAdapter.current.Check(checked, onCheckedChange, modifier)
 

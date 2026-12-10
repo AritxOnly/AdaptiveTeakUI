@@ -57,6 +57,9 @@ internal object HyperForm : TeakFormControls {
         onSelected: (Int) -> Unit, modifier: Modifier, accentColor: Color?, panelWidth: Dp, closedValue: String?, onOpen: (() -> Unit)?) =
         HyperSettingsDropdown(title, description, options, selected, onSelected, modifier, panelWidth, closedValue, onOpen)
 
+    @Composable override fun RadioControl(selected: Boolean, onClick: (() -> Unit)?, modifier: Modifier, enabled: Boolean) =
+        top.yukonga.miuix.kmp.basic.RadioButton(selected, onClick, modifier, enabled = enabled)
+
     @Composable override fun CheckboxControl(state: ToggleableState, onClick: (() -> Unit)?, modifier: Modifier,
         enabled: Boolean, uncheckedBackground: Color?) {
         val colors = uncheckedBackground?.let { CheckboxDefaults.checkboxColors(uncheckedBackgroundColor = it) }

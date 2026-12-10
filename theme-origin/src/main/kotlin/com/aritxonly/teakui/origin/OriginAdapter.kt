@@ -76,6 +76,14 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
     @Composable override fun Input(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, password: Boolean) =
         TeakPlainTextField(value, onValueChange, label, enabled = enabled, password = password)
 
+    @Composable override fun RadioControl(selected: Boolean, onClick: (() -> Unit)?, modifier: Modifier, enabled: Boolean) {
+        val target = if (onClick == null) Modifier else Modifier.selectable(selected, enabled, Role.RadioButton, onClick)
+            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+        Box(modifier.then(target).alpha(if (enabled) 1f else .38f), contentAlignment = androidx.compose.ui.Alignment.Center) {
+            OriginRadioMark(selected)
+        }
+    }
+
     @Composable override fun CheckboxControl(state: androidx.compose.ui.state.ToggleableState, onClick: (() -> Unit)?,
         modifier: Modifier, enabled: Boolean, uncheckedBackground: Color?) =
         OriginCheckbox(state, onClick, modifier, enabled, uncheckedBackground)

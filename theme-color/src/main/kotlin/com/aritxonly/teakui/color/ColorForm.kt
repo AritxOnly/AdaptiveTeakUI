@@ -44,6 +44,9 @@ internal object ColorForm : TeakFormControls {
             onExpandedChange = { if (it) onOpen?.invoke() })
     }
 
+    @Composable override fun RadioControl(selected: Boolean, onClick: (() -> Unit)?, modifier: Modifier, enabled: Boolean) =
+        io.github.suqi8.coui.kmp.basic.RadioButton(selected, onClick, modifier, enabled = enabled)
+
     @Composable override fun CheckboxControl(state: ToggleableState, onClick: (() -> Unit)?, modifier: Modifier,
         enabled: Boolean, uncheckedBackground: Color?) {
         val colors = uncheckedBackground?.let { CheckboxDefaults.checkboxColors(uncheckedBackgroundColor = it) }
