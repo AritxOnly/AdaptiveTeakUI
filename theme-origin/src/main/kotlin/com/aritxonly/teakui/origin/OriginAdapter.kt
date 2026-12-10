@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.*
@@ -61,11 +62,12 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
         @Composable get() {
             val colors = MiuixTheme.colorScheme
             return androidx.compose.ui.graphics.lerp(colors.surface, colors.surfaceContainer, .30f)
-                .copy(alpha = originControlTintAlpha(colors.background))
+                .copy(alpha = if (colors.background.luminance() >= .4f) .80f else .72f)
         }
 
     @Composable override fun topBarToolMaterial(interactive: Boolean) =
-        originGlass(interactive, neutral = true, tint = topBarToolTint)
+        Modifier.originShadow(OriginCapsule)
+            .then(originGlass(interactive, neutral = true, shape = OriginCapsule, tint = topBarToolTint))
     @Composable override fun systemMaterialSurface() = originGlass()
     @Composable override fun systemMaterialInteraction() = originInteraction()
     @Composable override fun interactiveSystemMaterialSurface() = originGlass(interactive = true)

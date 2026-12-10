@@ -204,9 +204,12 @@ fun TeakGlassIconButton(
                 contentAlignment = Alignment.Center) { content() }
             return
         }
-        val toolTint = if (topBarTool) LocalThemeAdapter.current.topBarToolTint else null
+        val adapter = LocalThemeAdapter.current
+        val toolTint = if (topBarTool) adapter.topBarToolTint else null
+        val toolShadow = if (topBarTool) adapter.systemMaterialShadow(TeakGlassDefaults.Shape, materialAlpha, materialAlphaProvider)
+            else Modifier
         TeakGlassSurface(
-            modifier = modifier.consumeSystemMaterial(motionEnabled = false).size(size)
+            modifier = modifier.consumeSystemMaterial(motionEnabled = false).size(size).then(toolShadow)
                 .systemMaterial(interactive = enabled)
                 .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
             backdrop = backdrop, tint = if (topBarTool) toolTint else tint,
