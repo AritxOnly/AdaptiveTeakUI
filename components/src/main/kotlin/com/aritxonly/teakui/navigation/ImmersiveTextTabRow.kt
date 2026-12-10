@@ -90,11 +90,11 @@ fun ImmersiveTextTabRow(
     val advancedMaterial = LocalTeakMaterialSpec.current
     val contentColor = MiuixTheme.colorScheme.onSurfaceContainer
     val isDark = contentColor.luminance() > 0.5f
-    val resolvedMaterialProgress = resolveImmersiveTextTabMaterialProgress(
+    val resolvedMaterialProgress = com.aritxonly.teakui.chrome.topBarToolMaterialProgress(resolveImmersiveTextTabMaterialProgress(
         explicitProgress = materialProgress,
         topBarProgress = LocalTopBarButtonMaterialProgress.current.value,
         scrollProgress = LocalTopBarScrollProgress.current,
-    )
+    ))
     val containerColor = MiuixTheme.colorScheme.surfaceContainer.copy(
         alpha = resolveImmersiveTextTabContainerAlpha(isDark, resolvedMaterialProgress),
     )

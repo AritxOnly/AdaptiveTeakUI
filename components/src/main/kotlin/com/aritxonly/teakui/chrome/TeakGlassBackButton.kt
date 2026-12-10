@@ -52,7 +52,7 @@ fun TeakGlassBackButton(
     val recipe = TeakGlassRecipes.floatingNavigation(advancedMaterial.fineTuning)
     val glyph = glyphColor ?: if (light) Color.White else teakGlassGlyphColor()
     // 固定速率淡入/淡出（300ms），与页面滚动速度无关。
-    val fallbackReveal = rememberManualProgress(if (revealed) 1f else 0f, 300f)
+    val fallbackReveal = rememberManualProgress(topBarToolMaterialProgress(if (revealed) 1f else 0f), 300f)
     // 经典顶栏常驻，返回键也常驻平面圆底，不随滚动淡入。
     // 顶栏宿主内：alpha 只在绘制阶段读取，避免滚动渐显每帧重组。
     val hostedAlpha = topBarToolScrollState()

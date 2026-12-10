@@ -1,5 +1,8 @@
 package com.aritxonly.teakui.chrome
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.*
 import com.aritxonly.teakui.adapter.LocalThemeAdapter
 import com.aritxonly.teakui.adapter.ThemeImplementation
@@ -19,7 +22,17 @@ val LocalTopBarButtonMaterialProgress = staticCompositionLocalOf<State<Float>> {
     mutableStateOf(0f)
 }
 
-/** Origin 工具常驻，滚动只驱动后方的渐进模糊。 */
+@Composable
+fun rememberTopBarEdgeProgress(target: Float? = LocalTopBarScrollProgress.current): State<Float> =
+    animateFloatAsState((target ?: 0f).coerceIn(0f, 1f), tween(280, easing = FastOutSlowInEasing),
+        label = "progressive-top-bar-material")
+
+@Composable
+@OptIn(ThemeImplementation::class)
+fun topBarToolMaterialProgress(scrollProgress: Float): Float =
+    if (LocalThemeAdapter.current.toolMaterialFollowsScroll) scrollProgress else 1f
+
+/** 只有工具材质本身需要随滚动变化时，才订阅宿主进度。 */
 @Composable
 @OptIn(ThemeImplementation::class)
 fun topBarToolScrollState(): State<Float>? =

@@ -64,12 +64,13 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
     @Composable override fun systemMaterialShadow(shape: Shape, alpha: Float, alphaProvider: (() -> Float)?) =
         Modifier.originShadow(shape, alphaProvider?.invoke() ?: alpha)
 
-    @Composable override fun progressiveTopBarLayers(): ProgressiveTopBarLayers = OriginScrollEdge
     @Composable override fun TopBarSurface(modifier: Modifier, content: @Composable BoxScope.() -> Unit) =
         OriginTopBarFrame(modifier, content)
     @Composable override fun BoxScope.OverlayTopBarMaterial(baseColor: Color?, dark: Boolean?,
         fallback: @Composable BoxScope.() -> Unit, content: @Composable BoxScope.() -> Unit) {
-        if (!LocalProgressiveTopBarMaterialHosted.current) OriginEdgeSurface(Modifier.matchParentSize(), baseColor)
+        if (!LocalProgressiveTopBarMaterialHosted.current) {
+            progressiveTopBarLayers().Background(rememberTopBarEdgeProgress(), Modifier.matchParentSize())
+        }
         content()
     }
     @Composable override fun ProvideTopBar(title: String?, pageState: TeakPageScrollState, pinned: Boolean, content: @Composable () -> Unit) =

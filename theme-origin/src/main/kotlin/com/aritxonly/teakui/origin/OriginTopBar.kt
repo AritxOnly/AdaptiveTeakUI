@@ -60,3 +60,9 @@ internal fun OriginTopBar(bar: TeakRootBar, page: TeakPageScrollState, transitio
         }
     }
 }
+
+@Composable
+internal fun OriginTopBarFrame(modifier: Modifier, content: @Composable BoxScope.() -> Unit) {
+    if (LocalProgressiveTopBarMaterialHosted.current) Box(modifier, content = content)
+    else ProgressiveTopBarMaterial(modifier = modifier, content = content)
+}

@@ -1,8 +1,5 @@
 package com.aritxonly.teakui.chrome
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -11,8 +8,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
@@ -100,15 +95,9 @@ fun ProgressiveTopBarMaterial(
     if (!enabled) { Box(modifier, content = content); return }
     val layers = LocalThemeAdapter.current.progressiveTopBarLayers()
     val materialTarget = layers.targetProgress(LocalTopBarScrollProgress.current).coerceIn(0f, 1f)
-    val materialProgress = animateFloatAsState(
-        targetValue = materialTarget,
-        animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing),
-        label = "progressive-top-bar-material",
-    )
-    // 只在"从无到有/从有到无"时切换背景槽，进度本身不进入组合期读取。
-    val materialVisible by remember(materialProgress) {
-        derivedStateOf { materialProgress.value > 0.001f }
-    }
+    val materialProgress = rememberTopBarEdgeProgress(materialTarget)
+    val toolProgress = if (LocalThemeAdapter.current.toolMaterialFollowsScroll) materialProgress
+        else remember { androidx.compose.runtime.mutableFloatStateOf(1f) }
     val density = LocalDensity.current
     val statusBarHeightPx = if (includeStatusBar) WindowInsets.statusBars.getTop(density) else 0
     val minimumContentHeightPx = with(density) {
@@ -125,13 +114,11 @@ fun ProgressiveTopBarMaterial(
     Layout(
         modifier = modifier,
         content = {
-            if (materialVisible) {
-                Box { layers.Background(materialProgress, Modifier.matchParentSize()) }
-            }
+            Box { layers.Background(materialProgress, Modifier.matchParentSize()) }
             Box {
                 CompositionLocalProvider(
                     LocalProgressiveTopBarMaterialHosted provides true,
-                    LocalTopBarButtonMaterialProgress provides materialProgress,
+                    LocalTopBarButtonMaterialProgress provides toolProgress,
                 ) {
                     layers.Foreground {
                         // 前景和阴影绘制在背景录制层之外。
@@ -141,8 +128,7 @@ fun ProgressiveTopBarMaterial(
             }
         },
     ) { measurables, constraints ->
-        val contentIndex = if (materialVisible) 1 else 0
-        val contentPlaceable = measurables[contentIndex].measure(constraints.copy(minHeight = 0))
+        val contentPlaceable = measurables[1].measure(constraints.copy(minHeight = 0))
         val width = contentPlaceable.width.coerceIn(constraints.minWidth, constraints.maxWidth)
         val height = contentPlaceable.height.coerceIn(constraints.minHeight, constraints.maxHeight)
         val heightMetrics = resolveProgressiveTopBarHeightMetrics(
@@ -167,18 +153,9 @@ fun ProgressiveTopBarMaterial(
             reportedMaterialHeightPx[0] = heightMetrics.materialHeightPx
             onMaterialHeightPx(heightMetrics.materialHeightPx)
         }
-        val backgroundPlaceable = if (materialVisible) {
-            measurables[0].measure(
-                Constraints.fixed(
-                    width = width,
-                    height = backgroundHeightPx,
-                ),
-            )
-        } else {
-            null
-        }
+        val backgroundPlaceable = measurables[0].measure(Constraints.fixed(width, backgroundHeightPx))
         layout(width, height) {
-            backgroundPlaceable?.placeRelative(0, 0)
+            backgroundPlaceable.placeRelative(0, 0)
             contentPlaceable.placeRelative(0, 0)
         }
     }

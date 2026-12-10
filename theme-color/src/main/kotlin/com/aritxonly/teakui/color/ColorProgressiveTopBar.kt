@@ -25,11 +25,10 @@ private class ColorProgressiveTopBar(
     val glow: LayerBackdrop?,
     val foreground: MaterialBackdropProvider?,
 ) : ProgressiveTopBarLayers {
-    override fun targetProgress(scrollProgress: Float?) = 1f
 
     @Composable
     override fun Background(progress: State<Float>, modifier: Modifier) {
-        ColorPageGlow(if (glow == null) modifier else modifier.layerBackdrop(glow))
+        ColorPageGlow(if (glow == null) modifier else modifier.layerBackdrop(glow), progress = progress)
     }
 
     @Composable

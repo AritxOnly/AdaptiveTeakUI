@@ -111,7 +111,7 @@ fun TeakTopGlassButton(
     val recipe = remember(advancedMaterial) {
         TeakGlassRecipes.floatingNavigation(advancedMaterial.fineTuning)
     }
-    val fallbackReveal = rememberManualProgress(if (revealed) 1f else 0f, 300f)
+    val fallbackReveal = rememberManualProgress(topBarToolMaterialProgress(if (revealed) 1f else 0f), 300f)
     val hostedAlpha = topBarToolScrollState()
     val revealVisible = if (hostedAlpha != null) {
         val visible by remember(hostedAlpha) { derivedStateOf { hostedAlpha.value > 0.01f } }

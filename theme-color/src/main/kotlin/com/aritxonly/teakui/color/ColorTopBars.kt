@@ -22,13 +22,18 @@ import io.github.suqi8.coui.kmp.basic.TopAppBarDefaults
 
 @OptIn(ThemeImplementation::class)
 internal object ColorTopBars : TopBarRenderer {
+    override val toolMaterialFollowsScroll = false
+
     @Composable override fun progressiveTopBarLayers() = rememberColorProgressiveTopBar()
 
     @Composable
     override fun BoxScope.OverlayTopBarMaterial(
         baseColor: Color?, dark: Boolean?, fallback: @Composable BoxScope.() -> Unit,
         content: @Composable BoxScope.() -> Unit,
-    ) = ColorTopBarGlow(baseColor, dark, content)
+    ) {
+        if (LocalProgressiveTopBarMaterialHosted.current) content()
+        else ColorTopBarGlow(baseColor, dark, content = content)
+    }
 
     @Composable
     override fun ProvideTopBar(title: String?, pageState: TeakPageScrollState, pinned: Boolean, content: @Composable () -> Unit) {

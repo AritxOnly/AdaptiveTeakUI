@@ -26,13 +26,16 @@ import com.aritxonly.teakui.material.officialMiuixGlassMaterial
 
 @OptIn(ThemeImplementation::class)
 internal object HyperProgressiveTopBar : ProgressiveTopBarLayers {
-    override fun targetProgress(scrollProgress: Float?): Float = scrollProgress?.coerceIn(0f, 1f) ?: 0f
 
     @Composable
     override fun Background(
         progress: State<Float>,
         modifier: Modifier,
     ) {
+        val visible = androidx.compose.runtime.remember(progress) {
+            androidx.compose.runtime.derivedStateOf { progress.value > 0.001f }
+        }
+        if (!visible.value) return
         val surface = MaterialTheme.colorScheme.surface
         val advancedMaterial = LocalTeakMaterialSpec.current
         val backdrop = LocalTeakBackdrop.current

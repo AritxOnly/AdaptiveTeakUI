@@ -105,6 +105,7 @@ fun TeakPagerTabs(
     flatBackgroundColor: Color? = null,
 ) {
     val colors = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
+    val toolProgress = com.aritxonly.teakui.chrome.topBarToolMaterialProgress(materialProgress)
     val selection = SegmentSelection.pager(colors.primary, colors.onBackground)
     if (LocalThemeAdapter.current.useSegmentForPagerTabs && options.size >= 2 &&
         !com.aritxonly.teakui.theme.TeakUiStyle.isClassic &&
@@ -210,7 +211,7 @@ fun TeakPagerTabs(
         }
     } else if (plain && transparentBackground) {
         Box(
-            modifier = modifier.teakContentControlShadow(HyperSegmentCapsule, materialProgress, materialAlphaProvider)
+            modifier = modifier.teakContentControlShadow(HyperSegmentCapsule, toolProgress, materialAlphaProvider)
                 .height(TeakPagerTabDefaults.Height),
             contentAlignment = Alignment.CenterStart,
         ) {
@@ -228,12 +229,12 @@ fun TeakPagerTabs(
         }
     } else {
         TeakGlassSurface(
-            modifier = modifier.teakContentControlShadow(HyperSegmentCapsule, materialProgress, materialAlphaProvider)
+            modifier = modifier.teakContentControlShadow(HyperSegmentCapsule, toolProgress, materialAlphaProvider)
                 .height(TeakPagerTabDefaults.Height),
             shape = HyperSegmentCapsule,
             recipe = recipe,
             backdrop = backdrop,
-            materialAlpha = materialProgress,
+            materialAlpha = toolProgress,
             materialAlphaProvider = materialAlphaProvider,
             flatBackgroundAlpha = if (flatBackgroundColor != null) 1f else
                 com.aritxonly.teakui.material.TeakGlassDefaults.flatBackgroundAlpha(),

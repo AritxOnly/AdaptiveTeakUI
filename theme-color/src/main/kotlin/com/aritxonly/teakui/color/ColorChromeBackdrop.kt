@@ -4,6 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
+import com.aritxonly.teakui.chrome.rememberTopBarEdgeProgress
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -42,10 +47,15 @@ fun ColorPageRecording(content: @Composable () -> Unit) {
 }
 
 @Composable
-fun ColorPageGlow(modifier: Modifier = Modifier, baseColor: Color? = null, dark: Boolean? = null) {
+fun ColorPageGlow(modifier: Modifier = Modifier, baseColor: Color? = null, dark: Boolean? = null,
+    progress: State<Float> = rememberTopBarEdgeProgress(),
+) {
     val colors = COUITheme.colorScheme
     val source = LocalColorChromeSource.current
-    Box(modifier) {
+    val visible = remember(progress) { derivedStateOf { progress.value > 0.001f } }
+    // 把透明度录进凝光层，回顶时以空层覆盖上一帧，按钮继续采样正文。
+    Box(modifier.graphicsLayer { alpha = progress.value }) {
+        if (!visible.value) return@Box
         if (source != null && !LocalRecordingPage.current && LocalCouiBlurEnabled.current) {
             TopAppBarGlow(
                 backdrop = source,
@@ -76,13 +86,14 @@ fun rememberColorChromeWithOverlay(overlay: CouiBackdrop?): CouiBackdrop? =
 /** 在自定义顶栏中把凝光层与正文合成后交给前景控件采样。 */
 @Composable
 fun BoxScope.ColorTopBarGlow(
-    baseColor: Color? = null, dark: Boolean? = null, content: @Composable BoxScope.() -> Unit,
+    baseColor: Color? = null, dark: Boolean? = null, progress: State<Float> = rememberTopBarEdgeProgress(),
+    content: @Composable BoxScope.() -> Unit,
 ) {
     val overlay = rememberColorOverlayBackdrop()
     val source = rememberColorChromeWithOverlay(overlay)
     ColorPageGlow(
         Modifier.matchParentSize().then(if (overlay != null) Modifier.layerBackdrop(overlay) else Modifier),
-        baseColor, dark,
+        baseColor, dark, progress,
     )
     CompositionLocalProvider(LocalMaterialBackdrop provides rememberMaterialBackdropProvider(source)) { content() }
 }
