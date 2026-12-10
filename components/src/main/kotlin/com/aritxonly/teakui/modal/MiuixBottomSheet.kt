@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.calculateEndPadding
 import com.aritxonly.teakui.modal.sheet.ScaffoldSheetMaxWidth
+import com.aritxonly.teakui.modal.sheet.OriginSheetTopRadius
 import com.aritxonly.teakui.modal.sheet.sheetBottomCornerRadius
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -93,10 +94,10 @@ fun MiuixBottomSheet(
         sheetHeight.topInset(systemTop) - 8.dp).coerceAtLeast(0.dp)
     val bodyHeight = resolveSheetBodyHeight(naturalHeight, maxBodyHeight, maxAvailableHeight)
     val origin = com.aritxonly.teakui.LocalTeakThemeMode.current == com.aritxonly.teakui.ThemeMode.Origin
-    val bottomRadius = if (origin) 36.dp else sheetBottomCornerRadius(
-        LocalWindowInfo.current.containerDpSize.width, ScaffoldSheetMaxWidth,
+    val bottomRadius = sheetBottomCornerRadius(
+        LocalWindowInfo.current.containerDpSize.width, ScaffoldSheetMaxWidth, origin,
     )
-    val shape = if (origin) com.aritxonly.teakui.chrome.TeakContinuousCornerShape(36.dp) else RoundedCornerShape(
+    val shape = if (origin) com.aritxonly.teakui.chrome.TeakContinuousCornerShape(OriginSheetTopRadius, bottomRadius) else RoundedCornerShape(
         topStart = 36.dp, topEnd = 36.dp, bottomStart = bottomRadius, bottomEnd = bottomRadius,
     )
     val surface = rememberMiuixModalSurface(
@@ -107,8 +108,7 @@ fun MiuixBottomSheet(
 
     ScaffoldSheetOverlay(
         show = show,
-        modifier = modifier.then(if (origin) Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp) else Modifier)
-            .then(surface.modifier).then(if (origin) Modifier.clip(shape) else Modifier),
+        modifier = modifier.then(surface.modifier).then(if (origin) Modifier.clip(shape) else Modifier),
         backgroundColor = surface.backgroundColor,
         topInset = sheetHeight.topInset(systemTop),
         enterFrom = enterFrom,
@@ -120,6 +120,7 @@ fun MiuixBottomSheet(
             rememberLayerBackdrop { drawContent() }
         } else null
         CompositionLocalProvider(
+            com.aritxonly.teakui.LocalTeakFieldInSection provides false,
             LocalTopBarScrollProgress provides null,
             LocalTopBarButtonMaterialProgress provides remember { mutableStateOf(0f) },
             LocalTeakBackdrop provides null,
@@ -152,7 +153,11 @@ fun MiuixBottomSheet(
                         ) {
                             Column(Modifier.fillMaxWidth().then(LocalSheetHeaderDragModifier.current)) {
                                 SheetTitleRow(
-                                    title = title.orEmpty(), startAction = startAction, endAction = endAction,
+                                    title = title.orEmpty(),
+                                    startAction = startAction ?: if (origin && allowDismiss) {
+                                        { OriginSheetBack(onDismissRequest) }
+                                    } else null,
+                                    endAction = endAction, leadingTitle = origin,
                                     modifier = Modifier.fillMaxWidth()
                                         .height(56.dp)
                                         .pointerInput(Unit) {

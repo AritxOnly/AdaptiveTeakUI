@@ -49,7 +49,9 @@ fun rememberMiuixModalSurface(
     val advancedMaterial = LocalTeakMaterialSpec.current
     val resolvedBackdrop = backdrop ?: LocalTeakBackdrop.current
         ?: LocalAdvancedMaterialDialogBlurHostState.current?.modalBackdrop
-    val container = MiuixTheme.colorScheme.surfaceContainer
+    val origin = com.aritxonly.teakui.LocalTeakThemeMode.current == com.aritxonly.teakui.ThemeMode.Origin
+    val container = if (origin && kind == TeakModalKind.BottomSheet) MiuixTheme.colorScheme.background
+        else MiuixTheme.colorScheme.surfaceContainer
     val isDark = MiuixTheme.colorScheme.background.luminance() < 0.5f
     val modalMaterial = advancedMaterial.fineTuning.miuixModalMaterial(kind)
 
@@ -58,7 +60,7 @@ fun rememberMiuixModalSurface(
     }
 
     if (resolvedBackdrop == null) return MiuixModalSurface(Modifier, container)
-    if (com.aritxonly.teakui.LocalTeakThemeMode.current == com.aritxonly.teakui.ThemeMode.Origin) {
+    if (origin) {
         return originFrostedPanel(shape, resolvedBackdrop, container, modalMaterial, isDark)
     }
     val tint = if (kind == TeakModalKind.Dialog) container

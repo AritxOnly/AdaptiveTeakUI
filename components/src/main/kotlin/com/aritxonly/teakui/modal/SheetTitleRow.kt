@@ -1,6 +1,8 @@
 package com.aritxonly.teakui.modal
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
@@ -17,6 +19,7 @@ internal fun SheetTitleRow(
     startAction: (@Composable () -> Unit)?,
     endAction: (@Composable () -> Unit)?,
     modifier: Modifier,
+    leadingTitle: Boolean = false,
 ) {
     Layout(modifier = modifier, content = {
         Box { startAction?.invoke() }
@@ -31,11 +34,21 @@ internal fun SheetTitleRow(
         val end = children[1].measure(loose)
         // 两侧都预留较宽控件的空间，让标题保持居中且省略在控件之外。
         val side = maxOf(start.width, end.width) + 12.dp.roundToPx()
-        val text = children[2].measure(loose.copy(maxWidth = (width - 2 * side).coerceAtLeast(0)))
+        val gap = 12.dp.roundToPx()
+        val titleWidth = if (leadingTitle) width - start.width - end.width - gap * 2 else width - 2 * side
+        val text = children[2].measure(loose.copy(maxWidth = titleWidth.coerceAtLeast(0)))
         layout(width, height) {
             start.placeRelative(0, (height - start.height) / 2)
             end.placeRelative(width - end.width, (height - end.height) / 2)
-            text.placeRelative((width - text.width) / 2, (height - text.height) / 2)
+            text.placeRelative(if (leadingTitle) start.width + gap else (width - text.width) / 2, (height - text.height) / 2)
         }
+    }
+}
+
+@Composable
+internal fun OriginSheetBack(onClick: () -> Unit) {
+    com.aritxonly.teakui.chrome.TeakTopGlassButton(onClick, Modifier.semantics { contentDescription = "返回" }) {
+        com.aritxonly.teakui.icons.AppGlyph(com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.current.Back,
+            MiuixTheme.colorScheme.onBackground, size = 20.dp)
     }
 }

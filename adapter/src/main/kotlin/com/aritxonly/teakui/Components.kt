@@ -58,7 +58,7 @@ fun TeakSettingsPage(
 
 fun LazyListScope.section(title: String, content: TeakSectionScope.() -> Unit) {
     val rows = TeakSectionScope().apply(content).rows
-    item { LocalThemeAdapter.current.Group(title, rows) }
+    item { TeakSectionContent { LocalThemeAdapter.current.Group(title, rows) } }
 }
 
 class TeakSectionScope internal constructor() {

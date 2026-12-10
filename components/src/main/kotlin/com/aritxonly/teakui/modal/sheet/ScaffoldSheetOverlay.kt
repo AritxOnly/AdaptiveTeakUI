@@ -19,9 +19,14 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal val ScaffoldSheetMaxWidth = 560.dp
 
+internal val OriginSheetTopRadius = 48.dp
+
 /** Attached sheets follow the screen edge; inset sheets retain the floating corner treatment. */
-internal fun sheetBottomCornerRadius(windowWidth: Dp, sheetWidth: Dp): Dp =
-    if (windowWidth <= sheetWidth) 2.dp else 36.dp
+internal fun sheetBottomCornerRadius(windowWidth: Dp, sheetWidth: Dp, origin: Boolean = false): Dp = when {
+    windowWidth > sheetWidth -> 36.dp
+    origin -> 0.dp
+    else -> 2.dp
+}
 
 /** OverlayBottomSheet's 0.9.4-rc01 popup adapter, with the Scaffold owning the whole sheet header. */
 @Composable
@@ -43,7 +48,7 @@ internal fun ScaffoldSheetOverlay(
         enterFrom = enterFrom,
         modifier = modifier,
         backgroundColor = backgroundColor,
-        cornerRadius = 36.dp,
+        cornerRadius = if (com.aritxonly.teakui.LocalTeakThemeMode.current == com.aritxonly.teakui.ThemeMode.Origin) OriginSheetTopRadius else 36.dp,
         sheetMaxWidth = ScaffoldSheetMaxWidth,
         outsideMargin = DpSize(0.dp, 0.dp),
         insideMargin = DpSize(0.dp, 0.dp),

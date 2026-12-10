@@ -639,7 +639,8 @@ private fun BottomSheetColumn(
     val density = LocalDensity.current
     val imeInsets = WindowInsets.ime
 
-    val bottomRadius = sheetBottomCornerRadius(LocalWindowInfo.current.containerDpSize.width, sheetMaxWidth)
+    val bottomRadius = sheetBottomCornerRadius(LocalWindowInfo.current.containerDpSize.width, sheetMaxWidth,
+        com.aritxonly.teakui.LocalTeakThemeMode.current == com.aritxonly.teakui.ThemeMode.Origin)
 
     Box(
         modifier = Modifier.fillMaxWidth(),

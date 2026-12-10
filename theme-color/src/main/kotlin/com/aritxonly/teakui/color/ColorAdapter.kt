@@ -74,7 +74,8 @@ object ColorAdapter : ThemeAdapter, TopBarRenderer by ColorTopBars, com.aritxonl
         else ArrowPreference(title = title, startAction = leading, endActions = { Text(value, style = COUITheme.textStyles.bodyXS) }, onClick = click)
     }
     @Composable override fun Input(title: String, value: String, change: (String) -> Unit) =
-        TextField(value = value, onValueChange = change, label = title, modifier = Modifier.fillMaxWidth())
+        if (com.aritxonly.teakui.LocalTeakFieldInSection.current) com.aritxonly.teakui.TeakPlainTextField(value, change, title)
+        else TextField(value = value, onValueChange = change, label = title, modifier = Modifier.fillMaxWidth())
 
     @Composable override fun AdaptiveDock(items: List<com.aritxonly.teakui.AdaptiveDockItem>, selected: String,
         select: (String) -> Unit, modifier: Modifier, selectedColor: androidx.compose.ui.graphics.Color,

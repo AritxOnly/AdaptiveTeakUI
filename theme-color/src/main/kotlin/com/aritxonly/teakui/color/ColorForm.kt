@@ -1,5 +1,8 @@
 package com.aritxonly.teakui.color
 
+import com.aritxonly.teakui.TeakSectionContent
+import com.aritxonly.teakui.LocalTeakFieldInSection
+import com.aritxonly.teakui.TeakPlainTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -66,13 +69,13 @@ internal object ColorForm : TeakFormControls {
         BasicComponent(title = title, enabled = enabled, endActions = controls)
 
     @Composable override fun Card(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) =
-        io.github.suqi8.coui.kmp.basic.Card(modifier = modifier, content = content)
+        io.github.suqi8.coui.kmp.basic.Card(modifier = modifier, content = { TeakSectionContent { content() } })
 
     @Composable override fun GroupCard(modifier: Modifier, containerAlpha: Float, content: @Composable ColumnScope.() -> Unit) {
         val base = io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme.cardBackground
         io.github.suqi8.coui.kmp.basic.Card(modifier = modifier,
             colors = io.github.suqi8.coui.kmp.basic.CardDefaults.defaultColors(color = base.copy(alpha = base.alpha * containerAlpha.coerceIn(0f, 1f))),
-            content = content)
+            content = { TeakSectionContent { content() } })
     }
 
     @Composable override fun Link(title: String, summary: String?, enabled: Boolean, onClick: () -> Unit) =
@@ -94,5 +97,6 @@ internal object ColorForm : TeakFormControls {
         SliderPreference(value = value, onValueChange = onValueChange, title = title, valueText = valueText, valueRange = valueRange, steps = steps)
 
     @Composable override fun Input(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, password: Boolean) =
-        TextField(value = value, onValueChange = onValueChange, label = label, enabled = enabled, singleLine = true, modifier = Modifier.fillMaxWidth(), visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None, keyboardOptions = KeyboardOptions(keyboardType = if (password) KeyboardType.Password else KeyboardType.Text))
+        if (LocalTeakFieldInSection.current) TeakPlainTextField(value, onValueChange, label, enabled = enabled, password = password)
+        else TextField(value = value, onValueChange = onValueChange, label = label, enabled = enabled, singleLine = true, modifier = Modifier.fillMaxWidth(), visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None, keyboardOptions = KeyboardOptions(keyboardType = if (password) KeyboardType.Password else KeyboardType.Text))
 }

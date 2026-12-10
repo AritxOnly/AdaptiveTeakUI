@@ -3,6 +3,9 @@ package com.aritxonly.teakui.hyper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.aritxonly.teakui.TeakSectionContent
+import com.aritxonly.teakui.LocalTeakFieldInSection
+import com.aritxonly.teakui.TeakPlainTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
@@ -85,23 +88,23 @@ internal object HyperForm : TeakFormControls {
         val colors = MiuixTheme.colorScheme
         top.yukonga.miuix.kmp.basic.Card(modifier = modifier, cornerRadius = 22.dp,
             colors = CardDefaults.defaultColors(color = colors.surfaceContainer, contentColor = colors.onSurfaceContainer),
-            content = content)
+            content = { TeakSectionContent { content() } })
     }
 
     @Composable override fun PreferenceSurface(modifier: Modifier, containerAlpha: Float, content: @Composable ColumnScope.() -> Unit) {
         val base = MiuixTheme.colorScheme.surfaceContainer
         val color = base.copy(alpha = base.alpha * containerAlpha.coerceIn(0f, 1f))
-        Column(modifier.teakSectionSurface(TeakUiStyle.design, TeakContinuousCornerShape(22.dp), color), content = content)
+        Column(modifier.teakSectionSurface(TeakUiStyle.design, TeakContinuousCornerShape(22.dp), color), content = { TeakSectionContent { content() } })
     }
 
     @Composable override fun Card(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) =
-        top.yukonga.miuix.kmp.basic.Card(modifier = modifier, content = content)
+        top.yukonga.miuix.kmp.basic.Card(modifier = modifier, content = { TeakSectionContent { content() } })
 
     @Composable override fun GroupCard(modifier: Modifier, containerAlpha: Float, content: @Composable ColumnScope.() -> Unit) {
         val base = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainer
         // 与 F1Info 原分组卡片共用 24 dp 圆弧，子项按同一轮廓裁剪。
         Column(modifier.clip(RoundedCornerShape(24.dp))
-            .background(base.copy(alpha = base.alpha * containerAlpha.coerceIn(0f, 1f))), content = content)
+            .background(base.copy(alpha = base.alpha * containerAlpha.coerceIn(0f, 1f))), content = { TeakSectionContent { content() } })
     }
 
     @Composable override fun Link(title: String, summary: String?, enabled: Boolean, onClick: () -> Unit) =
@@ -123,5 +126,6 @@ internal object HyperForm : TeakFormControls {
         SliderPreference(value = value, onValueChange = onValueChange, title = title, valueText = valueText, valueRange = valueRange, steps = steps)
 
     @Composable override fun Input(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, password: Boolean) =
-        TextField(value = value, onValueChange = onValueChange, label = label, enabled = enabled, singleLine = true, modifier = Modifier.fillMaxWidth(), visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None, keyboardOptions = KeyboardOptions(keyboardType = if (password) KeyboardType.Password else KeyboardType.Text))
+        if (LocalTeakFieldInSection.current) TeakPlainTextField(value, onValueChange, label, enabled = enabled, password = password)
+        else TextField(value = value, onValueChange = onValueChange, label = label, enabled = enabled, singleLine = true, modifier = Modifier.fillMaxWidth(), visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None, keyboardOptions = KeyboardOptions(keyboardType = if (password) KeyboardType.Password else KeyboardType.Text))
 }

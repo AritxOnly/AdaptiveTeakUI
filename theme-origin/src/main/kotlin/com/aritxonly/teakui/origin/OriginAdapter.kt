@@ -5,6 +5,7 @@ import com.aritxonly.teakui.theme.OriginTextStyles
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -70,6 +71,26 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
         OriginSlider(value, onValueChange, Modifier.fillMaxWidth(), valueRange, true, steps)
     }
 
+    @Composable override fun Input(title: String, value: String, change: (String) -> Unit) =
+        TeakPlainTextField(value, change, title)
+    @Composable override fun Input(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, password: Boolean) =
+        TeakPlainTextField(value, onValueChange, label, enabled = enabled, password = password)
+
+    @Composable override fun CheckboxControl(state: androidx.compose.ui.state.ToggleableState, onClick: (() -> Unit)?,
+        modifier: Modifier, enabled: Boolean, uncheckedBackground: Color?) =
+        OriginCheckbox(state, onClick, modifier, enabled, uncheckedBackground)
+    @Composable override fun Check(checked: Boolean, change: (Boolean) -> Unit, modifier: Modifier) =
+        OriginCheckbox(androidx.compose.ui.state.ToggleableState(checked), { change(!checked) }, modifier)
+    @Composable override fun Check(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, summary: String?, enabled: Boolean) =
+        OriginRow(title, Modifier.alpha(if (enabled) 1f else .38f)
+            .toggleable(checked, enabled = enabled, role = Role.Checkbox, onValueChange = onCheckedChange), summary) {
+            OriginCheckbox(androidx.compose.ui.state.ToggleableState(checked), null)
+        }
+    @Composable override fun Radio(title: String, selected: Boolean, onClick: () -> Unit, summary: String?) =
+        OriginRow(title, Modifier.selectable(selected, role = Role.RadioButton, onClick = onClick), summary) {
+            OriginRadioMark(selected)
+        }
+
     @Composable override fun ToggleControl(checked: Boolean, change: (Boolean) -> Unit, modifier: Modifier) =
         OriginSwitch(checked, change, modifier)
     @Composable override fun Toggle(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, summary: String?, enabled: Boolean) =
@@ -80,7 +101,7 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
 
     @Composable override fun PreferenceSurface(modifier: Modifier, containerAlpha: Float, content: @Composable ColumnScope.() -> Unit) {
         Column(modifier.clip(CardShape).background(MiuixTheme.colorScheme.surfaceContainer.copy(alpha = containerAlpha.coerceIn(0f, 1f))),
-            content = content)
+            content = { TeakSectionContent { content() } })
     }
     @Composable override fun PreferenceCard(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) = PreferenceSurface(modifier, 1f, content)
     @Composable override fun Card(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) = PreferenceCard(modifier, content)

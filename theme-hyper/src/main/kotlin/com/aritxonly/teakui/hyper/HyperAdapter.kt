@@ -113,7 +113,8 @@ object HyperAdapter : ThemeAdapter, TopBarRenderer by HyperTopBars, com.aritxonl
         if (click == null) TeakSettingsValueRow(title, value) else TeakSettingsActionRow(title, value, leading = leading, onClick = click)
     }
     @Composable override fun Input(title: String, value: String, change: (String) -> Unit) =
-        TextField(value = value, onValueChange = change, label = title, modifier = Modifier.fillMaxWidth())
+        if (com.aritxonly.teakui.LocalTeakFieldInSection.current) com.aritxonly.teakui.TeakPlainTextField(value, change, title)
+        else TextField(value = value, onValueChange = change, label = title, modifier = Modifier.fillMaxWidth())
 
     @Composable override fun AdaptiveDock(items: List<com.aritxonly.teakui.AdaptiveDockItem>, selected: String,
         select: (String) -> Unit, modifier: Modifier, selectedColor: androidx.compose.ui.graphics.Color,

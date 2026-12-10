@@ -118,6 +118,7 @@ private fun DialogBody(show: Boolean, request: MiuixDialogRequest) {
     // window locals here (especially LocalView), instead of restoring the Sheet's View.
     val contentColor = MiuixTheme.colorScheme.onSurface
     CompositionLocalProvider(
+        com.aritxonly.teakui.LocalTeakFieldInSection provides false,
         LocalDismissState provides request.onDismiss,
         MaterialContentColor provides contentColor,
         MiuixContentColor provides contentColor,
