@@ -5,6 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastCoerceAtMost
@@ -15,6 +17,7 @@ import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.effects.lens
 import com.kyant.backdrop.effects.vibrancy
 import com.kyant.shapes.RoundedCornerStyle
+import com.kyant.backdrop.highlight.HighlightStyle
 import com.kyant.backdrop.highlight.Highlight
 import com.kyant.shapes.Capsule
 import kotlin.math.abs
@@ -23,12 +26,22 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.tanh
 
+internal val OriginEdgeHighlight = Highlight(
+    width = .76.dp,
+    blurRadius = 1.25.dp,
+    alpha = .66f,
+    // 高光按背景亮度混合，避免浅色底图在上下缘叠加成实白边线。
+    style = HighlightStyle.Default(color = Color.White, blendMode = BlendMode.SrcOver, angle = 90f, falloff = 1.45f),
+)
+
 @Composable
 internal fun liquidToolMaterial(
     backdrop: Backdrop,
     isInteractive: Boolean,
     refractionEnabled: Boolean,
     surfaceColor: Color,
+    shape: Shape = Capsule(RoundedCornerStyle.Continuous),
+    blurRadius: androidx.compose.ui.unit.Dp = 2.dp,
 ): Modifier {
     val animationScope = rememberCoroutineScope()
 
@@ -41,13 +54,13 @@ internal fun liquidToolMaterial(
     return Modifier
         .drawBackdrop(
             backdrop = backdrop,
-            shape = { Capsule(RoundedCornerStyle.Continuous) },
+            shape = { shape },
             effects = {
                 vibrancy()
-                blur(2f.dp.toPx())
-                if (refractionEnabled) lens(12f.dp.toPx(), 24f.dp.toPx())
+                blur(blurRadius.toPx())
+                if (refractionEnabled) lens(15.dp.toPx(), 32.dp.toPx(), depthEffect = true)
             },
-            highlight = { Highlight.Default.copy(width = 1.dp) },
+            highlight = { OriginEdgeHighlight },
             layerBlock = if (isInteractive) {
                 {
                     val width = size.width

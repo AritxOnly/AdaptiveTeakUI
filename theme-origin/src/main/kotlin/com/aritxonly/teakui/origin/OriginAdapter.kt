@@ -31,6 +31,14 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
     @Composable override fun systemMaterialShadow(shape: Shape, alpha: Float, alphaProvider: (() -> Float)?) =
         Modifier.originShadow(shape, alphaProvider?.invoke() ?: alpha)
 
+    @Composable override fun progressiveTopBarLayers(): ProgressiveTopBarLayers = OriginScrollEdge
+    @Composable override fun TopBarSurface(modifier: Modifier, content: @Composable BoxScope.() -> Unit) =
+        OriginTopBarFrame(modifier, content)
+    @Composable override fun BoxScope.OverlayTopBarMaterial(baseColor: Color?, dark: Boolean?,
+        fallback: @Composable BoxScope.() -> Unit, content: @Composable BoxScope.() -> Unit) {
+        if (!LocalProgressiveTopBarMaterialHosted.current) OriginEdgeSurface(Modifier.matchParentSize(), baseColor)
+        content()
+    }
     @Composable override fun ProvideTopBar(title: String?, pageState: TeakPageScrollState, pinned: Boolean, content: @Composable () -> Unit) =
         ProvideOriginHeader(title, content)
     @Composable override fun TitlePlaceholder(title: String, subtitle: String?, modifier: Modifier): Boolean {
@@ -43,8 +51,8 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
     @Composable override fun TopBar(bar: TeakRootBar, pageState: TeakPageScrollState, transition: TeakRootTransition, modifier: Modifier) =
         OriginTopBar(bar, pageState, transition, modifier)
     @Composable override fun ActionTopBar(modifier: Modifier, actions: @Composable RowScope.() -> Unit) =
-        Row(modifier.fillMaxWidth().statusBarsPadding().height(60.dp).padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.End, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, content = actions)
+        OriginTopBarFrame(modifier) { Row(Modifier.fillMaxWidth().statusBarsPadding().height(60.dp).padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.End, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, content = actions) }
     @Composable override fun PinnedTopBarHeight(preferred: Dp) = 60.dp
     @Composable override fun OverlayTitleInset() = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 60.dp
 
@@ -86,18 +94,7 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
     @Composable override fun Action(title: String, value: String, click: () -> Unit) = ActionRow(title, value, null, null, click)
     @Composable override fun DropdownRow(title: String, description: String, options: List<String>, selected: Int,
         onSelected: (Int) -> Unit, modifier: Modifier, accentColor: Color?, panelWidth: Dp, closedValue: String?, onOpen: (() -> Unit)?) {
-        var open by remember { mutableStateOf(false) }
-        Box(modifier) {
-            OriginRow(title, Modifier.clickable { onOpen?.invoke(); open = true }, description) {
-                OriginTrailing(closedValue ?: options.getOrNull(selected).orEmpty())
-            }
-            DropdownMenu(open, { open = false }, modifier = Modifier.widthIn(min = panelWidth)) {
-                options.forEachIndexed { index, label ->
-                    DropdownMenuItem(text = { Text(label, color = if (selected == index) accentColor ?: MiuixTheme.colorScheme.primary
-                        else MiuixTheme.colorScheme.onSurface) }, onClick = { open = false; onSelected(index) })
-                }
-            }
-        }
+        OriginDropdown(title, description, options, selected, onSelected, modifier, accentColor, panelWidth, closedValue, onOpen)
     }
     @Composable override fun AdaptiveDock(items: List<AdaptiveDockItem>, selected: String, select: (String) -> Unit,
         modifier: Modifier, selectedColor: Color, action: (@Composable () -> Unit)?) =

@@ -1,5 +1,7 @@
 package com.aritxonly.teakui.settings
 
+import com.aritxonly.teakui.LocalTeakThemeMode
+import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.TeakForm
 import com.aritxonly.teakui.theme.TeakUiStyle
 
@@ -216,7 +218,7 @@ fun TeakSettingsDropdownRow(
     onSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
     accentColor: Color? = null,
-    panelWidth: androidx.compose.ui.unit.Dp = 220.dp,
+    panelWidth: Dp = if (LocalTeakThemeMode.current == ThemeMode.Origin) 160.dp else 220.dp,
     /** 关闭时右侧显示的文字；为空时用当前选项。用于 CDN 这种“收起不显示测速”的场景。 */
     closedValue: String? = null,
     /** 展开瞬间的回调，用于 CDN 这类“打开选择框才测速”的场景。 */
