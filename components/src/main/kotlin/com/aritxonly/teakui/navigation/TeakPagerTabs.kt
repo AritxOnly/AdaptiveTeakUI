@@ -55,6 +55,9 @@ enum class TeakTabIndicatorStyle {
 
     /** 细横线，放在文字下方，适合搜索页这种没有底板的 Tab。 */
     Underline,
+
+    /** 半透明中性选中框，文字仍使用主题强调色。 */
+    NeutralPill,
 }
 
 /** 视频页 / 二级页的玻璃 Tab 规范；数值与首页底栏保持同一套视觉节奏。 */
@@ -112,7 +115,7 @@ fun TeakPagerTabs(
     ) pagerSelection else originSegmentSelection(pagerSelection)
     if (LocalThemeAdapter.current.useSegmentForPagerTabs && options.size >= 2 &&
         !com.aritxonly.teakui.theme.TeakUiStyle.isClassic &&
-        indicatorStyle == TeakTabIndicatorStyle.Pill && !transparentBackground
+        indicatorStyle != TeakTabIndicatorStyle.Underline && !transparentBackground
     ) {
         val bounds = modifier.width(itemWidth * options.size + TeakPagerTabDefaults.ContentPadding * 2)
         CompositionLocalProvider(LocalSegmentPalette provides SegmentPalette(selection)) {

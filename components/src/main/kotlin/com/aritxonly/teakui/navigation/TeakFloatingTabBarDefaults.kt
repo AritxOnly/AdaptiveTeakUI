@@ -24,7 +24,7 @@ object TeakFloatingTabBarDefaults {
 
     @Composable
     fun maximumDockWidth(itemCount: Int): androidx.compose.ui.unit.Dp =
-        if (LocalTeakThemeMode.current == ThemeMode.Origin) minOf(380.dp, 92.dp * itemCount)
+        if (LocalTeakThemeMode.current == ThemeMode.Origin) minOf(340.dp, 80.dp * itemCount)
         else minOf(MaximumWidth, MaximumItemWidth * itemCount)
     val TabIconSize = 26.dp
     val DetachedIconSize @Composable get() = if (isWideFoldTopBar()) 25.dp else 28.dp

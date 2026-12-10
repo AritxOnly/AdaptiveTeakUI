@@ -121,7 +121,8 @@ fun TeakGlassSurface(
     val flatColor = flatBackgroundColor
         ?: top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainer
     // 消费材质标记的表面接管外框；按钮和导航已有自己的外框时，内部底片不再画第二次。
-    val frame = if (LocalTeakThemeMode.current == ThemeMode.Hyper && modifier.requestsSystemMaterial()) {
+    val mode = LocalTeakThemeMode.current
+    val frame = if (mode == ThemeMode.Origin || (mode == ThemeMode.Hyper && modifier.requestsSystemMaterial())) {
         surfaceModifier.systemMaterialShadow(shape, materialAlpha, materialAlphaProvider)
     } else surfaceModifier
     Box(

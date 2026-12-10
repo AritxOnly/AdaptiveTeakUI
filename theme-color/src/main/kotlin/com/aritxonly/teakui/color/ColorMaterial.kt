@@ -25,6 +25,9 @@ internal object ColorMaterial : MaterialRenderer, PageMaterialRenderer by ColorP
     @Composable override fun systemMaterialShadow(shape: Shape, alpha: Float, alphaProvider: (() -> Float)?): Modifier =
         Modifier.colorFloatingShadow(shape, alpha, alphaProvider)
     @Composable override fun systemMaterialInteraction(): Modifier = colorMaterialInteraction()
+    @Composable override fun systemMaterialSurface(shape: Shape, interactive: Boolean): Modifier =
+        colorSystemMaterial(shape, interactive)
+
     @Composable override fun systemMaterialSurface(): Modifier = colorSystemMaterial(CircleShape)
     @Composable override fun interactiveSystemMaterialSurface(): Modifier = colorSystemMaterial(CircleShape, interactive = true)
 }

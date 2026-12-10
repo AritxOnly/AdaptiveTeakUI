@@ -12,7 +12,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teakui.material.OriginGlassWhiteOverlay
+import com.aritxonly.teakui.material.originGlassWhiteOverlay
+import com.aritxonly.teakui.material.originGlassShadowStyle
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.BackdropEffectScope
 import com.kyant.backdrop.drawBackdrop
@@ -22,6 +23,7 @@ import com.kyant.backdrop.effects.vibrancy
 import com.kyant.shapes.RoundedCornerStyle
 import com.kyant.backdrop.highlight.HighlightStyle
 import com.kyant.backdrop.highlight.Highlight
+import com.kyant.backdrop.shadow.Shadow
 import com.kyant.shapes.Capsule
 
 private val LightEdgeHighlight = Highlight(
@@ -54,6 +56,11 @@ internal fun BackdropEffectScope.originGlassOptics(
     }
 }
 
+internal fun originLiquidShadow(isLight: Boolean): Shadow {
+    val style = originGlassShadowStyle(isLight)
+    return Shadow(radius = style.radius, offset = style.offset, color = style.color)
+}
+
 @Composable
 internal fun liquidToolMaterial(
     backdrop: Backdrop,
@@ -63,6 +70,7 @@ internal fun liquidToolMaterial(
     isLight: Boolean,
     shape: Shape = Capsule(RoundedCornerStyle.Continuous),
     blurRadius: Dp = 8.dp,
+    showShadow: Boolean = true,
 ): Modifier {
     val interactiveHighlight = if (isInteractive) {
         val scope = rememberCoroutineScope()
@@ -72,15 +80,17 @@ internal fun liquidToolMaterial(
     // ALG 透镜需要圆角半径；自定义路径仍可按原轮廓采样、模糊和混色。
     val supportsLens = shape is com.kyant.shapes.RoundedRectangularShape ||
         shape is androidx.compose.foundation.shape.CornerBasedShape
+    val shadow = if (showShadow) originLiquidShadow(isLight) else null
+    val whiteOverlay = originGlassWhiteOverlay(isLight)
     return (interactiveHighlight?.chromeMotion() ?: Modifier).drawBackdrop(
         backdrop = backdrop,
         shape = { shape },
         effects = { originGlassOptics(isLight, blurRadius, refractionEnabled && supportsLens) },
         highlight = { if (supportsLens) originEdgeHighlight(isLight) else null },
-        shadow = { null },
+        shadow = shadow?.let { { it } },
         onDrawSurface = {
             drawRect(surfaceColor)
-            drawRect(OriginGlassWhiteOverlay)
+            drawRect(whiteOverlay)
         },
     ).then(interactiveHighlight?.chromeOverlay(shape) ?: Modifier)
 }

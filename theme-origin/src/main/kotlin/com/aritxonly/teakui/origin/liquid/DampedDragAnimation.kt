@@ -2,7 +2,9 @@
 package com.aritxonly.teakui.origin.liquid
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.MutatorMutex
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
@@ -11,6 +13,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.job
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -52,6 +58,11 @@ internal class DampedDragAnimation(
     private val scaleYAnimation =
         Animatable(initialScale, 0.001f)
 
+    private val tapCompression = Animatable(0f, 0.001f)
+    private val tapTravelSpec = spring(dampingRatio = .76f, stiffness = 420f, visibilityThreshold = visibilityThreshold)
+    private var activeTap: Job? = null
+    private var dragDestination: Float? = null
+
     private val mutatorMutex = MutatorMutex()
 
     private val velocityTracker = VelocityTracker()
@@ -63,10 +74,16 @@ internal class DampedDragAnimation(
     val scaleX: Float get() = scaleXAnimation.value
     val scaleY: Float get() = scaleYAnimation.value
     val velocity: Float get() = velocityAnimation.value
+    val tapRefraction: Float get() = .32f * tapCompression.value.coerceIn(0f, 1f)
+    val tapShrink: Float get() = tapCompression.value
+    val tapVelocity: Float get() = if (tapCompression.value > 0f) valueAnimation.velocity else 0f
 
     val modifier: Modifier = Modifier.pointerInput(this) {
         inspectDragGestures(
             onDragStart = { down ->
+                activeTap?.cancel()
+                dragDestination = null
+                animationScope.launch { tapCompression.snapTo(0f) }
                 onDragStarted(down.position)
                 press()
             },
@@ -114,17 +131,41 @@ internal class DampedDragAnimation(
         }
     }
 
-    fun animateToValue(value: Float) {
+    fun settleDragAt(value: Float) {
+        val targetValue = value.coerceIn(valueRange)
+        dragDestination = targetValue
         animationScope.launch {
             mutatorMutex.mutate {
                 press()
-                val targetValue = value.coerceIn(valueRange)
                 launch { valueAnimation.animateTo(targetValue, valueAnimationSpec) }
                 if (velocity != 0f) {
                     launch { velocityAnimation.animateTo(0f, velocityAnimationSpec) }
                 }
                 release()
             }
+        }
+    }
+
+    suspend fun selectTab(value: Float) {
+        val target = value.coerceIn(valueRange)
+        if (dragDestination == target) return
+        if (this.value == target && !valueAnimation.isRunning) {
+            if (tapCompression.value != 0f) tapCompression.animateTo(0f, spring(.82f, 240f))
+            return
+        }
+
+        // 轻触时先收紧透镜，再让位移弹簧带动横向拉伸。长按跟手的比例由 ALG 自己控制。
+        val tap = currentCoroutineContext().job
+        activeTap = tap
+        dragDestination = null
+        try {
+            tapCompression.animateTo(1f, tween(durationMillis = 65, easing = FastOutSlowInEasing))
+            coroutineScope {
+                launch { tapCompression.animateTo(0f, spring(.82f, 240f)) }
+                valueAnimation.animateTo(target, tapTravelSpec)
+            }
+        } finally {
+            if (activeTap == tap) activeTap = null
         }
     }
 

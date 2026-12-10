@@ -59,8 +59,10 @@ fun TeakGlass(
         val optics = adapter.glassSurface(shape, source, tint = null, neutral = true, panel = false) {
             hyperGlassSurface(shape, elevation, interaction, onClick != null)
         }
-        if (interactive && LocalTeakThemeMode.current == ThemeMode.Origin) adapter.systemMaterialInteraction().then(optics)
-        else optics
+        if (LocalTeakThemeMode.current == ThemeMode.Origin) {
+            val feedback = if (interactive) adapter.systemMaterialInteraction() else Modifier
+            feedback.then(adapter.systemMaterialShadow(shape, 1f, null)).then(optics)
+        } else optics
     }
     Box(
         modifier = modifier.consumeSystemMaterial(motionEnabled = false).then(surface).then(

@@ -16,7 +16,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teakui.material.OriginGlassWhiteOverlay
+import com.aritxonly.teakui.material.originGlassShadow
+import com.aritxonly.teakui.material.originGlassWhiteOverlay
 import com.aritxonly.teakui.material.TeakModalMaterialTuning
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.blur
@@ -27,11 +28,11 @@ internal fun originFrostedPanel(shape: Shape, backdrop: Backdrop, tint: Color,
     val edge = Color.White.copy(alpha = if (dark) .18f else .78f)
     val surface = if (dark) lerp(tint, Color.Black, .25f) else tint
     val stroke = Brush.verticalGradient(listOf(edge, edge.copy(alpha = if (dark) .065f else .16f), edge))
-    return MiuixModalSurface(Modifier.drawBackdrop(backdrop, shape = { shape },
+    return MiuixModalSurface(Modifier.originGlassShadow(shape, !dark).drawBackdrop(backdrop, shape = { shape },
         effects = { blur(tuning.blurRadiusDp.dp.toPx()) },
         onDrawSurface = {
             drawRect(surface.copy(alpha = tuning.backgroundAlpha))
-            drawRect(OriginGlassWhiteOverlay)
+            drawRect(originGlassWhiteOverlay(!dark))
         })
         .border(1.dp, stroke, shape), Color.Transparent)
 }

@@ -13,7 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import com.aritxonly.teakui.material.OriginGlassWhiteOverlay
+import com.aritxonly.teakui.material.originGlassShadow
+import com.aritxonly.teakui.material.originGlassWhiteOverlay
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
@@ -40,6 +41,7 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
         shape = shape, neutral = neutral, panel = panel, tint = tint,
         blurRadius = if (panel) 14.dp else 8.dp,
         backdrop = rememberOriginBackdrop(rememberMiuixMaterialSource(source)),
+        showShadow = false,
     )
 
     @Composable override fun RecordPageMaterial(content: @Composable () -> Unit) {
@@ -56,16 +58,22 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
             Color.White.copy(alpha = .18f), Color.White.copy(alpha = .035f), Color.White.copy(alpha = .10f),
         ))
         val fill = if (scrim == Color.Transparent) Color(0xD01A1B1D) else scrim
-        return Modifier.background(OriginGlassWhiteOverlay.compositeOver(fill), shape).border(Dp.Hairline, rim, shape)
+        val light = MiuixTheme.colorScheme.isLightOrigin
+        return Modifier.originGlassShadow(shape, light)
+            .background(originGlassWhiteOverlay(light).compositeOver(fill), shape)
+            .border(Dp.Hairline, rim, shape)
     }
 
     @Composable override fun topBarToolMaterial(interactive: Boolean) =
         originGlass(interactive, neutral = true, shape = OriginCapsule)
+    @Composable override fun systemMaterialSurface(shape: Shape, interactive: Boolean) =
+        originGlass(interactive = interactive, neutral = true, shape = shape)
+
     @Composable override fun systemMaterialSurface() = originGlass()
     @Composable override fun systemMaterialInteraction() = originInteraction()
     @Composable override fun interactiveSystemMaterialSurface() = originGlass(interactive = true)
     @Composable override fun systemMaterialShadow(shape: Shape, alpha: Float, alphaProvider: (() -> Float)?) =
-        Modifier.originShadow(shape, alphaProvider?.invoke() ?: alpha)
+        Modifier.originGlassShadow(shape, MiuixTheme.colorScheme.isLightOrigin, alpha, alphaProvider)
 
     @Composable override fun TopBarSurface(modifier: Modifier, content: @Composable BoxScope.() -> Unit) =
         OriginTopBarFrame(modifier, content)

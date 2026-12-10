@@ -39,10 +39,12 @@ internal object HyperMaterial : MaterialRenderer {
     @Composable override fun systemMaterialShadow(shape: Shape, alpha: Float, alphaProvider: (() -> Float)?): Modifier =
         Modifier.hyperMaterialControlShadow(shape, alpha, alphaProvider)
 
-    @Composable override fun systemMaterialSurface(): Modifier {
+    @Composable override fun systemMaterialSurface(): Modifier =
+        systemMaterialSurface(TeakGlassDefaults.Shape, interactive = false)
+
+    @Composable override fun systemMaterialSurface(shape: Shape, interactive: Boolean): Modifier {
         val colors = MiuixTheme.colorScheme
         val flat = colors.surfaceContainer
-        val shape = TeakGlassDefaults.Shape
         val backdrop = LocalSystemGlassBackdrop.current
         val progress = materialProgress()
         val base = Modifier.clip(shape)

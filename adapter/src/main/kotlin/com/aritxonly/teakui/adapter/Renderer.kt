@@ -1,6 +1,7 @@
 package com.aritxonly.teakui.adapter
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -70,6 +71,11 @@ interface MaterialRenderer : PageMaterialRenderer {
     @Composable fun systemMaterialSurface(): androidx.compose.ui.Modifier
     @Composable fun interactiveSystemMaterialSurface(): androidx.compose.ui.Modifier =
         systemMaterialInteraction().then(systemMaterialSurface())
+    @Composable fun systemMaterialSurface(
+        shape: androidx.compose.ui.graphics.Shape,
+        interactive: Boolean,
+    ): androidx.compose.ui.Modifier = androidx.compose.ui.Modifier.clip(shape)
+        .then(if (interactive) interactiveSystemMaterialSurface() else systemMaterialSurface())
     @Composable fun topBarToolMaterial(interactive: Boolean): androidx.compose.ui.Modifier =
         if (interactive) interactiveSystemMaterialSurface() else systemMaterialSurface()
     @Composable fun systemMaterialInteraction(): androidx.compose.ui.Modifier = androidx.compose.ui.Modifier

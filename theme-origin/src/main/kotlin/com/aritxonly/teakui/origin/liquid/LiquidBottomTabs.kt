@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastCoerceIn
 import androidx.compose.ui.util.fastRoundToInt
 import androidx.compose.ui.util.lerp
-import com.aritxonly.teakui.material.OriginGlassWhiteOverlay
+import com.aritxonly.teakui.material.originGlassWhiteOverlay
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
@@ -68,6 +68,8 @@ internal fun LiquidBottomTabs(
     content: @Composable RowScope.() -> Unit
 ) {
     val glassEdge = originEdgeHighlight(isLightTheme)
+    val whiteOverlay = originGlassWhiteOverlay(isLightTheme)
+    val railShadow = originLiquidShadow(isLightTheme)
 
     val currentSelect by rememberUpdatedState(onTabSelected)
     val currentSelected by rememberUpdatedState(selectedTabIndex)
@@ -106,7 +108,7 @@ internal fun LiquidBottomTabs(
                 onDragStopped = { cancelled ->
                     val targetIndex = targetValue.fastRoundToInt().fastCoerceIn(0, tabsCount - 1)
                     val accepted = !cancelled && currentSelect(targetIndex)
-                    animateToValue(if (accepted) targetIndex.toFloat() else currentSelected.toFloat())
+                    settleDragAt(if (accepted) targetIndex.toFloat() else currentSelected.toFloat())
                     animationScope.launch {
                         offsetAnimation.animateTo(
                             0f,
@@ -128,9 +130,7 @@ internal fun LiquidBottomTabs(
             )
         }
         LaunchedEffect(selectedTabIndex, dampedDragAnimation) {
-            if (dampedDragAnimation.targetValue != selectedTabIndex.toFloat()) {
-                dampedDragAnimation.animateToValue(selectedTabIndex.toFloat())
-            }
+            dampedDragAnimation.selectTab(selectedTabIndex.toFloat())
         }
 
         val interactiveHighlight = remember(dampedDragAnimation, isLtr, tabWidth) {
@@ -156,7 +156,7 @@ internal fun LiquidBottomTabs(
                     shape = { Capsule(RoundedCornerStyle.Continuous) },
                     effects = { originGlassOptics(isLightTheme, 8.dp, refractionEnabled) },
                     highlight = { glassEdge },
-                    shadow = { null },
+                    shadow = { railShadow },
                     layerBlock = {
                         val progress = dampedDragAnimation.pressProgress
                         val scale = lerp(1f, 1f + 16f.dp.toPx() / size.width, progress)
@@ -165,7 +165,7 @@ internal fun LiquidBottomTabs(
                     },
                     onDrawSurface = {
                         drawRect(containerColor)
-                        drawRect(OriginGlassWhiteOverlay)
+                        drawRect(whiteOverlay)
                     }
                 )
                 .then(interactiveHighlight.modifier)
@@ -199,10 +199,10 @@ internal fun LiquidBottomTabs(
                             val progress = dampedDragAnimation.pressProgress
                             glassEdge.copy(alpha = glassEdge.alpha * progress)
                         },
-                        shadow = { null },
+                        shadow = null,
                         onDrawSurface = {
                             drawRect(containerColor)
-                            drawRect(OriginGlassWhiteOverlay)
+                            drawRect(whiteOverlay)
                         }
                     )
                     .then(interactiveHighlight.modifier)
@@ -229,7 +229,7 @@ internal fun LiquidBottomTabs(
                     backdrop = rememberCombinedBackdrop(backdrop, tabsBackdrop),
                     shape = { Capsule(RoundedCornerStyle.Continuous) },
                     effects = {
-                        val progress = dampedDragAnimation.pressProgress
+                        val progress = maxOf(dampedDragAnimation.pressProgress, dampedDragAnimation.tapRefraction)
                         if (refractionEnabled) lens(
                             8f.dp.toPx() * progress,
                             7f.dp.toPx() * progress,
@@ -237,7 +237,7 @@ internal fun LiquidBottomTabs(
                         )
                     },
                     highlight = {
-                        val progress = dampedDragAnimation.pressProgress
+                        val progress = maxOf(dampedDragAnimation.pressProgress, dampedDragAnimation.tapRefraction)
                         glassEdge.copy(alpha = glassEdge.alpha * progress)
                     },
                     shadow = {
@@ -252,8 +252,10 @@ internal fun LiquidBottomTabs(
                         )
                     },
                     layerBlock = {
-                        scaleX = dampedDragAnimation.scaleX
-                        scaleY = dampedDragAnimation.scaleY
+                        val tapCompression = dampedDragAnimation.tapShrink
+                        val tapStretch = (abs(dampedDragAnimation.tapVelocity) * .042f).coerceAtMost(.37f)
+                        scaleX = dampedDragAnimation.scaleX * (1f - .15f * tapCompression + tapStretch)
+                        scaleY = dampedDragAnimation.scaleY * (1f - .19f * tapCompression)
                         // 拖动的末帧速度可能晚于释放回调，静止时应恢复到单个 Tab 的宽度。
                         val velocity = dampedDragAnimation.velocity * dampedDragAnimation.pressProgress / 10f
                         scaleX /= 1f - (velocity * 0.75f).fastCoerceIn(-0.2f, 0.2f)

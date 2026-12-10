@@ -7,7 +7,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import com.aritxonly.teakui.AdaptiveDockItem
@@ -32,7 +31,7 @@ internal fun OriginDock(items: List<AdaptiveDockItem>, selected: String, select:
     val accent = if (selectedColor == Color.Unspecified) MiuixTheme.colorScheme.primary else selectedColor
     val colors = MiuixTheme.colorScheme
     val spec = LocalTeakMaterialSpec.current
-    val light = colors.background.luminance() >= .4f
+    val light = colors.isLightOrigin
     val railMaxWidth = TeakFloatingTabBarDefaults.maximumDockWidth(items.size)
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         LiquidBottomTabs(
@@ -57,7 +56,7 @@ internal fun OriginDock(items: List<AdaptiveDockItem>, selected: String, select:
                         .copy(alpha = if (item.enabled) 1f else .38f)
                     Box {
                         Icon(if (i == index) item.selectedIcon else item.icon, null,
-                            Modifier.size(21.dp * item.iconScale), tint = glyphColor)
+                            Modifier.size(24.dp * item.iconScale), tint = glyphColor)
                         item.badge?.let { label ->
                             Badge(Modifier.align(Alignment.TopEnd)) { if (label.isNotEmpty()) Text(label) }
                         }

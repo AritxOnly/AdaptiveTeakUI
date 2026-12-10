@@ -4,14 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teakui.material.LocalTeakMaterialSpec
 import com.aritxonly.teakui.origin.liquid.InteractiveHighlight
@@ -21,8 +18,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal val OriginCapsule = com.aritxonly.teakui.material.TeakLensCapsule
 
-internal fun Modifier.originShadow(shape: Shape, alpha: Float = 1f) = dropShadow(shape,
-    Shadow(radius = 12.dp, color = Color.Black.copy(alpha = .11f * alpha.coerceIn(0f, 1f)), offset = DpOffset(0.dp, 2.dp)))
+internal val Colors.isLightOrigin: Boolean get() = background.luminance() >= .4f
 
 @Composable
 internal fun originGlass(
@@ -32,11 +28,12 @@ internal fun originGlass(
     blurRadius: Dp = 8.dp,
     panel: Boolean = false,
     tint: Color? = null,
+    showShadow: Boolean = true,
     backdrop: com.kyant.backdrop.Backdrop = rememberOriginBackdrop(),
 ): Modifier {
     val colors = MiuixTheme.colorScheme
     val spec = LocalTeakMaterialSpec.current
-    val light = colors.background.luminance() >= .4f
+    val light = colors.isLightOrigin
     return liquidToolMaterial(
         backdrop = backdrop,
         isInteractive = interactive,
@@ -45,6 +42,7 @@ internal fun originGlass(
         isLight = light,
         shape = shape,
         blurRadius = blurRadius,
+        showShadow = showShadow,
     )
 }
 
