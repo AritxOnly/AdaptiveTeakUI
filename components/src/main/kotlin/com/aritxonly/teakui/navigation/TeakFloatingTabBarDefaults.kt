@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
+import com.aritxonly.teakui.LocalTeakThemeMode
+import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.chrome.isWideFoldTopBar
 import com.kyant.shapes.Capsule
 
@@ -19,6 +21,11 @@ object TeakFloatingTabBarDefaults {
     val IndicatorHorizontalOverflow = 3.dp
     val MaximumWidth = 320.dp
     val MaximumItemWidth = 78.dp
+
+    @Composable
+    fun maximumDockWidth(itemCount: Int): androidx.compose.ui.unit.Dp =
+        if (LocalTeakThemeMode.current == ThemeMode.Origin) minOf(380.dp, 92.dp * itemCount)
+        else minOf(MaximumWidth, MaximumItemWidth * itemCount)
     val TabIconSize = 26.dp
     val DetachedIconSize @Composable get() = if (isWideFoldTopBar()) 25.dp else 28.dp
     val DetachedSpacing @Composable get() = if (isWideFoldTopBar()) 12.dp else 8.dp

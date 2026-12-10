@@ -32,10 +32,7 @@ internal fun OriginDock(items: List<AdaptiveDockItem>, selected: String, select:
     val accent = if (selectedColor == Color.Unspecified) MiuixTheme.colorScheme.primary else selectedColor
     val colors = MiuixTheme.colorScheme
     val spec = LocalTeakMaterialSpec.current
-    val railMaxWidth = minOf(
-        TeakFloatingTabBarDefaults.MaximumWidth,
-        TeakFloatingTabBarDefaults.MaximumItemWidth * items.size,
-    )
+    val railMaxWidth = TeakFloatingTabBarDefaults.maximumDockWidth(items.size)
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         LiquidBottomTabs(
             selectedTabIndex = index,

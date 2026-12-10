@@ -38,7 +38,7 @@ internal class DampedDragAnimation(
 
     private val valueAnimationSpec =
         spring(1f, 1000f, visibilityThreshold)
-    private val tapAnimationSpec = spring(0.76f, 515f, visibilityThreshold)
+    private val tapAnimationSpec = spring(0.78f, 340f, visibilityThreshold)
     private val velocityAnimationSpec =
         spring(0.5f, 300f, visibilityThreshold * 10f)
     private val pressProgressAnimationSpec =
