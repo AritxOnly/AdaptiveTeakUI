@@ -1,9 +1,9 @@
 // Adapted from Kyant0/AndroidLiquidGlass, Apache-2.0. See theme-origin/NOTICE.md.
 package com.aritxonly.teakui.origin.liquid
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.EaseOut
-import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -48,9 +47,7 @@ import com.aritxonly.teakui.origin.originTabPosition
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.unit.Dp
 import com.kyant.shapes.Capsule
-import kotlinx.coroutines.launch
 import kotlin.math.abs
-import kotlin.math.sign
 
 @Composable
 internal fun LiquidBottomTabs(
@@ -68,7 +65,7 @@ internal fun LiquidBottomTabs(
     val edge = originEdgeHighlight(isLightTheme)
     val refractionAmount = if (isLightTheme) 32.dp else 19.dp
     val containerColor =
-        if (isLightTheme) Color(0xFFFAFAFA).copy(.60f)
+        if (isLightTheme) Color(0xFFF8F8F8).copy(.69f)
         else Color(0xFF191919).copy(.68f)
 
     val currentSelect by rememberUpdatedState(onTabSelected)
@@ -84,54 +81,14 @@ internal fun LiquidBottomTabs(
             (constraints.maxWidth.toFloat() - 8f.dp.toPx()) / tabsCount
         }
 
-        val offsetAnimation = remember { Animatable(0f) }
-        val panelOffset by remember(density, constraints.maxWidth) {
-            derivedStateOf {
-                val fraction = (offsetAnimation.value / constraints.maxWidth).fastCoerceIn(-1f, 1f)
-                with(density) {
-                    4f.dp.toPx() * fraction.sign * EaseOut.transform(abs(fraction))
-                }
-            }
-        }
-
         val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
         val animationScope = rememberCoroutineScope()
-        val dampedDragAnimation = remember(animationScope, tabsCount, tabWidth, isLtr) {
-            DampedDragAnimation(
-                animationScope = animationScope,
-                initialValue = selectedTabIndex.toFloat(),
-                valueRange = 0f..(tabsCount - 1).toFloat(),
-                visibilityThreshold = 0.001f,
-                initialScale = 1f,
-                pressedScale = 78f / 56f,
-                onDragStarted = {},
-                onDragStopped = { cancelled ->
-                    val targetIndex = targetValue.fastRoundToInt().fastCoerceIn(0, tabsCount - 1)
-                    val accepted = !cancelled && currentSelect(targetIndex)
-                    animateToValue(if (accepted) targetIndex.toFloat() else currentSelected.toFloat())
-                    animationScope.launch {
-                        offsetAnimation.animateTo(
-                            0f,
-                            spring(1f, 300f, 0.5f)
-                        )
-                    }
-                },
-                onDrag = { _, dragAmount ->
-                    updateValue(
-                        originTabPosition(
-                            ((if (isLtr) targetValue else tabsCount - 1f - targetValue) + .5f) * tabWidth + dragAmount.x,
-                            tabWidth * tabsCount, tabsCount, !isLtr
-                        )
-                    )
-                    animationScope.launch {
-                        offsetAnimation.snapTo(offsetAnimation.value + dragAmount.x)
-                    }
-                }
-            )
+        val dampedDragAnimation = remember(animationScope, tabsCount) {
+            DampedDragAnimation(animationScope, selectedTabIndex.toFloat())
         }
         LaunchedEffect(selectedTabIndex, dampedDragAnimation) {
             if (dampedDragAnimation.targetValue != selectedTabIndex.toFloat()) {
-                dampedDragAnimation.animateToValue(selectedTabIndex.toFloat())
+                dampedDragAnimation.settle(selectedTabIndex.toFloat())
             }
         }
 
@@ -140,8 +97,8 @@ internal fun LiquidBottomTabs(
                 animationScope = animationScope,
                 position = { size, offset ->
                     Offset(
-                        if (isLtr) (dampedDragAnimation.value + 0.5f) * tabWidth + panelOffset
-                        else size.width - (dampedDragAnimation.value + 0.5f) * tabWidth + panelOffset,
+                        if (isLtr) (dampedDragAnimation.value + 0.5f) * tabWidth
+                        else size.width - (dampedDragAnimation.value + 0.5f) * tabWidth,
                         size.height / 2f
                     )
                 }
@@ -150,21 +107,19 @@ internal fun LiquidBottomTabs(
 
         Row(
             Modifier
-                .graphicsLayer {
-                    translationX = panelOffset
-                }
                 .drawBackdrop(
                     backdrop = backdrop,
                     shape = { Capsule(RoundedCornerStyle.Continuous) },
                     effects = {
                         if (isLightTheme) vibrancy()
-                        blur(8.dp.toPx())
+                        blur(5.dp.toPx())
                         if (refractionEnabled) lens(24.dp.toPx(), refractionAmount.toPx(), depthEffect = true)
                     },
                     highlight = { edge },
+                    shadow = { null },
                     layerBlock = {
                         val progress = dampedDragAnimation.pressProgress
-                        val scale = lerp(1f, 1f + 16f.dp.toPx() / size.width, progress)
+                        val scale = lerp(1f, 1f + 3.dp.toPx() / size.width, progress)
                         scaleX = scale
                         scaleY = scale
                     },
@@ -180,7 +135,7 @@ internal fun LiquidBottomTabs(
 
         CompositionLocalProvider(
             LocalLiquidBottomTabScale provides {
-                lerp(1f, 1.2f, dampedDragAnimation.pressProgress)
+                lerp(1f, 1.12f, dampedDragAnimation.pressProgress)
             }
         ) {
             Row(
@@ -188,16 +143,13 @@ internal fun LiquidBottomTabs(
                     .clearAndSetSemantics {}
                     .alpha(0f)
                     .layerBackdrop(tabsBackdrop)
-                    .graphicsLayer {
-                        translationX = panelOffset
-                    }
                     .drawBackdrop(
                         backdrop = backdrop,
                         shape = { Capsule(RoundedCornerStyle.Continuous) },
                         effects = {
                             val progress = dampedDragAnimation.pressProgress
                             if (isLightTheme) vibrancy()
-                            blur(8.dp.toPx())
+                            blur(5.dp.toPx())
                             if (refractionEnabled) lens(
                                 24f.dp.toPx() * progress,
                                 refractionAmount.toPx() * progress, depthEffect = true
@@ -207,7 +159,12 @@ internal fun LiquidBottomTabs(
                             val progress = dampedDragAnimation.pressProgress
                             edge.copy(alpha = edge.alpha * progress)
                         },
-                        onDrawSurface = { drawRect(containerColor) }
+                        onDrawSurface = {
+                            drawRect(containerColor)
+                            // 灰色只压在选中底片上，图标与文字保留调用方的强调色。
+                            val shade = if (isLightTheme) Color.Black.copy(alpha = .14f) else Color.White.copy(alpha = .10f)
+                            drawRect(shade, alpha = 1f - dampedDragAnimation.pressProgress)
+                        }
                     )
                     .then(interactiveHighlight.modifier)
                     .height(height - 8.dp)
@@ -224,11 +181,9 @@ internal fun LiquidBottomTabs(
                 .padding(horizontal = 4f.dp)
                 .graphicsLayer {
                     translationX =
-                        if (isLtr) dampedDragAnimation.value * tabWidth + panelOffset
-                        else size.width - (dampedDragAnimation.value + 1f) * tabWidth + panelOffset
+                        if (isLtr) dampedDragAnimation.value * tabWidth
+                        else -dampedDragAnimation.value * tabWidth
                 }
-                .then(interactiveHighlight.gestureModifier)
-                .then(dampedDragAnimation.modifier)
                 .drawBackdrop(
                     backdrop = rememberCombinedBackdrop(backdrop, tabsBackdrop),
                     shape = { Capsule(RoundedCornerStyle.Continuous) },
@@ -247,35 +202,64 @@ internal fun LiquidBottomTabs(
                     },
                     shadow = {
                         val progress = dampedDragAnimation.pressProgress
-                        Shadow(alpha = progress)
+                        Shadow(alpha = .26f * progress)
                     },
                     innerShadow = {
                         val progress = dampedDragAnimation.pressProgress
                         InnerShadow(
                             radius = 8f.dp * progress,
-                            alpha = progress
+                            alpha = .45f * progress
                         )
                     },
                     layerBlock = {
                         scaleX = dampedDragAnimation.scaleX
                         scaleY = dampedDragAnimation.scaleY
-                        // 拖动的末帧速度可能晚于释放回调，静止时应恢复到单个 Tab 的宽度。
-                        val velocity = dampedDragAnimation.velocity * dampedDragAnimation.pressProgress / 10f
-                        scaleX /= 1f - (velocity * 0.75f).fastCoerceIn(-0.2f, 0.2f)
-                        scaleY *= 1f - (velocity * 0.25f).fastCoerceIn(-0.2f, 0.2f)
                     },
                     onDrawSurface = {
                         val progress = dampedDragAnimation.pressProgress
-                        drawRect(
-                            if (isLightTheme) Color.Black.copy(0.1f)
-                            else Color.White.copy(0.1f),
-                            alpha = 1f - progress
-                        )
                         drawRect(Color.Black.copy(alpha = 0.03f * progress))
                     }
                 )
                 .height(height - 8.dp)
                 .fillMaxWidth(1f / tabsCount)
         )
+        // 触摸层的坐标固定在整个栏上，透镜的平移和拉伸不会改变下一帧的手指坐标。
+        Box(Modifier.matchParentSize().then(interactiveHighlight.gestureModifier)
+            .pointerInput(dampedDragAnimation, tabWidth, isLtr) {
+                val inset = 4.dp.toPx()
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    fun indexAt(x: Float) = originTabPosition(x - inset, tabWidth * tabsCount, tabsCount, !isLtr)
+                    val start = indexAt(down.position.x)
+                    var dragging = false
+                    var committed = false
+                    dampedDragAnimation.press()
+                    try {
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val finger = event.changes.firstOrNull { it.id == down.id } ?: break
+                            if (finger.isConsumed || event.changes.any { it.id != down.id && it.pressed }) break
+                            val distance = finger.position - down.position
+                            if (!dragging && abs(distance.y) > viewConfiguration.touchSlop && abs(distance.y) > abs(distance.x)) break
+                            if (abs(distance.x) > viewConfiguration.touchSlop) dragging = true
+                            val target = indexAt(finger.position.x)
+                            if (!finger.pressed) {
+                                val targetIndex = (if (dragging) target else start).fastRoundToInt()
+                                finger.consume()
+                                val accepted = currentSelect(targetIndex)
+                                dampedDragAnimation.settle(if (accepted) targetIndex.toFloat() else currentSelected.toFloat())
+                                committed = true
+                                break
+                            }
+                            if (dragging) {
+                                finger.consume()
+                                dampedDragAnimation.follow(target)
+                            }
+                        }
+                    } finally {
+                        if (!committed) dampedDragAnimation.settle(currentSelected.toFloat())
+                    }
+                }
+            })
     }
 }

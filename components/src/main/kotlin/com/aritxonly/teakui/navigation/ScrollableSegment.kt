@@ -58,7 +58,7 @@ fun ScrollableSegment(
         val backdrop = LocalTeakBackdrop.current
         TeakGlassSurface(
             modifier = modifier.height(40.dp).then(if (backdrop == null) Modifier else Modifier.systemMaterial()),
-            shape = HyperSegmentCapsule, materialAlpha = materialAlpha,
+            neutralChrome = true, shape = HyperSegmentCapsule, materialAlpha = materialAlpha,
             flatBackgroundAlpha = TeakGlassDefaults.flatBackgroundAlpha(),
             recipe = TeakGlassRecipes.floatingNavigation(LocalTeakMaterialSpec.current.fineTuning),
             backdrop = backdrop,
@@ -135,7 +135,7 @@ private fun ScrollableSegmentLabel(
         contentAlignment = Alignment.Center,
     ) {
         val color by animateColorAsState(
-            if (index != active) colors.onBackgroundVariant else if (classic) colors.primary else SegmentSelection.channel(colors.primary).label,
+            if (index != active) colors.onBackgroundVariant else if (classic) colors.primary else SegmentSelection.immersive(MiuixTheme.colorScheme.onBackground).label,
             tween(if (TeakMotion.enabled) 120 else 0),
         )
         Text(text = label, fontSize = 13.sp, maxLines = 1, color = color,
@@ -185,5 +185,5 @@ private fun ScrollableSegmentIndicator(
             // 中间位置保持不动，只有胶囊形状随速度拉伸并回弹。
             scaleX = pressScale.value * (1f + stretch.value)
             scaleY = pressScale.value / (1f + stretch.value * .35f)
-        }.background(if (classic) color else SegmentSelection.channel(color).indicator, HyperSegmentCapsule))
+        }.background(if (classic) color else SegmentSelection.immersive(MiuixTheme.colorScheme.onBackground).indicator, HyperSegmentCapsule))
 }

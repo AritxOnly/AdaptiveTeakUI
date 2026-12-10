@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Back
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.*
@@ -25,6 +26,10 @@ import io.github.suqi8.coui.kmp.theme.*
 @ThemeImplementation
 object ColorAdapter : ThemeAdapter, TopBarRenderer by ColorTopBars, com.aritxonly.teakui.TeakFormControls by ColorForm, MaterialRenderer by ColorMaterial, ControlRenderer by ColorControls, OverlayRenderer by ColorControls {
     override fun backIcon(fallback: ImageVector): ImageVector = COUIIcons.Back
+
+    override val actionMenuCornerRadius get() = 28.dp
+    @Composable override fun actionMenuSurface(shape: androidx.compose.ui.graphics.Shape, useMaterial: Boolean) =
+        if (useMaterial) Modifier.colorChromePopupSurface(shape) else Modifier.background(COUITheme.colorScheme.bar, shape)
 
     @Composable override fun Segment(labels: List<String>, selected: Int, select: (Int) -> Unit,
         modifier: Modifier, material: Boolean, position: androidx.compose.runtime.State<Float>?, overflowSlots: Int?) {

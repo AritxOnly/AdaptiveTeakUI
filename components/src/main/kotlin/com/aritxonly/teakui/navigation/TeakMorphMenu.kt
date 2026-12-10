@@ -1,3 +1,5 @@
+@file:OptIn(com.aritxonly.teakui.adapter.ThemeImplementation::class)
+
 package com.aritxonly.teakui.navigation
 
 import androidx.activity.compose.BackHandler
@@ -7,9 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import com.aritxonly.teakui.chrome.colorPopupSurface
-import com.aritxonly.teakui.LocalTeakThemeMode
-import com.aritxonly.teakui.ThemeMode
+import androidx.compose.foundation.layout.PaddingValues
+import com.aritxonly.teakui.adapter.LocalThemeAdapter
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -173,6 +174,8 @@ fun TeakMorphMenuHost(
     onExitFinished: () -> Unit = {},
     content: @Composable ColumnScope.(dismiss: (after: () -> Unit) -> Unit) -> Unit,
 ) {
+    val adapter = LocalThemeAdapter.current
+    val radius = adapter.actionMenuCornerRadius
     val backdrop = LocalTeakBackdrop.current.takeUnless { TeakUiStyle.isClassic }
     val scope = rememberCoroutineScope()
 
@@ -205,8 +208,8 @@ fun TeakMorphMenuHost(
             },
             anchor = state.anchor,
             backdrop = backdrop,
-            menuSurface = if (LocalTeakThemeMode.current == ThemeMode.Color && !TeakUiStyle.isClassic) {
-                { shape -> Box(Modifier.matchParentSize().colorPopupSurface(shape)) }
+            menuSurface = if (radius != null) {
+                { shape -> Box(Modifier.matchParentSize().then(adapter.actionMenuSurface(shape, !TeakUiStyle.isClassic))) }
             } else null,
             onExitFinished = onExitFinished,
             fadeShadowOnDismiss = backdrop != null && state.anchorShadowHosted,
@@ -216,7 +219,8 @@ fun TeakMorphMenuHost(
                     if (copy != null && state.anchorCopyVisible) copy()
                 }
             },
-            cornerRadius = GlassPopupDefaults.CornerRadius,
+            cornerRadius = radius ?: GlassPopupDefaults.CornerRadius,
+            contentPadding = PaddingValues(vertical = if (radius == null) GlassPopupDefaults.ContentPaddingVertical else 0.dp),
             sizing = GlassPopupSizing(minWidth = minWidth, maxWidth = maxWidth, maxHeight = maxHeight),
         ) {
             content(dismiss)

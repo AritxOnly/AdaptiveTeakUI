@@ -45,20 +45,21 @@ internal fun OriginDock(items: List<AdaptiveDockItem>, selected: String, select:
             isLightTheme = colors.background.luminance() > .4f,
             refractionEnabled = spec.textureBlurEnabled && spec.fineTuning.refractionEnabled,
             height = LocalAdaptiveDockHeight.current.coerceAtLeast(52.dp),
-            modifier = Modifier.weight(1f, fill = false).widthIn(max = 74.dp * items.size).fillMaxWidth().selectableGroup(),
+            modifier = Modifier.weight(1f, fill = false).widthIn(max = 92.dp * items.size).fillMaxWidth().selectableGroup(),
         ) {
             items.forEachIndexed { i, item ->
                 LiquidBottomTab(selected = i == index, enabled = item.enabled, onClick = { select(item.key) }) {
-                    val glyphColor = colors.onBackground.copy(alpha = if (item.enabled) 1f else .38f)
+                    val glyphColor = androidx.compose.ui.graphics.lerp(colors.background, colors.onBackground, .72f)
+                        .copy(alpha = if (item.enabled) 1f else .38f)
                     Box {
                         Icon(if (i == index) item.selectedIcon else item.icon, null,
-                            Modifier.size(22.dp * item.iconScale), tint = glyphColor)
+                            Modifier.size(21.dp * item.iconScale), tint = glyphColor)
                         item.badge?.let { label ->
                             Badge(Modifier.align(Alignment.TopEnd)) { if (label.isNotEmpty()) Text(label) }
                         }
                     }
                     Text(item.label, color = glyphColor, fontSize = 10.sp, lineHeight = 12.sp,
-                        fontWeight = FontWeight.Medium, maxLines = 1)
+                        fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
             }
         }

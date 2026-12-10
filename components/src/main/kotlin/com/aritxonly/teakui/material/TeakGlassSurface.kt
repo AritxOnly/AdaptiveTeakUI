@@ -75,11 +75,14 @@ fun TeakGlassSurface(
     backdrop: Backdrop? = LocalTeakBackdrop.current,
     contentAlignment: Alignment = Alignment.Center,
     flatBackgroundColor: Color? = null,
+    neutralChrome: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    if (LocalTeakThemeMode.current == ThemeMode.Origin && modifier.requestsSystemMaterial() &&
+    if (LocalTeakThemeMode.current == ThemeMode.Origin && (neutralChrome || modifier.requestsSystemMaterial()) &&
         !com.aritxonly.teakui.theme.TeakUiStyle.isClassic) {
-        Box(modifier, contentAlignment = contentAlignment, content = content)
+        val surface = if (neutralChrome) modifier.consumeSystemMaterial(motionEnabled = false)
+            .then(topBarToolMaterial(modifier.requestsInteractiveSystemMaterial())) else modifier
+        Box(surface, contentAlignment = contentAlignment, content = content)
         return
     }
     val surfaceModifier = modifier.consumeSystemMaterial(motionEnabled = !com.aritxonly.teakui.theme.TeakUiStyle.isClassic)

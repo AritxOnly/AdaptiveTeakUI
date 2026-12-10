@@ -12,7 +12,7 @@ import com.aritxonly.teakui.adapter.ThemeImplementation
 
 @OptIn(ThemeImplementation::class)
 @Composable
-internal fun topBarToolMaterial(interactive: Boolean = true) =
+fun topBarToolMaterial(interactive: Boolean = true) =
     LocalThemeAdapter.current.topBarToolMaterial(interactive)
 
 enum class TeakToolArrangement { Joined, Separate }

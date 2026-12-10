@@ -86,16 +86,32 @@ private fun OriginOptionPanel(options: List<String>, selected: Int, accent: Colo
     Column(Modifier.fillMaxWidth().then(material).selectableGroup()) {
         options.forEachIndexed { index, label ->
             if (index > 0) HorizontalDivider(thickness = Dp.Hairline, color = colors.onBackground.copy(alpha = .16f))
-            Row(Modifier.fillMaxWidth().selectable(selected == index, role = Role.RadioButton, onClick = { onSelected(index) })
-                .heightIn(min = 54.dp).padding(horizontal = 18.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Text(label, Modifier.weight(1f), style = OriginTextStyles.body, color = if (index == selected) accent else colors.onBackground)
-                if (index == selected) Canvas(Modifier.padding(start = 8.dp).size(14.dp)) {
-                    val joint = Offset(size.width * .35f, size.height * .76f)
-                    drawLine(accent, Offset(size.width * .08f, size.height * .5f), joint, 1.8.dp.toPx(), StrokeCap.Round)
-                    drawLine(accent, joint, Offset(size.width * .92f, size.height * .19f), 1.8.dp.toPx(), StrokeCap.Round)
-                }
-            }
+            OriginMenuRow(label, index == selected, if (index == selected) accent else colors.onBackground,
+                Modifier.selectable(selected == index, role = Role.RadioButton, onClick = { onSelected(index) }))
+        }
+    }
+}
+
+@Composable
+internal fun OriginMenuAction(text: String, onClick: () -> Unit, enabled: Boolean, selected: Boolean, contentColor: Color?) {
+    val colors = MiuixTheme.colorScheme
+    val ink = contentColor?.takeUnless { it == Color.Unspecified } ?: if (selected) colors.primary else colors.onBackground
+    Column {
+        OriginMenuRow(text, selected, ink, Modifier.alpha(if (enabled) 1f else .38f)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick))
+        HorizontalDivider(thickness = Dp.Hairline, color = colors.onBackground.copy(alpha = .16f))
+    }
+}
+
+@Composable
+private fun OriginMenuRow(label: String, selected: Boolean, ink: Color, modifier: Modifier) {
+    Row(modifier.fillMaxWidth().heightIn(min = 54.dp).padding(horizontal = 18.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), style = OriginTextStyles.body, color = ink)
+        if (selected) Canvas(Modifier.padding(start = 8.dp).size(14.dp)) {
+            val joint = Offset(size.width * .35f, size.height * .76f)
+            drawLine(ink, Offset(size.width * .08f, size.height * .5f), joint, 1.8.dp.toPx(), StrokeCap.Round)
+            drawLine(ink, joint, Offset(size.width * .92f, size.height * .19f), 1.8.dp.toPx(), StrokeCap.Round)
         }
     }
 }

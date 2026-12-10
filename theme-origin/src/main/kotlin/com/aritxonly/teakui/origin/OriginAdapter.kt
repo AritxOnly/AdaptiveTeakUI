@@ -25,6 +25,13 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @ThemeImplementation
 object OriginAdapter : ThemeAdapter by HyperAdapter {
     override val body: androidx.compose.ui.text.TextStyle @Composable get() = OriginTextStyles.body
+    override val actionMenuCornerRadius get() = 28.dp
+    @Composable override fun actionMenuSurface(shape: Shape, useMaterial: Boolean) =
+        if (useMaterial) originGlass(neutral = true, shape = shape, blurRadius = 14.dp, panel = true)
+        else Modifier.background(MiuixTheme.colorScheme.surfaceContainer, shape)
+    @Composable override fun MenuItem(text: String, onClick: () -> Unit, enabled: Boolean, selected: Boolean, contentColor: Color?) =
+        OriginMenuAction(text, onClick, enabled, selected, contentColor)
+
     @Composable override fun topBarToolMaterial(interactive: Boolean) = originGlass(interactive, neutral = true)
     @Composable override fun systemMaterialSurface() = originGlass()
     @Composable override fun systemMaterialInteraction() = originInteraction()
@@ -52,10 +59,10 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
     @Composable override fun TopBar(bar: TeakRootBar, pageState: TeakPageScrollState, transition: TeakRootTransition, modifier: Modifier) =
         OriginTopBar(bar, pageState, transition, modifier)
     @Composable override fun ActionTopBar(modifier: Modifier, actions: @Composable RowScope.() -> Unit) =
-        OriginTopBarFrame(modifier) { Row(Modifier.fillMaxWidth().statusBarsPadding().height(60.dp).padding(horizontal = 16.dp),
+        OriginTopBarFrame(modifier) { Row(Modifier.fillMaxWidth().statusBarsPadding().height(64.dp).padding(horizontal = 24.dp),
             horizontalArrangement = Arrangement.End, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, content = actions) }
-    @Composable override fun PinnedTopBarHeight(preferred: Dp) = 60.dp
-    @Composable override fun OverlayTitleInset() = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 60.dp
+    @Composable override fun PinnedTopBarHeight(preferred: Dp) = 64.dp
+    @Composable override fun OverlayTitleInset() = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp
 
     @Composable override fun Button(label: String, click: () -> Unit, modifier: Modifier, enabled: Boolean) =
         OriginButton(PresetButton(label, onClick = click), modifier, enabled)

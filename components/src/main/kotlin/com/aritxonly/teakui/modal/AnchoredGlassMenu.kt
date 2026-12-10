@@ -1,3 +1,5 @@
+@file:OptIn(com.aritxonly.teakui.adapter.ThemeImplementation::class)
+
 package com.aritxonly.teakui.modal
 
 import androidx.activity.compose.PredictiveBackHandler
@@ -7,10 +9,16 @@ import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
+import com.kyant.shapes.RoundedRectangle
+import androidx.compose.ui.graphics.Color
+import top.yukonga.miuix.kmp.glass.GlassPopupDefaults
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.PaddingValues
+import com.aritxonly.teakui.adapter.LocalThemeAdapter
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -69,6 +77,8 @@ fun TeakAnchoredGlassMenu(
     if (!mounted) return
 
     val backdrop = LocalTeakBackdrop.current
+    val adapter = LocalThemeAdapter.current
+    val radius = adapter.actionMenuCornerRadius
     val orientation = LocalConfiguration.current.orientation
     val predictive = com.aritxonly.teakui.theme.LocalTeakPredictiveBackEnabled.current
     key(orientation) {
@@ -124,7 +134,11 @@ fun TeakAnchoredGlassMenu(
                             show = visible,
                             onDismissRequest = onDismiss,
                             anchorBounds = anchor,
-                            backdrop = if (TeakUiStyle.isClassic) null else backdrop,
+                            backdrop = if (TeakUiStyle.isClassic || radius != null) null else backdrop,
+                            cornerRadius = radius ?: GlassPopupDefaults.CornerRadius,
+                            visuals = if (radius == null) GlassPopupDefaults.visuals()
+                                else GlassPopupDefaults.visuals(containerColor = Color.Transparent, stroke = null),
+                            contentPadding = PaddingValues(vertical = if (radius == null) GlassPopupDefaults.ContentPaddingVertical else 0.dp),
                             modifier = modifier.graphicsLayer {
                                 val scale = 1f - 0.08f * backProgress.value
                                 scaleX = scale
@@ -132,8 +146,10 @@ fun TeakAnchoredGlassMenu(
                                 alpha = 1f - 0.25f * backProgress.value
                             },
                             sizing = GlassPopupSizing(minWidth = minWidth, maxWidth = maxWidth, maxHeight = maxHeight),
-                            content = content,
-                        )
+                        ) {
+                            if (radius == null) content()
+                            else Column(Modifier.then(adapter.actionMenuSurface(RoundedRectangle(radius), !TeakUiStyle.isClassic)), content = content)
+                        }
                     }
                 }
             }

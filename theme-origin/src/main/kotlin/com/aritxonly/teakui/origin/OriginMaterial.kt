@@ -35,6 +35,7 @@ internal fun originGlass(
     val spec = LocalTeakMaterialSpec.current
     val light = colors.background.luminance() >= .4f
     val base = when {
+        light && neutral && !panel -> colors.background
         light -> colors.surfaceContainer
         panel -> Color(0xFF101010)
         else -> lerp(colors.surfaceContainer, Color.White, .12f)

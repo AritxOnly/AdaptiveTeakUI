@@ -54,6 +54,9 @@ interface MaterialRenderer : PageMaterialRenderer {
         alpha: Float = 1f,
         alphaProvider: (() -> Float)? = null,
     ): androidx.compose.ui.Modifier = androidx.compose.ui.Modifier
+    /** 非空时，操作菜单的材质、圆角和内容边距由当前主题接管。 */
+    val actionMenuCornerRadius: androidx.compose.ui.unit.Dp? get() = null
+    @Composable fun actionMenuSurface(shape: androidx.compose.ui.graphics.Shape, useMaterial: Boolean): androidx.compose.ui.Modifier = androidx.compose.ui.Modifier
     @Composable fun systemMaterialSurface(): androidx.compose.ui.Modifier
     @Composable fun interactiveSystemMaterialSurface(): androidx.compose.ui.Modifier =
         systemMaterialInteraction().then(systemMaterialSurface())

@@ -27,9 +27,9 @@ import kotlin.math.sin
 import kotlin.math.tanh
 
 private val LightEdgeHighlight = Highlight(
-    width = .96.dp,
+    width = 1.2.dp,
     blurRadius = 1.25.dp,
-    alpha = .85f,
+    alpha = .98f,
     // 高光按背景亮度混合，避免浅色底图在上下缘叠加成实白边线。
     style = HighlightStyle.Default(color = Color.White, blendMode = BlendMode.SrcOver, angle = 90f, falloff = 1.45f),
 )
@@ -67,6 +67,7 @@ internal fun liquidToolMaterial(
                 if (refractionEnabled) lens(15.dp.toPx(), (if (isLight) 32.dp else 19.dp).toPx(), depthEffect = true)
             },
             highlight = { originEdgeHighlight(isLight) },
+            shadow = { null },
             layerBlock = if (isInteractive) {
                 {
                     val width = size.width
