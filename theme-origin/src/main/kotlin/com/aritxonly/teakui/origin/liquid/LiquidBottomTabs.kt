@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp as lerpDp
 import androidx.compose.ui.util.fastCoerceIn
 import androidx.compose.ui.util.fastRoundToInt
 import androidx.compose.ui.util.lerp
@@ -68,6 +69,8 @@ internal fun LiquidBottomTabs(
     content: @Composable RowScope.() -> Unit
 ) {
     val glassEdge = originEdgeHighlight(isLightTheme)
+    val dragEdgeWidth = if (isLightTheme) 2.dp else 1.55.dp
+    val dragEdgeAlpha = if (isLightTheme) 1f else .38f
     val whiteOverlay = originGlassWhiteOverlay(isLightTheme)
     val railShadow = originLiquidShadow(isLightTheme)
 
@@ -237,8 +240,13 @@ internal fun LiquidBottomTabs(
                         )
                     },
                     highlight = {
-                        val progress = maxOf(dampedDragAnimation.pressProgress, dampedDragAnimation.tapRefraction)
-                        glassEdge.copy(alpha = glassEdge.alpha * progress)
+                        val drag = dampedDragAnimation.pressProgress.coerceIn(0f, 1f)
+                        val progress = maxOf(drag, dampedDragAnimation.tapRefraction)
+                        // 只在透镜抬起时加厚高光，随原有回弹进度恢复。
+                        glassEdge.copy(
+                            width = lerpDp(glassEdge.width, dragEdgeWidth, drag),
+                            alpha = lerp(glassEdge.alpha, dragEdgeAlpha, drag) * progress,
+                        )
                     },
                     shadow = {
                         val progress = dampedDragAnimation.pressProgress

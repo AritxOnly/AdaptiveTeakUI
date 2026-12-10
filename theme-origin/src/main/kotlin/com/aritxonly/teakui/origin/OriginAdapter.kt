@@ -147,7 +147,9 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
         OriginSwitch(checked, change, modifier)
     @Composable override fun Toggle(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, summary: String?, enabled: Boolean) =
         OriginRow(title, Modifier.alpha(if (enabled) 1f else .45f).toggleable(checked, enabled = enabled, role = Role.Switch,
-            onValueChange = onCheckedChange), summary) { OriginSwitch(checked, null) }
+            onValueChange = onCheckedChange), summary) {
+            OriginSwitch(checked, onCheckedChange, enabled = enabled, handleClick = false)
+        }
     @Composable override fun Switch(title: String, description: String?, checked: Boolean, change: (Boolean) -> Unit) =
         Toggle(title, checked, change, description, true)
 
