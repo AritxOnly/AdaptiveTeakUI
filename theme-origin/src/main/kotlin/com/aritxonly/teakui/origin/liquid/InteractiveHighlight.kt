@@ -5,9 +5,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.spring
-import android.os.SystemClock
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.drawWithCache
@@ -22,18 +19,20 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.util.fastCoerceIn
+import androidx.compose.ui.util.fastCoerceAtMost
+import androidx.compose.ui.util.lerp
 import androidx.compose.ui.unit.dp
 import com.kyant.backdrop.RuntimeShader
 import com.kyant.backdrop.asComposeShader
 import com.kyant.backdrop.isRuntimeShaderSupported
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.math.tanh
 
 internal class InteractiveHighlight(
@@ -81,15 +80,25 @@ half4 main(float2 coord) {
             drawContent()
         }
 
-    fun chromeMotion(): Modifier = chromeGestureModifier.graphicsLayer {
+    // AndroidLiquidGlass LiquidButton 的按压比例和阻尼位移。输入节点在绘制层外，手指坐标保持稳定。
+    fun chromeMotion(): Modifier = gestureModifier.graphicsLayer {
+        val width = size.width
+        val height = size.height
+        if (width <= 0f || height <= 0f) return@graphicsLayer
+
+        val scale = lerp(1f, 1f + 4.dp.toPx() / height, pressProgress)
+        val maxOffset = size.minDimension
+        val initialDerivative = .05f
         val drag = offset
-        val horizontal = tanh(drag.x / 34.dp.toPx())
-        val vertical = tanh(drag.y / 28.dp.toPx())
-        val expansion = 2.dp.toPx() * pressProgress.coerceIn(0f, 1f)
-        translationX = 12.dp.toPx() * horizontal
-        translationY = 9.dp.toPx() * vertical
-        scaleX = 1f + expansion / size.width.coerceAtLeast(1f) + .06f * abs(horizontal)
-        scaleY = 1f + expansion / size.height.coerceAtLeast(1f) + .06f * abs(vertical)
+        translationX = maxOffset * tanh(initialDerivative * drag.x / maxOffset)
+        translationY = maxOffset * tanh(initialDerivative * drag.y / maxOffset)
+
+        val maxDragScale = 4.dp.toPx() / height
+        val offsetAngle = atan2(drag.y, drag.x)
+        scaleX = scale + maxDragScale * abs(cos(offsetAngle) * drag.x / size.maxDimension) *
+            (width / height).fastCoerceAtMost(1f)
+        scaleY = scale + maxDragScale * abs(sin(offsetAngle) * drag.y / size.maxDimension) *
+            (height / width).fastCoerceAtMost(1f)
     }
 
     fun chromeOverlay(shape: Shape): Modifier = Modifier.drawWithCache {
@@ -97,37 +106,6 @@ half4 main(float2 coord) {
         onDrawWithContent {
             drawContent()
             clipPath(path) { drawLight() }
-        }
-    }
-
-    // 用 Initial 观察同一组触点，点击检测仍由按钮负责。短按也至少保留一帧可见的高光。
-    private val chromeGestureModifier = Modifier.pointerInput(this) {
-        var release: Job? = null
-        awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            val pressedAt = SystemClock.uptimeMillis()
-            val pressOffset = down.position
-            release?.cancel()
-            startPosition = pressOffset
-            animationScope.launch { positionAnimation.snapTo(pressOffset) }
-            animationScope.launch { pressProgressAnimation.animateTo(1f, pressProgressAnimationSpec) }
-            try {
-                while (true) {
-                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                    val finger = event.changes.firstOrNull { it.id == down.id } ?: break
-                    if (!finger.pressed) break
-                    val offset = finger.position
-                    if (offset != finger.previousPosition) {
-                        animationScope.launch { positionAnimation.snapTo(offset) }
-                    }
-                }
-            } finally {
-                release = animationScope.launch {
-                    delay((85L - (SystemClock.uptimeMillis() - pressedAt)).coerceAtLeast(0L))
-                    launch { pressProgressAnimation.animateTo(0f, pressProgressAnimationSpec) }
-                    launch { positionAnimation.animateTo(pressOffset, positionAnimationSpec) }
-                }
-            }
         }
     }
 
