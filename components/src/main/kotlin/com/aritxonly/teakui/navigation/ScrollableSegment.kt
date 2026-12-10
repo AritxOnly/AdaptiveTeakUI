@@ -135,7 +135,7 @@ private fun ScrollableSegmentLabel(
         contentAlignment = Alignment.Center,
     ) {
         val color by animateColorAsState(
-            if (index != active) colors.onBackgroundVariant else if (classic) colors.primary else SegmentSelection.immersive(MiuixTheme.colorScheme.onBackground).label,
+            if (index != active) colors.onBackgroundVariant else if (classic) colors.primary else originSegmentSelection(SegmentSelection.immersive(colors.onBackground)).label,
             tween(if (TeakMotion.enabled) 120 else 0),
         )
         Text(text = label, fontSize = 13.sp, maxLines = 1, color = color,
@@ -185,5 +185,5 @@ private fun ScrollableSegmentIndicator(
             // 中间位置保持不动，只有胶囊形状随速度拉伸并回弹。
             scaleX = pressScale.value * (1f + stretch.value)
             scaleY = pressScale.value / (1f + stretch.value * .35f)
-        }.background(if (classic) color else SegmentSelection.immersive(MiuixTheme.colorScheme.onBackground).indicator, HyperSegmentCapsule))
+        }.background(if (classic) color else originSegmentSelection(SegmentSelection.immersive(MiuixTheme.colorScheme.onBackground)).indicator, HyperSegmentCapsule))
 }

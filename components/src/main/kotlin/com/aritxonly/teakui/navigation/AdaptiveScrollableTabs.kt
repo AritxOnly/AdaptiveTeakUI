@@ -81,7 +81,7 @@ fun AdaptiveScrollableTabs(
         val display = if (scrollable) normalizedTabLimit(maxVisibleItems).toSegmentMaxDisplayNumber()
             else SegmentMaxDisplay.All
         val width = itemWidth * minOf(options.size, display.count) + 8.dp
-        val selection = SegmentSelection.immersive(MiuixTheme.colorScheme.onBackground)
+        val selection = originSegmentSelection(SegmentSelection.immersive(MiuixTheme.colorScheme.onBackground))
         CompositionLocalProvider(LocalSegmentPalette provides SegmentPalette(selection)) {
             TeakSegmentedBar(options, selected.coerceIn(options.indices), onSelect,
                 modifier.width(width).systemMaterial(), position, display)
@@ -186,7 +186,7 @@ private fun GlassSegmentedBar(
     animIndex: () -> Float,
 ) {
     val colors = MiuixTheme.colorScheme
-    val selection = SegmentSelection.immersive(MiuixTheme.colorScheme.onBackground)
+    val selection = originSegmentSelection(SegmentSelection.immersive(MiuixTheme.colorScheme.onBackground))
     val advancedMaterial = LocalTeakMaterialSpec.current
     val recipe = TeakGlassRecipes.floatingNavigation(advancedMaterial.fineTuning)
     val backdrop = LocalTeakBackdrop.current

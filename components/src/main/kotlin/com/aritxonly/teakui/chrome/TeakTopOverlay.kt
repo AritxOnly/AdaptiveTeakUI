@@ -100,7 +100,9 @@ fun TeakTopGlassButton(
 ) {
     if (com.aritxonly.teakui.LocalTeakThemeMode.current == com.aritxonly.teakui.ThemeMode.Origin) {
         val lens = if (LocalJoinedTools.current) Modifier else topBarToolMaterial()
-        Box(modifier.size(TeakChromeDefaults.currentTopBarButtonSize).then(lens).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
+        Box(modifier.size(TeakChromeDefaults.currentTopBarButtonSize).then(lens).clickable(
+            interactionSource = null, indication = null, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick,
+        ),
             contentAlignment = Alignment.Center) {
             Box(Modifier.size(TeakChromeDefaults.currentTopBarIconSize), contentAlignment = Alignment.Center, content = content)
         }

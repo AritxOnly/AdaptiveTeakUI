@@ -90,6 +90,7 @@ fun ImmersiveTextTabRow(
     val advancedMaterial = LocalTeakMaterialSpec.current
     val contentColor = MiuixTheme.colorScheme.onSurfaceContainer
     val isDark = contentColor.luminance() > 0.5f
+    val selection = originSegmentSelection(SegmentSelection.immersive(contentColor))
     val resolvedMaterialProgress = com.aritxonly.teakui.chrome.topBarToolMaterialProgress(resolveImmersiveTextTabMaterialProgress(
         explicitProgress = materialProgress,
         topBarProgress = LocalTopBarButtonMaterialProgress.current.value,
@@ -146,7 +147,7 @@ fun ImmersiveTextTabRow(
                 ) {
                     val leadingWidth = if (leadingControl == null) 0.dp else 42.dp
                     val itemWidth = (maxWidth - leadingWidth).coerceAtLeast(0.dp) / tabs.size
-                    val indicatorColor = SegmentSelection.immersive(contentColor).indicator
+                    val indicatorColor = selection.indicator
 
                     Box(
                         modifier = Modifier
@@ -168,7 +169,7 @@ fun ImmersiveTextTabRow(
                             val selected = index == resolvedSelectedIndex
                             val textColor by animateColorAsState(
                                 targetValue = if (selected) {
-                                    contentColor
+                                    selection.label
                                 } else {
                                     contentColor.copy(alpha = 0.50f)
                                 },

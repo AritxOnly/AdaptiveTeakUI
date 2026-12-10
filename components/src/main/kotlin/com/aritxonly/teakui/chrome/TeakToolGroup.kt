@@ -15,6 +15,13 @@ import com.aritxonly.teakui.adapter.ThemeImplementation
 fun topBarToolMaterial(interactive: Boolean = true) =
     LocalThemeAdapter.current.topBarToolMaterial(interactive)
 
+/** 为 Origin 的自定义顶栏触控区叠加玻璃按压效果，由调用方负责点击。 */
+@OptIn(ThemeImplementation::class)
+@Composable
+fun Modifier.teakOriginChromeFeedback(): Modifier =
+    if (LocalTeakThemeMode.current == ThemeMode.Origin) then(LocalThemeAdapter.current.systemMaterialInteraction())
+    else this
+
 enum class TeakToolArrangement { Joined, Separate }
 
 internal val LocalJoinedTools = compositionLocalOf { false }

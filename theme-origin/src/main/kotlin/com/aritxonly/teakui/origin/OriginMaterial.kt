@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.shadow.Shadow
@@ -56,5 +57,12 @@ internal fun originGlass(
 internal fun originInteraction(): Modifier {
     val scope = rememberCoroutineScope()
     val highlight = remember(scope) { InteractiveHighlight(scope) }
-    return highlight.modifier.then(highlight.gestureModifier)
+    return Modifier
+        .graphicsLayer {
+            val expansion = 2.dp.toPx() * highlight.pressProgress.coerceIn(0f, 1f)
+            scaleX = 1f + expansion / size.width.coerceAtLeast(1f)
+            scaleY = 1f + expansion / size.height.coerceAtLeast(1f)
+        }
+        .then(highlight.chromeOverlay(OriginCapsule))
+        .then(highlight.chromeGestureModifier)
 }

@@ -106,7 +106,10 @@ fun TeakPagerTabs(
 ) {
     val colors = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
     val toolProgress = com.aritxonly.teakui.chrome.topBarToolMaterialProgress(materialProgress)
-    val selection = SegmentSelection.pager(colors.primary, colors.onBackground)
+    val pagerSelection = SegmentSelection.pager(colors.primary, colors.onBackground)
+    val selection = if (plain || transparentBackground || indicatorStyle != TeakTabIndicatorStyle.Pill ||
+        com.aritxonly.teakui.theme.TeakUiStyle.isClassic
+    ) pagerSelection else originSegmentSelection(pagerSelection)
     if (LocalThemeAdapter.current.useSegmentForPagerTabs && options.size >= 2 &&
         !com.aritxonly.teakui.theme.TeakUiStyle.isClassic &&
         indicatorStyle == TeakTabIndicatorStyle.Pill && !transparentBackground

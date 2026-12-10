@@ -75,7 +75,7 @@ internal fun liquidToolMaterial(
                     val width = size.width
                     val height = size.height
 
-                    val progress = interactiveHighlight.pressProgress
+                    val progress = interactiveHighlight.pressProgress.coerceIn(0f, 1f)
                     val scale = lerp(1f, 1f + 4f.dp.toPx() / size.height, progress)
 
                     val maxOffset = size.minDimension
@@ -102,5 +102,5 @@ internal fun liquidToolMaterial(
                 drawRect(surfaceColor)
             }
         )
-        .then(if (isInteractive) interactiveHighlight.modifier.then(interactiveHighlight.gestureModifier) else Modifier)
+        .then(if (isInteractive) interactiveHighlight.chromeOverlay(shape).then(interactiveHighlight.chromeGestureModifier) else Modifier)
 }

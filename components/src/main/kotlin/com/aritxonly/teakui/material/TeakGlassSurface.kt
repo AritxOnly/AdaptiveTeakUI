@@ -19,6 +19,7 @@ import androidx.compose.foundation.background
 import com.aritxonly.teakui.adapter.LocalThemeAdapter
 import com.aritxonly.teakui.chrome.rememberPageMaterialSource
 import com.aritxonly.teakui.chrome.topBarMaterialAlphaProvider
+import com.aritxonly.teakui.chrome.teakOriginChromeFeedback
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -185,29 +186,34 @@ fun TeakGlassIconButton(
     topBarTool: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    val origin = LocalTeakThemeMode.current == ThemeMode.Origin
+    if (origin && topBarTool && com.aritxonly.teakui.chrome.LocalJoinedTools.current) {
+        Box(modifier.consumeSystemMaterial(motionEnabled = false).size(size)
+            .clickable(interactionSource = null, indication = null, enabled = enabled, role = Role.Button, onClick = onClick),
+            contentAlignment = Alignment.Center) { content() }
+        return
+    }
     // 经典样式：顶栏按钮只保留图标，不再画圆底。
     if (com.aritxonly.teakui.theme.TeakUiStyle.isClassic) {
         Box(
             modifier = modifier.consumeSystemMaterial(motionEnabled = false)
                 .size(size)
-                .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+                .then(
+                    if (origin) (if (enabled) Modifier.teakOriginChromeFeedback() else Modifier)
+                        .clickable(interactionSource = null, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+                    else Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+                ),
             contentAlignment = Alignment.Center,
         ) {
             content()
         }
         return
     }
-    if (LocalTeakThemeMode.current == ThemeMode.Origin) {
-        if (topBarTool && com.aritxonly.teakui.chrome.LocalJoinedTools.current) {
-            Box(modifier.consumeSystemMaterial(motionEnabled = false).size(size)
-                .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
-                contentAlignment = Alignment.Center) { content() }
-            return
-        }
+    if (origin) {
         TeakGlassSurface(
             modifier = modifier.consumeSystemMaterial(motionEnabled = false).size(size)
                 .systemMaterial(interactive = enabled)
-                .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+                .clickable(interactionSource = null, indication = null, enabled = enabled, role = Role.Button, onClick = onClick),
             backdrop = backdrop, tint = tint, tintStyle = tintStyle,
             neutralChrome = topBarTool, recipe = recipe,
             materialAlpha = materialAlpha, materialAlphaProvider = materialAlphaProvider,
