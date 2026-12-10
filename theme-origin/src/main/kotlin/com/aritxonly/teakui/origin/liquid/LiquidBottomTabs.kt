@@ -65,9 +65,11 @@ internal fun LiquidBottomTabs(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit
 ) {
+    val edge = originEdgeHighlight(isLightTheme)
+    val refractionAmount = if (isLightTheme) 32.dp else 19.dp
     val containerColor =
-        if (isLightTheme) Color(0xFFFAFAFA).copy(.17f)
-        else Color(0xFF121212).copy(.17f)
+        if (isLightTheme) Color(0xFFFAFAFA).copy(.60f)
+        else Color(0xFF191919).copy(.68f)
 
     val currentSelect by rememberUpdatedState(onTabSelected)
     val currentSelected by rememberUpdatedState(selectedTabIndex)
@@ -155,11 +157,11 @@ internal fun LiquidBottomTabs(
                     backdrop = backdrop,
                     shape = { Capsule(RoundedCornerStyle.Continuous) },
                     effects = {
-                        vibrancy()
-                        blur(3f.dp.toPx())
-                        if (refractionEnabled) lens(24.dp.toPx(), 32.dp.toPx(), depthEffect = true)
+                        if (isLightTheme) vibrancy()
+                        blur(8.dp.toPx())
+                        if (refractionEnabled) lens(24.dp.toPx(), refractionAmount.toPx(), depthEffect = true)
                     },
-                    highlight = { OriginEdgeHighlight },
+                    highlight = { edge },
                     layerBlock = {
                         val progress = dampedDragAnimation.pressProgress
                         val scale = lerp(1f, 1f + 16f.dp.toPx() / size.width, progress)
@@ -194,16 +196,16 @@ internal fun LiquidBottomTabs(
                         shape = { Capsule(RoundedCornerStyle.Continuous) },
                         effects = {
                             val progress = dampedDragAnimation.pressProgress
-                            vibrancy()
-                            blur(3f.dp.toPx())
+                            if (isLightTheme) vibrancy()
+                            blur(8.dp.toPx())
                             if (refractionEnabled) lens(
                                 24f.dp.toPx() * progress,
-                                32f.dp.toPx() * progress, depthEffect = true
+                                refractionAmount.toPx() * progress, depthEffect = true
                             )
                         },
                         highlight = {
                             val progress = dampedDragAnimation.pressProgress
-                            OriginEdgeHighlight.copy(alpha = OriginEdgeHighlight.alpha * progress)
+                            edge.copy(alpha = edge.alpha * progress)
                         },
                         onDrawSurface = { drawRect(containerColor) }
                     )
@@ -234,14 +236,14 @@ internal fun LiquidBottomTabs(
                         val progress = dampedDragAnimation.pressProgress
                         if (refractionEnabled) lens(
                             8f.dp.toPx() * progress,
-                            10f.dp.toPx() * progress,
+                            (if (isLightTheme) 10.dp else 7.dp).toPx() * progress,
                             depthEffect = true,
                             chromaticAberration = true
                         )
                     },
                     highlight = {
                         val progress = dampedDragAnimation.pressProgress
-                        OriginEdgeHighlight.copy(alpha = OriginEdgeHighlight.alpha * progress)
+                        edge.copy(alpha = edge.alpha * progress)
                     },
                     shadow = {
                         val progress = dampedDragAnimation.pressProgress

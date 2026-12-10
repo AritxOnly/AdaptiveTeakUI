@@ -27,6 +27,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(libs.miuix.glass)
     implementation(libs.alg.backdrop)
     implementation(libs.kyant.shapes)
     implementation(project(":adapter"))

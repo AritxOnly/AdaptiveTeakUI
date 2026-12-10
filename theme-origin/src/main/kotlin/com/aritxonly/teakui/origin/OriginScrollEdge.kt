@@ -26,9 +26,10 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 private const val EdgeMask = """
 uniform shader content;
 uniform float height;
+layout(color) uniform half4 tint;
 half4 main(float2 point) {
     float y = clamp(point.y / height, 0.0, 1.0);
-    return content.eval(point) * (1.0 - y * y * y);
+    return mix(content.eval(point), tint, 0.36) * (1.0 - y * y * y);
 }
 """
 
@@ -48,6 +49,7 @@ internal fun OriginEdgeSurface(modifier: Modifier, baseColor: Color? = null) {
         Modifier.drawPlainBackdrop(rememberOriginBackdrop(), shape = { RectangleShape }, effects = {
             blur(30f)
             runtimeShaderEffect("OriginScrollEdge", EdgeMask, "content") {
+                setColorUniform("tint", color)
                 setFloatUniform("height", size.height.coerceAtLeast(1f))
             }
         })

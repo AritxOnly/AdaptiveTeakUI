@@ -14,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.Dp
 import com.aritxonly.teakui.material.TeakModalKind
 import com.aritxonly.teakui.material.TeakGlassRecipes
@@ -26,6 +28,7 @@ internal data class MiuixDialogRequest(
     val summary: String?,
     val modifier: Modifier,
     val maxWidth: Dp,
+    val insideMargin: DpSize?,
     val locals: CompositionLocalContext,
     val onDismiss: () -> Unit,
     val content: @Composable () -> Unit,
@@ -74,7 +77,11 @@ internal fun MiuixDialogSurface(
         active?.let { it.consumers++ }
         onDispose { active?.let { it.consumers-- } }
     }
-    val shape = remember { RoundedCornerShape(TeakModalDefaults.DialogCornerRadius) }
+    val origin = com.aritxonly.teakui.LocalTeakThemeMode.current == com.aritxonly.teakui.ThemeMode.Origin
+    val radius = if (origin) 48.dp else TeakModalDefaults.DialogCornerRadius
+    val shape = remember(radius, origin) {
+        if (origin) com.aritxonly.teakui.chrome.TeakContinuousCornerShape(radius) else RoundedCornerShape(radius)
+    }
     val surface = rememberMiuixModalSurface(
         kind = TeakModalKind.Dialog,
         shape = shape,
@@ -85,14 +92,17 @@ internal fun MiuixDialogSurface(
         show = show,
         onDismissRequest = request.onDismiss,
         onDismissFinished = onDismissFinished,
-        title = request.title,
-        summary = request.summary,
+        title = request.title.takeUnless { origin },
+        summary = request.summary.takeUnless { origin },
         modifier = request.modifier.then(surface.modifier),
         backgroundColor = surface.backgroundColor,
-        cornerRadius = TeakModalDefaults.DialogCornerRadius,
+        cornerRadius = radius,
+        outsideMargin = if (origin) DpSize(28.dp, 22.dp) else top.yukonga.miuix.kmp.layout.DialogDefaults.outsideMargin,
+        insideMargin = request.insideMargin ?: if (origin) DpSize(20.dp, 20.dp) else top.yukonga.miuix.kmp.layout.DialogDefaults.insideMargin,
         maxWidth = request.maxWidth,
     ) {
-        DialogBody(show, request)
+        if (origin) OriginDialogContent(request.title, request.summary) { DialogBody(show, request) }
+        else DialogBody(show, request)
     }
 }
 

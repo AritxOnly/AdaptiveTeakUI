@@ -59,6 +59,17 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
     @Composable override fun Button(label: String, click: () -> Unit, modifier: Modifier, enabled: Boolean) =
         OriginButton(PresetButton(label, onClick = click), modifier, enabled)
     @Composable override fun AlertButton(button: PresetButton, modifier: Modifier) = OriginButton(button, modifier)
+    @Composable override fun Level(value: Float, change: (Float) -> Unit, modifier: Modifier,
+        range: ClosedFloatingPointRange<Float>, enabled: Boolean) = OriginSlider(value, change, modifier, range, enabled)
+    @Composable override fun PreferenceSlider(title: String, value: Float, valueText: String, valueRange: ClosedFloatingPointRange<Float>,
+        keyPoints: List<Float>, magnetThreshold: Float, onValueChange: (Float) -> Unit, onValueChangeFinished: () -> Unit, enabled: Boolean) =
+        OriginSliderRow(title, valueText, enabled) { OriginSlider(value, onValueChange, Modifier.fillMaxWidth(), valueRange,
+            enabled, keyPoints = keyPoints, magnetThreshold = magnetThreshold, finished = onValueChangeFinished) }
+    @Composable override fun Slider(value: Float, onValueChange: (Float) -> Unit, title: String, valueText: String,
+        valueRange: ClosedFloatingPointRange<Float>, steps: Int) = OriginSliderRow(title, valueText, true) {
+        OriginSlider(value, onValueChange, Modifier.fillMaxWidth(), valueRange, true, steps)
+    }
+
     @Composable override fun ToggleControl(checked: Boolean, change: (Boolean) -> Unit, modifier: Modifier) =
         OriginSwitch(checked, change, modifier)
     @Composable override fun Toggle(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, summary: String?, enabled: Boolean) =
@@ -92,6 +103,11 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
         if (click == null) ValueRow(title, value) else ActionRow(title, value, null, leading, click)
     }
     @Composable override fun Action(title: String, value: String, click: () -> Unit) = ActionRow(title, value, null, null, click)
+    @Composable override fun Dropdown(title: String, items: List<String>, selectedIndex: Int,
+        onSelectedIndexChange: (Int) -> Unit, summary: String?, enabled: Boolean, showValue: Boolean) =
+        OriginDropdown(title, summary.orEmpty(), items, selectedIndex, onSelectedIndexChange, Modifier, null, 160.dp,
+            closedValue = null, onOpen = null, enabled = enabled, showValue = showValue)
+
     @Composable override fun DropdownRow(title: String, description: String, options: List<String>, selected: Int,
         onSelected: (Int) -> Unit, modifier: Modifier, accentColor: Color?, panelWidth: Dp, closedValue: String?, onOpen: (() -> Unit)?) {
         OriginDropdown(title, description, options, selected, onSelected, modifier, accentColor, panelWidth, closedValue, onOpen)

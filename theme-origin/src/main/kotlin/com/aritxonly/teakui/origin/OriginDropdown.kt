@@ -3,76 +3,76 @@ package com.aritxonly.teakui.origin
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.*
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupPositionProvider
-import androidx.compose.ui.window.PopupProperties
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInWindow
+import top.yukonga.miuix.kmp.glass.*
+import top.yukonga.miuix.kmp.utils.MiuixPopupUtils.Companion.PopupLayout
 import com.aritxonly.teakui.theme.OriginTextStyles
 import com.kyant.shapes.RoundedRectangle
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val PanelShape = RoundedRectangle(28.dp)
 
-private class EndMenuPosition(val inset: Int) : PopupPositionProvider {
-    override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection,
-        popupContentSize: IntSize): IntOffset {
-        val x = if (layoutDirection == LayoutDirection.Ltr) anchorBounds.right - popupContentSize.width - inset
-            else anchorBounds.left + inset
-        val below = anchorBounds.center.y + inset
-        val above = anchorBounds.center.y - inset - popupContentSize.height
-        val maxY = (windowSize.height - popupContentSize.height).coerceAtLeast(0)
-        val y = if (below > maxY && (above >= 0 || anchorBounds.center.y > windowSize.height / 2)) above else below
-        return IntOffset(x.coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0)), y.coerceIn(0, maxY))
-    }
-}
-
 @Composable
 internal fun OriginDropdown(title: String, description: String, options: List<String>, selected: Int,
     onSelected: (Int) -> Unit, modifier: Modifier, accentColor: Color?, panelWidth: Dp,
-    closedValue: String?, onOpen: (() -> Unit)?) {
+    closedValue: String?, onOpen: (() -> Unit)?, enabled: Boolean = true, showValue: Boolean = true) {
     var expanded by remember { mutableStateOf(false) }
-    var anchor by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val mounted = remember { mutableStateOf(false) }
+    val anchor = rememberGlassPopupAnchor()
+    var bounds by remember { mutableStateOf(Rect.Zero) }
     val ink = MiuixTheme.colorScheme.onBackgroundVariant
-    Box(modifier.onGloballyPositioned { anchor = it }) {
-        OriginRow(title, Modifier.clickable { expanded = true; onOpen?.invoke() }, summary = description) {
-            val color = ink.copy(alpha = if (expanded) .35f else .8f)
-            Text(closedValue ?: options.getOrNull(selected).orEmpty(), style = OriginTextStyles.summary,
-                color = color, modifier = Modifier.widthIn(max = panelWidth), maxLines = 2)
-            Canvas(Modifier.padding(start = 8.dp).size(10.dp, 16.dp)) {
-                val w = size.width
-                val h = size.height
-                fun segment(x: Float, y: Float, x2: Float, y2: Float) =
-                    drawLine(color, Offset(x*w, y*h), Offset(x2*w, y2*h), 1.6.dp.toPx(), StrokeCap.Round)
-                segment(.15f,.35f,.5f,.12f)
-                segment(.5f,.12f,.85f,.35f)
-                segment(.15f,.65f,.5f,.88f)
-                segment(.5f,.88f,.85f,.65f)
+    Box(modifier) {
+        OriginRow(title, Modifier.alpha(if (enabled) 1f else .38f).clickable(enabled = enabled && options.isNotEmpty()) { mounted.value = true; expanded = true; onOpen?.invoke() }, summary = description) {
+            Row(Modifier.glassPopupAnchorValue(anchor).onGloballyPositioned { bounds = it.boundsInWindow() },
+                verticalAlignment = Alignment.CenterVertically) {
+                val color = ink.copy(alpha = .8f)
+                if (showValue) Text(closedValue ?: options.getOrNull(selected).orEmpty(), style = OriginTextStyles.summary,
+                    color = color, modifier = Modifier.widthIn(max = panelWidth), maxLines = 2)
+                Canvas(Modifier.padding(start = 8.dp).size(10.dp, 16.dp)) {
+                    val w = size.width
+                    val h = size.height
+                    fun segment(x: Float, y: Float, x2: Float, y2: Float) =
+                        drawLine(color, Offset(x*w, y*h), Offset(x2*w, y2*h), 1.6.dp.toPx(), StrokeCap.Round)
+                    segment(.15f,.35f,.5f,.12f)
+                    segment(.5f,.12f,.85f,.35f)
+                    segment(.15f,.65f,.5f,.88f)
+                    segment(.5f,.88f,.85f,.65f)
+                }
             }
         }
-        if (expanded && options.isNotEmpty()) {
-            val inset = with(LocalDensity.current) { 4.dp.roundToPx() }
-            Popup(remember(inset) { EndMenuPosition(inset) }, onDismissRequest = { expanded = false },
-                properties = PopupProperties(focusable = true)) {
-                OriginOptionPanel(options, selected, accentColor ?: MiuixTheme.colorScheme.primary, panelWidth, anchor) {
-                    expanded = false
-                    onSelected(it)
+        if (mounted.value) {
+            val material = originGlass(neutral = true, shape = PanelShape, blurRadius = 14.dp, panel = true)
+            PopupLayout(visible = mounted, enableWindowDim = false, enableBackHandler = false,
+                renderInRootScaffold = false, enterTransition = EnterTransition.None, exitTransition = ExitTransition.None) {
+                Box(Modifier.fillMaxSize()) {
+                    GlassDropdownPopup(show = expanded, onDismissRequest = { expanded = false },
+                        anchor = anchor, anchorBounds = bounds, backdrop = null, cornerRadius = 28.dp,
+                        visuals = GlassPopupDefaults.visuals(containerColor = Color.Transparent, stroke = null),
+                        sizing = GlassPopupSizing(minWidth = panelWidth, maxWidth = panelWidth, maxHeight = 450.dp),
+                        contentPadding = PaddingValues(0.dp)) {
+                        // MIUIX 在退场弹簧结束后移除内容，此时释放宿主即可保留完整退场。
+                        DisposableEffect(Unit) { onDispose { if (!expanded) mounted.value = false } }
+                        OriginOptionPanel(options, selected, accentColor ?: MiuixTheme.colorScheme.primary, material) {
+                            if (expanded) { expanded = false; onSelected(it) }
+                        }
+                    }
                 }
             }
         }
@@ -80,13 +80,10 @@ internal fun OriginDropdown(title: String, description: String, options: List<St
 }
 
 @Composable
-private fun OriginOptionPanel(options: List<String>, selected: Int, accent: Color, width: Dp,
-    anchor: LayoutCoordinates?, onSelected: (Int) -> Unit) {
+private fun OriginOptionPanel(options: List<String>, selected: Int, accent: Color, material: Modifier,
+    onSelected: (Int) -> Unit) {
     val colors = MiuixTheme.colorScheme
-    Column(Modifier.padding(12.dp).width(width).heightIn(max = 450.dp)
-        .originShadow(PanelShape)
-        .then(originGlass(neutral = true, shape = PanelShape, blurRadius = 14.dp, surfaceAlpha = .74f, popupAnchor = anchor))
-        .clip(PanelShape).verticalScroll(rememberScrollState()).selectableGroup()) {
+    Column(Modifier.fillMaxWidth().then(material).selectableGroup()) {
         options.forEachIndexed { index, label ->
             if (index > 0) HorizontalDivider(thickness = Dp.Hairline, color = colors.onBackground.copy(alpha = .16f))
             Row(Modifier.fillMaxWidth().selectable(selected == index, role = Role.RadioButton, onClick = { onSelected(index) })

@@ -3,12 +3,8 @@ package com.aritxonly.teakui.modal
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -70,40 +66,23 @@ fun AlertDialog(
     }
 }
 
-/** Equal-width, filled action buttons used by Miuix dialog content. */
+/** 由主题排列操作，按钮继续使用各自的前景和启用状态。 */
 @Composable
 internal fun MiuixDialogActions(
     primaryButton: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     secondaryButton: @Composable (() -> Unit)? = null,
 ) {
-    Row(modifier = modifier.fillMaxWidth()) {
-        if (secondaryButton != null) {
-            MiuixDialogActionSlot(
-                style = MiuixDialogActionStyle.Secondary,
-                content = secondaryButton,
-            )
-            Spacer(modifier = Modifier.width(TeakModalDefaults.DialogActionSpacing))
-        }
-        MiuixDialogActionSlot(
-            style = MiuixDialogActionStyle.Primary,
-            content = primaryButton,
-        )
-    }
+    com.aritxonly.teakui.TeakDialogActions(modifier, TeakModalDefaults.DialogActionSpacing,
+        dismiss = secondaryButton?.let { button -> { slot ->
+            DialogActionSlot(slot, MiuixDialogActionStyle.Secondary, button)
+        } },
+        confirm = { slot -> DialogActionSlot(slot, MiuixDialogActionStyle.Primary, primaryButton) })
 }
 
 @Composable
-private fun RowScope.MiuixDialogActionSlot(
-    style: MiuixDialogActionStyle,
-    content: @Composable () -> Unit,
-) {
-    Box(
-        modifier = Modifier.weight(1f),
-        contentAlignment = Alignment.Center,
-    ) {
-        CompositionLocalProvider(
-            LocalMiuixDialogActionStyle provides style,
-            content = content,
-        )
+private fun DialogActionSlot(modifier: Modifier, style: MiuixDialogActionStyle, content: @Composable () -> Unit) {
+    Box(modifier, contentAlignment = Alignment.Center) {
+        CompositionLocalProvider(LocalMiuixDialogActionStyle provides style, content = content)
     }
 }

@@ -52,8 +52,8 @@ internal object HyperControls : ControlRenderer, OverlayRenderer {
     @Composable override fun ToggleControl(checked: Boolean, change: (Boolean) -> Unit, modifier: Modifier) =
         Switch(checked, change, modifier)
 
-    @Composable override fun Level(value: Float, change: (Float) -> Unit, modifier: Modifier, range: ClosedFloatingPointRange<Float>) =
-        Slider(value, change, modifier, valueRange = range)
+    @Composable override fun Level(value: Float, change: (Float) -> Unit, modifier: Modifier, range: ClosedFloatingPointRange<Float>, enabled: Boolean) =
+        Slider(value, change, modifier, valueRange = range, enabled = enabled)
 
     @Composable override fun Alert(visible: Boolean, title: String, message: String?, dismiss: () -> Unit,
         body: (@Composable () -> Unit)?, actions: @Composable () -> Unit) {

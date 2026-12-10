@@ -49,9 +49,9 @@ internal object ColorForm : TeakFormControls {
     }
 
     @Composable override fun PreferenceSlider(title: String, value: Float, valueText: String, valueRange: ClosedFloatingPointRange<Float>,
-        keyPoints: List<Float>, magnetThreshold: Float, onValueChange: (Float) -> Unit, onValueChangeFinished: () -> Unit) {
+        keyPoints: List<Float>, magnetThreshold: Float, onValueChange: (Float) -> Unit, onValueChangeFinished: () -> Unit, enabled: Boolean) {
         SliderPreference(value, onValueChange, title = title, valueText = valueText, valueRange = valueRange,
-            keyPoints = keyPoints, showKeyPoints = false, magnetThreshold = magnetThreshold,
+            enabled = enabled, keyPoints = keyPoints, showKeyPoints = false, magnetThreshold = magnetThreshold,
             onValueChangeFinished = onValueChangeFinished)
     }
 

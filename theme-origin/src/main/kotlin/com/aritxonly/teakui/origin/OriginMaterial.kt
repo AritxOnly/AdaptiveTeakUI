@@ -7,9 +7,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.shadow.Shadow
-import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -28,16 +28,25 @@ internal fun originGlass(
     interactive: Boolean = false,
     neutral: Boolean = false,
     shape: Shape = com.kyant.shapes.Capsule(com.kyant.shapes.RoundedCornerStyle.Continuous),
-    blurRadius: Dp = 2.dp,
-    surfaceAlpha: Float = .16f,
-    popupAnchor: LayoutCoordinates? = null,
+    blurRadius: Dp = 8.dp,
+    panel: Boolean = false,
 ): Modifier {
     val colors = MiuixTheme.colorScheme
     val spec = LocalTeakMaterialSpec.current
-    val surface = if (neutral) colors.surfaceContainer else lerp(colors.surfaceContainer, colors.primary, .18f)
-    return liquidToolMaterial(rememberOriginBackdrop(popupAnchor), interactive,
+    val light = colors.background.luminance() >= .4f
+    val base = when {
+        light -> colors.surfaceContainer
+        panel -> Color(0xFF101010)
+        else -> lerp(colors.surfaceContainer, Color.White, .12f)
+    }
+    val surface = if (neutral) base else lerp(base, colors.primary, if (light) .18f else .07f)
+    val alpha = when {
+        panel -> if (light) .80f else .66f
+        else -> if (light) .56f else .66f
+    }
+    return liquidToolMaterial(rememberOriginBackdrop(), interactive,
         spec.textureBlurEnabled && spec.fineTuning.refractionEnabled,
-        surface.copy(alpha = surfaceAlpha), shape, blurRadius)
+        surface.copy(alpha = alpha), light, shape, blurRadius)
 }
 
 @Composable

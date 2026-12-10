@@ -29,7 +29,7 @@ interface TeakFormControls {
         onSelected: (Int) -> Unit, modifier: Modifier, accentColor: Color?, panelWidth: Dp, closedValue: String?, onOpen: (() -> Unit)?)
     @Composable fun CheckboxControl(state: ToggleableState, onClick: (() -> Unit)?, modifier: Modifier, enabled: Boolean, uncheckedBackground: Color?)
     @Composable fun PreferenceSlider(title: String, value: Float, valueText: String, valueRange: ClosedFloatingPointRange<Float>,
-        keyPoints: List<Float>, magnetThreshold: Float, onValueChange: (Float) -> Unit, onValueChangeFinished: () -> Unit)
+        keyPoints: List<Float>, magnetThreshold: Float, onValueChange: (Float) -> Unit, onValueChangeFinished: () -> Unit, enabled: Boolean = true)
     @Composable fun PreferenceRows(rows: List<Pair<Any, @Composable () -> Unit>>) {
         rows.forEach { (id, row) -> key(id) { row() } }
     }

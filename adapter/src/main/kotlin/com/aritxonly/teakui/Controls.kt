@@ -25,7 +25,12 @@ fun TeakCheckbox(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier:
 
 @Composable
 fun TeakSlider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = Modifier, range: ClosedFloatingPointRange<Float> = 0f..1f) =
-    LocalThemeAdapter.current.Level(value, onValueChange, modifier, range)
+    TeakSlider(value, onValueChange, enabled = true, modifier = modifier, range = range)
+
+@Composable
+fun TeakSlider(value: Float, onValueChange: (Float) -> Unit, enabled: Boolean, modifier: Modifier = Modifier,
+    range: ClosedFloatingPointRange<Float> = 0f..1f) =
+    LocalThemeAdapter.current.Level(value, onValueChange, modifier, range, enabled)
 
 @Composable
 fun TeakTextField(title: String, value: String, onValueChange: (String) -> Unit) =

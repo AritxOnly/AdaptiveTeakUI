@@ -16,7 +16,7 @@ interface ControlRenderer {
     @Composable fun Button(label: String, click: () -> Unit, modifier: Modifier, enabled: Boolean)
     @Composable fun Check(checked: Boolean, change: (Boolean) -> Unit, modifier: Modifier)
     @Composable fun ToggleControl(checked: Boolean, change: (Boolean) -> Unit, modifier: Modifier)
-    @Composable fun Level(value: Float, change: (Float) -> Unit, modifier: Modifier, range: ClosedFloatingPointRange<Float>)
+    @Composable fun Level(value: Float, change: (Float) -> Unit, modifier: Modifier, range: ClosedFloatingPointRange<Float>, enabled: Boolean = true)
 }
 
 @ThemeImplementation

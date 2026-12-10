@@ -15,7 +15,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 fun TeakOverlaySheet(visible: Boolean, title: String, onDismiss: () -> Unit,
     modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    if (LocalTeakThemeMode.current == ThemeMode.Color) {
+    if (LocalTeakThemeMode.current in setOf(ThemeMode.Color, ThemeMode.Origin)) {
         TeakSheet(visible, title, onDismiss) { Box(modifier) { content() } }
     } else {
         OverlayBottomSheet(show = visible, modifier = modifier, title = title,

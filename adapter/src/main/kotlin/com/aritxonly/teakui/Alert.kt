@@ -59,10 +59,25 @@ private fun PresetAlert(
                     actions.forEach { adapter.AlertButton(it, Modifier.fillMaxWidth()) }
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                adapter.AlertButton(dismiss, Modifier.weight(1f))
-                adapter.AlertButton(confirm, Modifier.weight(1f))
-            }
+            TeakDialogActions(dismiss = { adapter.AlertButton(dismiss, it) },
+                confirm = { adapter.AlertButton(confirm, it) })
+        }
+    }
+}
+
+/** 传入每个按钮的布局修饰符，使自定义窗口也能跟随主题排列操作。 */
+@Composable
+fun TeakDialogActions(modifier: Modifier = Modifier, horizontalSpacing: androidx.compose.ui.unit.Dp = 8.dp,
+    dismiss: (@Composable (Modifier) -> Unit)? = null, confirm: @Composable (Modifier) -> Unit) {
+    if (LocalTeakThemeMode.current == ThemeMode.Origin) {
+        Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            confirm(Modifier.fillMaxWidth())
+            dismiss?.invoke(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(horizontalSpacing)) {
+            dismiss?.invoke(Modifier.weight(1f))
+            confirm(Modifier.weight(1f))
         }
     }
 }

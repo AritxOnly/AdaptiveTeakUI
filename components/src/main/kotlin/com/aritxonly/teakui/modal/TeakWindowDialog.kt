@@ -27,6 +27,8 @@ fun TeakWindowDialog(
             backgroundModifier = material?.backgroundModifier ?: Modifier,
             backgroundColor = material?.backgroundColor ?: DialogDefaults.backgroundColor(),
             materialStroke = material != null, insideMargin = insideMargin ?: DialogDefaults.insideMargin, content = content)
+    } else if (LocalTeakThemeMode.current == ThemeMode.Origin) {
+        MiuixDialog(show, onDismissRequest, title, summary, insideMargin = insideMargin, content = content)
     } else {
         HyperDialog(show = show, title = title, summary = summary, onDismissRequest = onDismissRequest,
             insideMargin = insideMargin ?: top.yukonga.miuix.kmp.layout.DialogDefaults.insideMargin, content = content)

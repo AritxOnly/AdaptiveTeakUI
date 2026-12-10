@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -91,10 +92,11 @@ fun MiuixBottomSheet(
     val maxAvailableHeight = (LocalWindowInfo.current.containerDpSize.height -
         sheetHeight.topInset(systemTop) - 8.dp).coerceAtLeast(0.dp)
     val bodyHeight = resolveSheetBodyHeight(naturalHeight, maxBodyHeight, maxAvailableHeight)
-    val bottomRadius = sheetBottomCornerRadius(
+    val origin = com.aritxonly.teakui.LocalTeakThemeMode.current == com.aritxonly.teakui.ThemeMode.Origin
+    val bottomRadius = if (origin) 36.dp else sheetBottomCornerRadius(
         LocalWindowInfo.current.containerDpSize.width, ScaffoldSheetMaxWidth,
     )
-    val shape = RoundedCornerShape(
+    val shape = if (origin) com.aritxonly.teakui.chrome.TeakContinuousCornerShape(36.dp) else RoundedCornerShape(
         topStart = 36.dp, topEnd = 36.dp, bottomStart = bottomRadius, bottomEnd = bottomRadius,
     )
     val surface = rememberMiuixModalSurface(
@@ -105,7 +107,8 @@ fun MiuixBottomSheet(
 
     ScaffoldSheetOverlay(
         show = show,
-        modifier = modifier.then(surface.modifier),
+        modifier = modifier.then(if (origin) Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp) else Modifier)
+            .then(surface.modifier).then(if (origin) Modifier.clip(shape) else Modifier),
         backgroundColor = surface.backgroundColor,
         topInset = sheetHeight.topInset(systemTop),
         enterFrom = enterFrom,

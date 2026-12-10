@@ -58,4 +58,10 @@ fun TeakPreferenceSlider(
     magnetThreshold: Float,
     onValueChange: (Float) -> Unit,
     onValueChangeFinished: () -> Unit,
-) = TeakForm.PreferenceSlider(title, value, valueText, valueRange, keyPoints, magnetThreshold, onValueChange, onValueChangeFinished)
+) = TeakForm.PreferenceSlider(title, value, valueText, valueRange, keyPoints, magnetThreshold, onValueChange, onValueChangeFinished, true)
+
+@Composable
+fun TeakPreferenceSlider(title: String, value: Float, valueText: String, valueRange: ClosedFloatingPointRange<Float>,
+    keyPoints: List<Float>, magnetThreshold: Float, enabled: Boolean, onValueChange: (Float) -> Unit,
+    onValueChangeFinished: () -> Unit) = TeakForm.PreferenceSlider(title, value, valueText, valueRange, keyPoints,
+    magnetThreshold, onValueChange, onValueChangeFinished, enabled)

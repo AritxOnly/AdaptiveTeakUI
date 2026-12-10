@@ -58,6 +58,9 @@ fun rememberMiuixModalSurface(
     }
 
     if (resolvedBackdrop == null) return MiuixModalSurface(Modifier, container)
+    if (com.aritxonly.teakui.LocalTeakThemeMode.current == com.aritxonly.teakui.ThemeMode.Origin) {
+        return originFrostedPanel(shape, resolvedBackdrop, container, modalMaterial, isDark)
+    }
     val tint = if (kind == TeakModalKind.Dialog) container
         else advancedMaterial.fineTuning.softGlassTintColor(isDark)
     return MiuixModalSurface(
@@ -80,11 +83,12 @@ fun MiuixDialog(
     summary: String? = null,
     modifier: Modifier = Modifier,
     maxWidth: Dp = TeakModalDefaults.DialogMaxWidth,
+    insideMargin: androidx.compose.ui.unit.DpSize? = null,
     content: @Composable () -> Unit,
 ) {
     val host = LocalAdvancedMaterialDialogBlurHostState.current
     val request = MiuixDialogRequest(title, summary, modifier, minOf(maxWidth, TeakModalDefaults.DialogMaxWidth),
-        currentCompositionLocalContext, onDismissRequest, content)
+        insideMargin, currentCompositionLocalContext, onDismissRequest, content)
     if (host == null) {
         MiuixDialogSurface(show, request, onDismissFinished = {})
         return

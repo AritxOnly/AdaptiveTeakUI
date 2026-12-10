@@ -26,13 +26,18 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.tanh
 
-internal val OriginEdgeHighlight = Highlight(
-    width = .76.dp,
+private val LightEdgeHighlight = Highlight(
+    width = .96.dp,
     blurRadius = 1.25.dp,
-    alpha = .66f,
+    alpha = .85f,
     // 高光按背景亮度混合，避免浅色底图在上下缘叠加成实白边线。
     style = HighlightStyle.Default(color = Color.White, blendMode = BlendMode.SrcOver, angle = 90f, falloff = 1.45f),
 )
+
+// 暗底上的白边对比更高，保留柔化宽度，只降低亮度峰值。
+private val DarkEdgeHighlight = LightEdgeHighlight.copy(width = .78.dp, alpha = .18f)
+
+internal fun originEdgeHighlight(isLight: Boolean) = if (isLight) LightEdgeHighlight else DarkEdgeHighlight
 
 @Composable
 internal fun liquidToolMaterial(
@@ -40,6 +45,7 @@ internal fun liquidToolMaterial(
     isInteractive: Boolean,
     refractionEnabled: Boolean,
     surfaceColor: Color,
+    isLight: Boolean,
     shape: Shape = Capsule(RoundedCornerStyle.Continuous),
     blurRadius: androidx.compose.ui.unit.Dp = 2.dp,
 ): Modifier {
@@ -56,11 +62,11 @@ internal fun liquidToolMaterial(
             backdrop = backdrop,
             shape = { shape },
             effects = {
-                vibrancy()
+                if (isLight) vibrancy()
                 blur(blurRadius.toPx())
-                if (refractionEnabled) lens(15.dp.toPx(), 32.dp.toPx(), depthEffect = true)
+                if (refractionEnabled) lens(15.dp.toPx(), (if (isLight) 32.dp else 19.dp).toPx(), depthEffect = true)
             },
-            highlight = { OriginEdgeHighlight },
+            highlight = { originEdgeHighlight(isLight) },
             layerBlock = if (isInteractive) {
                 {
                     val width = size.width
