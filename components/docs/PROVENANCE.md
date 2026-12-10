@@ -144,3 +144,9 @@
 - 许可：ISC；其中来自 Feather 的图形沿用 MIT，完整声明见 [Lucide](licenses/Lucide.txt) 与 [Lucide Extended](licenses/Lucide-Extended.txt)。
 - 适配为 Android VectorDrawable。项目 Lucide 350 统一用 24×24 视口、1.75 单位描边。实心图形以中心为基准缩至 92%。
 - 重新生成：`python3 tools/icons/generate_lucide.py`。无新增网络或图标库运行时依赖。
+
+## AdaptiveTeakUIIcons
+
+通用矢量按语义映射到项目已固定的 MIUIX 扩展图标及 COUI 2.1.0 的原生图标。Origin 使用 MIUIX Demibold，分享在 Hyper 沿用预设的 Medium。图标依赖使用两个上游的缓存，组件库只保存映射。
+
+Lucide / Lucide Extended 粗版随常规版从同一份审阅样本生成。Origin 给线框增加 0.55 个视口单位，为填充轮廓补 0.4 单位描边，复用原来的裁切和路径填充规则。

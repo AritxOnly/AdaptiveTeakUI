@@ -8,8 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.basic.Icon
 import com.aritxonly.teakui.TeakIconButton
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Close
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons
 
 /** 兼容旧操作入口，显示与拖拽生命周期统一交给 Deadliner Sheet。 */
 @Composable
@@ -30,7 +29,7 @@ fun TeakActionSheet(
         maxBodyHeight = maxBodyHeight,
         startAction = {
             TeakIconButton(onClick = onDismiss, enabled = allowDismiss) {
-                Icon(MiuixIcons.Regular.Close, contentDescription = "关闭")
+                Icon(AdaptiveTeakUIIcons.current.Close, contentDescription = "关闭")
             }
         },
     ) { padding ->

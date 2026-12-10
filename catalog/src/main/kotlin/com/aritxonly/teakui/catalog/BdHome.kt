@@ -1,12 +1,11 @@
 package com.aritxonly.teakui.catalog
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.aritxonly.teakui.*
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.*
 
 private val channels = listOf("推荐", "直播", "番剧", "热门", "影视")
 private val displayLimits = listOf(1.toSegmentMaxDisplayNumber(), 3.toSegmentMaxDisplayNumber(), 5.toSegmentMaxDisplayNumber())
@@ -27,8 +26,8 @@ internal fun BdHome(title: String, open: (String) -> Unit) {
     var material by rememberSaveable { mutableStateOf(true) }
     var panel by rememberSaveable { mutableStateOf("") }
     val segments = TeakHeaderSegments(channels, selected, { selected = it },
-        TeakBarAction("个人中心", MiuixIcons.ContactsCircle) { panel = "个人中心" },
-        TeakBarAction("消息", MiuixIcons.Messages) { panel = "消息" },
+        TeakBarAction("个人中心", teakIcons.ContactsCircle) { panel = "个人中心" },
+        TeakBarAction("消息", teakIcons.Messages) { panel = "消息" },
         maxDisplay = maxDisplay,
         modifier = Modifier.testTag("bd-channels").then(if (material) Modifier.systemMaterial() else Modifier),
     )

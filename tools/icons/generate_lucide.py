@@ -36,7 +36,7 @@ def shape_path(node):
     raise ValueError(f'不支持的 SVG 形状: {node.tag}')
 
 
-def drawable(icon):
+def drawable(icon, bold=False):
     root = ET.Element('vector', {f'{{{ANDROID}}}{k}': str(v) for k, v in {
         'width': '24dp', 'height': '24dp', 'viewportWidth': icon['width'],
         'viewportHeight': icon['height'],
@@ -67,11 +67,11 @@ def drawable(icon):
         if filled_selection or attrs.get('fill', 'currentColor') != 'none':
             props['fillColor'] = '#FF000000'
         if attrs.get('stroke', 'none') != 'none':
-            props.update(strokeColor='#FF000000', strokeWidth=str(icon.get('strokeWidth', STROKE)),
+            props.update(strokeColor='#FF000000', strokeWidth=str(round(icon.get('strokeWidth', STROKE) + (.55 if bold else 0), 2)),
                          strokeLineCap=attrs.get('stroke-linecap', 'butt'),
                          strokeLineJoin=attrs.get('stroke-linejoin', 'miter'))
-        elif 'fillColor' in props and icon.get('expandFillStroke'):
-            props.update(strokeColor='#FF000000', strokeWidth=str(icon['expandFillStroke']),
+        elif 'fillColor' in props and (bold or icon.get('expandFillStroke')):
+            props.update(strokeColor='#FF000000', strokeWidth=str(round(icon.get('expandFillStroke', 0) + (.4 if bold else 0), 2)),
                          strokeLineJoin='round')
         props['fillType'] = 'evenOdd' if attrs.get('fill-rule') == 'evenodd' else 'nonZero'
         ET.SubElement(parent, 'path', {f'{{{ANDROID}}}{k}': v for k, v in props.items()})
@@ -93,15 +93,36 @@ def generate():
     output = ROOT / 'components/src/main/res/drawable'
     output.mkdir(parents=True, exist_ok=True)
     props = []
+    adaptive_props = []
     for icon in selected_drawables():
         name = 'hybrid_' + icon['name'].replace('-', '_')
         (output / (name + '.xml')).write_text(drawable(icon))
+        (output / ('origin_' + name + '.xml')).write_text(drawable(icon, bold=True))
         prop = ''.join(p.capitalize() for p in icon['name'].split('-'))
         props.append(f'    val {prop} = R.drawable.{name}')
+        adaptive_props.append(f'    @get:DrawableRes val {prop}: Int get() = '
+                              f'if (bold) R.drawable.origin_{name} else R.drawable.{name}')
     (ROOT / 'components/src/main/kotlin/com/aritxonly/teakui/icons/LucideIcons.kt').write_text(
         'package com.aritxonly.teakui.icons\n\nimport com.aritxonly.teakui.components.R\n\n'
         '/** 固定的已审阅素材；由 tools/icons/generate_lucide.py 生成，调用方共用同一资源。 */\n'
         'object LucideIcons {\n' + '\n'.join(props) + '\n}\n')
+
+    (ROOT / 'components/src/main/kotlin/com/aritxonly/teakui/icons/TeakDrawableIcons.kt').write_text(
+        """package com.aritxonly.teakui.icons
+
+import androidx.annotation.DrawableRes
+import androidx.compose.runtime.Immutable
+import com.aritxonly.teakui.components.R
+
+/** 预设选定的 Lucide 图标。由 generate_lucide.py 从同一份轮廓生成两种线宽。 */
+@Immutable
+class TeakDrawableIcons internal constructor(private val bold: Boolean) {
+""" + '\n'.join(adaptive_props) + """
+
+    @DrawableRes fun like(selected: Boolean): Int = if (selected) ThumbsUpFilled else ThumbsUp
+    @DrawableRes fun dislike(selected: Boolean): Int = if (selected) ThumbsDownFilled else ThumbsDown
+}
+""")
 
 
 if __name__ == '__main__':

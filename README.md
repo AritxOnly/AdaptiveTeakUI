@@ -55,6 +55,25 @@ TeakTopBar("媒体库", onBack = onBack) {
 
 Deadliner 任务首页使用 `TeakHeaderSegments` 在顶栏中央切换任务和习惯，左右分别放置筛选和设置。底栏导航实验和任务首页都有可滚动的分类色卡片，便于观察内容经过悬浮材质时的效果。
 
+### 自适应图标
+
+`com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.current` 从当前主题取得同一语义的图标。普通 Kotlin 代码可传入 `AdaptiveTeakUIIcons.forTheme(mode)`，桌面宽屏和手机底栏也可共享同一实例。
+
+```kotlin
+val icons = AdaptiveTeakUIIcons.current
+AppGlyph(icons.Back, tint = ink, contentDescription = "返回")
+AppGlyph(icons.Search, tint = ink, contentDescription = "搜索")
+AppGlyph(icons.drawables.like(liked), tint = ink, contentDescription = "点赞")
+```
+
+| 设计风格 | 返回 | 常用操作 | Lucide 线框 |
+|---|---|---|---|
+| Hyper | MIUIX Regular.ChevronBackward | 原预设字重 | 原预设线宽 |
+| Color | COUI Back | 同语义 COUI 原生图标 | 原预设线宽 |
+| Origin | MIUIX Demibold.ChevronBackward | Demibold | 原线宽加 0.55 个视口单位 |
+
+`Back` 用于离开页面，`ChevronBackward`、`ChevronForward` 用于前后翻项。`drawables` 收录预设审阅过的 Lucide / Lucide Extended 素材，保留轮廓、实心、镂空及选中态。来源记录见 [图标来源](components/docs/PROVENANCE.md)。
+
 ### 分段顶栏和系统材质
 
 `TeakRootPage` 从外层 `TeakUITheme` 读取设计风格。Hyper 使用 bdFun 基于 MIUIX 调整的标题位置、折叠动画和宽屏布局。Color 的折叠标题由 COUI `TopAppBar` 绘制，固定标题由 `SmallTopAppBar` 绘制。保留业务列表时，在首项用 `TeakLargeTitle` 提供大标题，配合 `TrackTeakPageScroll` 绑定列表滚动。沉浸式页面只有右侧操作时，可在已有材质宿主内使用 `TeakActionTopBar`。

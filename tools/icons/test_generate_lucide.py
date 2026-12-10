@@ -53,6 +53,18 @@ class LucideConversionTest(unittest.TestCase):
             path = ROOT / 'components/src/main/res/drawable' / ('hybrid_' + icon['name'].replace('-', '_') + '.xml')
             self.assertEqual(path.read_text(), drawable(icon))
 
+    def test_origin_resources_keep_geometry_and_increase_stroke(self):
+        for icon in selected_drawables():
+            with self.subTest(icon=icon['name']):
+                name = 'origin_hybrid_' + icon['name'].replace('-', '_') + '.xml'
+                origin = (ROOT / 'components/src/main/res/drawable' / name).read_text()
+                self.assertEqual(origin, drawable(icon, bold=True))
+                normal = ET.fromstring(drawable(icon)).findall('.//path')
+                heavy = ET.fromstring(origin).findall('.//path')
+                self.assertEqual([p.get(A + 'pathData') for p in normal], [p.get(A + 'pathData') for p in heavy])
+                self.assertTrue(any(float(b.get(A + 'strokeWidth', '0')) > float(a.get(A + 'strokeWidth', '0'))
+                                    for a, b in zip(normal, heavy)))
+
     def test_selected_star_preserves_outline_and_fills_interior(self):
         icons = {icon['name']: icon for icon in selected_drawables()}
         outline = ET.fromstring(drawable(icons['star'])).find('path')

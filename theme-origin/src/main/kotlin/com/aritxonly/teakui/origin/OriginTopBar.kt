@@ -2,7 +2,8 @@ package com.aritxonly.teakui.origin
 
 import com.aritxonly.teakui.theme.OriginTextStyles
 
-import androidx.compose.foundation.Canvas
+import com.aritxonly.teakui.icons.AppGlyph
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
@@ -10,8 +11,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -41,11 +40,7 @@ internal fun OriginTopBar(bar: TeakRootBar, page: TeakPageScrollState, transitio
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 if (bar.showBack) {
                     TeakTopGlassButton(bar.onBack, Modifier.semantics { contentDescription = "返回" }) {
-                        Canvas(Modifier.size(20.dp)) {
-                            val mid = Offset(size.width * .32f, size.height * .5f)
-                            drawLine(ink, Offset(size.width * .68f, size.height * .14f), mid, 2.6.dp.toPx(), StrokeCap.Round)
-                            drawLine(ink, mid, Offset(size.width * .68f, size.height * .86f), 2.6.dp.toPx(), StrokeCap.Round)
-                        }
+                        AppGlyph(AdaptiveTeakUIIcons.current.Back, ink, size = 22.dp)
                     }
                     Spacer(Modifier.width(10.dp))
                 }

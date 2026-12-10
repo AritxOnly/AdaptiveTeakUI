@@ -1,5 +1,7 @@
 package com.aritxonly.teakui.origin
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons
+import com.aritxonly.teakui.icons.AppGlyph
 import com.aritxonly.teakui.theme.OriginTextStyles
 
 import androidx.compose.animation.core.animateFloatAsState
@@ -72,13 +74,7 @@ internal fun OriginTrailing(value: String = "", arrow: Boolean = true) {
     val ink = MiuixTheme.colorScheme.onBackgroundVariant
     if (value.isNotEmpty()) Text(value, style = OriginTextStyles.summary, color = ink)
     if (arrow) {
-        Canvas(Modifier.padding(start = 8.dp).size(9.dp, 16.dp)) {
-            val path = androidx.compose.ui.graphics.Path().apply {
-                moveTo(size.width * .18f, size.height * .14f)
-                lineTo(size.width * .82f, size.height / 2f)
-                lineTo(size.width * .18f, size.height * .86f)
-            }
-            drawPath(path, ink.copy(alpha = .62f), style = androidx.compose.ui.graphics.drawscope.Stroke(1.8.dp.toPx()))
-        }
+        AppGlyph(AdaptiveTeakUIIcons.current.ChevronForward, ink.copy(alpha = .62f),
+            Modifier.padding(start = 8.dp), size = 16.dp)
     }
 }

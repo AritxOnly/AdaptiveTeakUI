@@ -51,6 +51,7 @@ dependencies {
     api(libs.miuix.nav)
     api(libs.miuix.blur)
     api(libs.miuix.icons)
+    implementation(libs.coui.icons)
     api(libs.kyant.shapes)
 
     implementation(libs.coroutines.android)
