@@ -121,7 +121,11 @@ fun TeakContentTheme(
         androidx.compose.ui.platform.LocalHapticFeedback provides haptics,
     ) {
         MiuixTheme(controller = controller) {
-            MaterialTheme(colorScheme = materialColors) {
+            val base = MaterialTheme.typography
+            val typography = if (com.aritxonly.teakui.LocalTeakThemeMode.current == com.aritxonly.teakui.ThemeMode.Origin) {
+                remember(base) { OriginTextStyles.applyTo(base) }
+            } else base
+            MaterialTheme(colorScheme = materialColors, typography = typography) {
                 CompositionLocalProvider(LocalTeakMaterialSpec provides materialSpec) {
                     com.aritxonly.teakui.modal.TeakModalHost { content() }
                 }

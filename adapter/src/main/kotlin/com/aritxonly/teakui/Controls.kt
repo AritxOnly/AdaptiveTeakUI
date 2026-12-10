@@ -10,6 +10,11 @@ import com.aritxonly.teakui.adapter.*
 fun TeakButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) =
     LocalThemeAdapter.current.Button(label, onClick, modifier, enabled)
 
+/** 独立按钮复用弹层动作的主题色、文字色与危险操作样式。 */
+@Composable
+fun TeakButton(button: PresetButton, modifier: Modifier = Modifier) =
+    LocalThemeAdapter.current.AlertButton(button, modifier)
+
 @Composable
 fun TeakSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier) =
     LocalThemeAdapter.current.ToggleControl(checked, onCheckedChange, modifier)

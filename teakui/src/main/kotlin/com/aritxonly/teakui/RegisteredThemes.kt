@@ -23,6 +23,7 @@ internal class RegisteredTheme(
 )
 
 private val themes = mapOf(
+    ThemeMode.Origin to RegisteredTheme(com.aritxonly.teakui.origin.OriginAdapter) { _, _, _, content -> content() },
     ThemeMode.Hyper to RegisteredTheme(HyperAdapter) { _, _, _, content -> content() },
     ThemeMode.Color to RegisteredTheme(ColorAdapter) { dark, accent, blurEnabled, content ->
         val scheme = remember(dark, accent) {

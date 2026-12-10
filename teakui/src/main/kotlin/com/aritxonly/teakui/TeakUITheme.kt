@@ -41,9 +41,20 @@ fun TeakUITheme(
 ) {
     // 切换主题会更换弹层宿主，将页面组合移到新宿主以保留导航、滚动位置和页面状态。
     val retainPage = remember { movableContentOf<@Composable () -> Unit> { page -> page() } }
+    val light = remember(mode, lightColors) {
+        if (mode == ThemeMode.Origin) originColors(lightColors, false) else lightColors
+    }
+    val night = remember(mode, darkColors) {
+        if (mode == ThemeMode.Origin) originColors(darkColors, true) else darkColors
+    }
+    val material = if (mode == ThemeMode.Origin) {
+        val palette = if (dark) night else light
+        materialColors.copy(background = palette.background, surface = palette.surface,
+            surfaceContainer = palette.surfaceContainer, primary = palette.primary)
+    } else materialColors
     val host: @Composable () -> Unit = {
         retainPage {
-            TeakContentTheme(dark, lightColors, darkColors, materialColors, blurEnabled,
+            TeakContentTheme(dark, light, night, material, blurEnabled,
                 refractionEnabled, fontScale, hapticsEnabled, predictiveBackEnabled, content)
         }
     }

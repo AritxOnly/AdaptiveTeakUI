@@ -18,9 +18,20 @@ TeakUITheme(mode = ThemeMode.Hyper) {
 }
 ```
 
-`TeakOption<T>` 用值标识选项。应用持有选中值、表单、导航目的地和弹层可见状态。`TeakUITheme()` 在 OPPO、OnePlus、realme 设备上默认选择 Color，其他设备默认选择 Hyper。可以显式覆盖。明暗默认跟随系统，也可以通过 `TeakUITheme(mode, dark = …)` 接入应用已有的明暗偏好。`supportedModes` 是当前可选主题，Material3、Origin 为预留枚举值。
+`TeakOption<T>` 用值标识选项。应用持有选中值、表单、导航目的地和弹层可见状态。`TeakUITheme()` 在 OPPO、OnePlus、realme 设备上默认选择 Color，vivo 和 iQOO 设备默认选择 Origin，其余设备默认选择 Hyper。可以显式覆盖。明暗默认跟随系统，也可以通过 `TeakUITheme(mode, dark = …)` 接入应用已有的明暗偏好。`supportedModes` 是当前可选主题，Material3 为预留枚举值。
 
 基础控件以 Hyper 正文为字号基准，默认正文、设置行标题与常规按钮文字均为 17sp。Color 以 COUI 的 bodyXL 为锚点，等比调整整套字阶，保留各角色的字重和相对行高。通过 `TeakUI.body` 可取得当前主题的标准正文样式。
+
+Origin 的顶栏工具可共用一块玻璃，也可指定 `TeakToolArrangement.Separate`。各按钮保留独立的点击和无障碍动作。可交互的独立胶囊使用 `Modifier.systemMaterial(interactive = true)`。
+
+```kotlin
+TeakTopBar("媒体库", onBack = onBack) {
+    TeakToolGroup(TeakToolArrangement.Joined) {
+        TeakTopGlassButton(onSearch) { SearchIcon() }
+        TeakTopGlassButton(onMore) { MoreIcon() }
+    }
+}
+```
 
 ## 模块
 
@@ -30,6 +41,7 @@ TeakUITheme(mode = ThemeMode.Hyper) {
 | teakui | 装配内置实现与设备策略，应用的唯一入口 |
 | components | 可组合的页面骨架、顶栏、玻璃表面、导航、菜单、设置和弹层，包含共享图标资源 |
 | theme-hyper | 把 Hyper 的组件接口接到柔光玻璃、渐进顶栏及 Miuix 控件 |
+| theme-origin | OriginOS 标题栏、连续曲率工具组、可交互折射材质、拖动透镜底栏与设置控件 |
 | theme-color | COUI 2.1.0 的主题、偏好项、凝光顶栏、悬浮底栏、侧栏、对话框和底部面板 |
 | catalog | 使用公共 API 的 Android 示例，无网络账户和后端依赖 |
 

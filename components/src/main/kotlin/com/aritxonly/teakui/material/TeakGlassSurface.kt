@@ -6,6 +6,7 @@ import com.aritxonly.teakui.color.colorMaterialTouchLight
 import com.aritxonly.teakui.consumeSystemMaterial
 import com.aritxonly.teakui.requestsInteractiveSystemMaterial
 import com.aritxonly.teakui.requestsSystemMaterial
+import com.aritxonly.teakui.systemMaterial
 import com.aritxonly.teakui.systemMaterialShadow
 import com.aritxonly.teakui.LocalTeakThemeMode
 import com.aritxonly.teakui.ThemeMode
@@ -75,6 +76,11 @@ fun TeakGlassSurface(
     flatBackgroundColor: Color? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    if (LocalTeakThemeMode.current == ThemeMode.Origin && modifier.requestsSystemMaterial() &&
+        !com.aritxonly.teakui.theme.TeakUiStyle.isClassic) {
+        Box(modifier, contentAlignment = contentAlignment, content = content)
+        return
+    }
     val surfaceModifier = modifier.consumeSystemMaterial(motionEnabled = !com.aritxonly.teakui.theme.TeakUiStyle.isClassic)
     if (LocalTeakThemeMode.current == ThemeMode.Color && !com.aritxonly.teakui.theme.TeakUiStyle.isClassic) {
         val litModifier = if (modifier.requestsInteractiveSystemMaterial()) surfaceModifier.colorMaterialTouchLight(shape) else surfaceModifier
@@ -197,6 +203,12 @@ fun TeakGlassIconButton(
         ) {
             content()
         }
+        return
+    }
+    if (LocalTeakThemeMode.current == ThemeMode.Origin) {
+        Box(modifier.consumeSystemMaterial(motionEnabled = false).size(size)
+            .then(Modifier.systemMaterial(interactive = enabled))
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) { content() }
         return
     }
     val interactionSource = remember { MutableInteractionSource() }

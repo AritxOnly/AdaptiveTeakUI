@@ -35,4 +35,5 @@ dependencies {
     implementation(libs.coui.blur)
     implementation(project(":theme-hyper"))
     implementation(project(":theme-color"))
+    implementation(project(":theme-origin"))
 }

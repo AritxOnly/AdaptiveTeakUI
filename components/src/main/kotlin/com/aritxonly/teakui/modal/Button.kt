@@ -98,6 +98,11 @@ fun Button(
     content: @Composable RowScope.() -> Unit
 ) {
     val dialogActionStyle = LocalMiuixDialogActionStyle.current
+    if (com.aritxonly.teakui.LocalTeakThemeMode.current == com.aritxonly.teakui.ThemeMode.Origin) {
+        OriginButtonSurface(onClick, modifier.miuixDialogActionWidth(dialogActionStyle), enabled,
+            dialogActionStyle != MiuixDialogActionStyle.Secondary, destructive, content = content)
+        return
+    }
     if (com.aritxonly.teakui.settings.isColorTheme()) {
         ColorDialogButton(onClick, modifier.miuixDialogActionWidth(dialogActionStyle), enabled,
             destructive, dialogActionStyle == MiuixDialogActionStyle.Primary, content)
@@ -148,6 +153,12 @@ fun TextButton(
 ) {
     val dialogActionStyle = LocalMiuixDialogActionStyle.current
     val miuixModifier = modifier.miuixDialogActionWidth(dialogActionStyle)
+    if (com.aritxonly.teakui.LocalTeakThemeMode.current == com.aritxonly.teakui.ThemeMode.Origin) {
+        OriginButtonSurface(onClick, miuixModifier, enabled, primary || dialogActionStyle == MiuixDialogActionStyle.Primary, destructive) {
+            if (miuixText.isNotBlank()) androidx.compose.material3.Text(miuixText) else content()
+        }
+        return
+    }
     if (com.aritxonly.teakui.settings.isColorTheme()) {
         ColorDialogButton(onClick, miuixModifier, enabled, destructive,
             primary || dialogActionStyle == MiuixDialogActionStyle.Primary) {

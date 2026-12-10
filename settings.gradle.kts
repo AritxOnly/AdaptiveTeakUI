@@ -11,7 +11,7 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "AdaptiveTeakUI"
-include(":segment-compiler", ":adapter", ":components", ":theme-hyper", ":theme-color", ":teakui", ":catalog")
+include(":segment-compiler", ":adapter", ":components", ":theme-hyper", ":theme-color", ":theme-origin", ":teakui", ":catalog")
 
 val miuixSource = file(
     System.getenv("MIUIX_SOURCE")

@@ -5,6 +5,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 
 fun deviceThemeMode(manufacturer: String = Build.MANUFACTURER): ThemeMode =
     when (manufacturer.trim().lowercase()) {
+        "vivo", "iqoo" -> ThemeMode.Origin
         "oppo", "oneplus", "realme" -> ThemeMode.Color
         else -> ThemeMode.Hyper
     }

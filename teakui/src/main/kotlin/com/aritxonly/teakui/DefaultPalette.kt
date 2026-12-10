@@ -85,3 +85,10 @@ internal fun appMaterialColors(dark: Boolean, colors: Colors): androidx.compose.
         outlineVariant = colors.dividerLine,
     )
 }
+
+internal fun originColors(base: Colors, dark: Boolean): Colors {
+    val background = if (dark) Color(0xFF101013) else Color(0xFFF2F2F5)
+    val card = if (dark) Color(0xFF222226) else Color.White
+    return base.copy(background = background, surface = background, surfaceContainer = card,
+        primary = Color(if (dark) 0xFF68A4FF else 0xFF1476FF))
+}

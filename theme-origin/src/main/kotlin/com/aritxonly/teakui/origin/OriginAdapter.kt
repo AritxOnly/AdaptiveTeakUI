@@ -1,0 +1,110 @@
+@file:OptIn(com.aritxonly.teakui.adapter.ThemeImplementation::class)
+package com.aritxonly.teakui.origin
+
+import com.aritxonly.teakui.theme.OriginTextStyles
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.*
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.*
+import com.aritxonly.teakui.*
+import com.aritxonly.teakui.adapter.*
+import com.aritxonly.teakui.chrome.*
+import com.aritxonly.teakui.hyper.HyperAdapter
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+
+@ThemeImplementation
+object OriginAdapter : ThemeAdapter by HyperAdapter {
+    override val body: androidx.compose.ui.text.TextStyle @Composable get() = OriginTextStyles.body
+    @Composable override fun systemMaterialSurface() = originGlass()
+    @Composable override fun systemMaterialInteraction() = originInteraction()
+    @Composable override fun interactiveSystemMaterialSurface() = originInteraction().then(originGlass())
+    @Composable override fun systemMaterialShadow(shape: Shape, alpha: Float, alphaProvider: (() -> Float)?) =
+        Modifier.originShadow(shape, alphaProvider?.invoke() ?: alpha)
+
+    @Composable override fun ProvideTopBar(title: String?, pageState: TeakPageScrollState, pinned: Boolean, content: @Composable () -> Unit) =
+        ProvideOriginHeader(title, content)
+    @Composable override fun TitlePlaceholder(title: String, subtitle: String?, modifier: Modifier): Boolean {
+        val header = LocalOriginTitle.current ?: return false
+        if (title != header.title) return false
+        SideEffect { header.subtitle.value = subtitle }
+        Spacer(modifier.height(68.dp))
+        return true
+    }
+    @Composable override fun TopBar(bar: TeakRootBar, pageState: TeakPageScrollState, transition: TeakRootTransition, modifier: Modifier) =
+        OriginTopBar(bar, pageState, transition, modifier)
+    @Composable override fun ActionTopBar(modifier: Modifier, actions: @Composable RowScope.() -> Unit) =
+        Row(modifier.fillMaxWidth().statusBarsPadding().height(60.dp).padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.End, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, content = actions)
+    @Composable override fun PinnedTopBarHeight(preferred: Dp) = 60.dp
+    @Composable override fun OverlayTitleInset() = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 60.dp
+
+    @Composable override fun Button(label: String, click: () -> Unit, modifier: Modifier, enabled: Boolean) =
+        OriginButton(PresetButton(label, onClick = click), modifier, enabled)
+    @Composable override fun AlertButton(button: PresetButton, modifier: Modifier) = OriginButton(button, modifier)
+    @Composable override fun ToggleControl(checked: Boolean, change: (Boolean) -> Unit, modifier: Modifier) =
+        OriginSwitch(checked, change, modifier)
+    @Composable override fun Toggle(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, summary: String?, enabled: Boolean) =
+        OriginRow(title, Modifier.alpha(if (enabled) 1f else .45f).toggleable(checked, enabled = enabled, role = Role.Switch,
+            onValueChange = onCheckedChange), summary) { OriginSwitch(checked, null) }
+    @Composable override fun Switch(title: String, description: String?, checked: Boolean, change: (Boolean) -> Unit) =
+        Toggle(title, checked, change, description, true)
+
+    @Composable override fun PreferenceSurface(modifier: Modifier, containerAlpha: Float, content: @Composable ColumnScope.() -> Unit) {
+        Column(modifier.clip(CardShape).background(MiuixTheme.colorScheme.surfaceContainer.copy(alpha = containerAlpha.coerceIn(0f, 1f))),
+            content = content)
+    }
+    @Composable override fun PreferenceCard(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) = PreferenceSurface(modifier, 1f, content)
+    @Composable override fun Card(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) = PreferenceCard(modifier, content)
+    @Composable override fun GroupCard(modifier: Modifier, containerAlpha: Float, content: @Composable ColumnScope.() -> Unit) =
+        PreferenceSurface(modifier, containerAlpha, content)
+    @Composable override fun PreferenceRows(rows: List<Pair<Any, @Composable () -> Unit>>) = OriginPreferenceRows(rows)
+    @Composable override fun Group(title: String, rows: List<@Composable () -> Unit>) {
+        com.aritxonly.teakui.settings.TeakSettingsGroupCard(title) {
+            rows.forEachIndexed { index, row -> item(index, row) }
+        }
+    }
+    @Composable override fun NavigationPreference(title: String, selected: Boolean, modifier: Modifier, summary: String?,
+        startAction: (@Composable () -> Unit)?, onClick: () -> Unit) =
+        OriginRow(title, modifier.background(if (selected) MiuixTheme.colorScheme.primary.copy(alpha = .09f) else Color.Transparent)
+            .clickable(onClick = onClick), summary, startAction) { OriginTrailing() }
+    @Composable override fun ActionRow(title: String, trailing: String, color: Color?, leading: (@Composable () -> Unit)?, onClick: () -> Unit) =
+        OriginRow(title, Modifier.clickable(onClick = onClick), leading = leading, ink = color) { OriginTrailing(trailing) }
+    @Composable override fun ValueRow(title: String, value: String) = OriginRow(title) { OriginTrailing(value, false) }
+    @Composable override fun Row(title: String, value: String, click: (() -> Unit)?, leading: (@Composable () -> Unit)?) {
+        if (click == null) ValueRow(title, value) else ActionRow(title, value, null, leading, click)
+    }
+    @Composable override fun Action(title: String, value: String, click: () -> Unit) = ActionRow(title, value, null, null, click)
+    @Composable override fun DropdownRow(title: String, description: String, options: List<String>, selected: Int,
+        onSelected: (Int) -> Unit, modifier: Modifier, accentColor: Color?, panelWidth: Dp, closedValue: String?, onOpen: (() -> Unit)?) {
+        var open by remember { mutableStateOf(false) }
+        Box(modifier) {
+            OriginRow(title, Modifier.clickable { onOpen?.invoke(); open = true }, description) {
+                OriginTrailing(closedValue ?: options.getOrNull(selected).orEmpty())
+            }
+            DropdownMenu(open, { open = false }, modifier = Modifier.widthIn(min = panelWidth)) {
+                options.forEachIndexed { index, label ->
+                    DropdownMenuItem(text = { Text(label, color = if (selected == index) accentColor ?: MiuixTheme.colorScheme.primary
+                        else MiuixTheme.colorScheme.onSurface) }, onClick = { open = false; onSelected(index) })
+                }
+            }
+        }
+    }
+    @Composable override fun AdaptiveDock(items: List<AdaptiveDockItem>, selected: String, select: (String) -> Unit,
+        modifier: Modifier, selectedColor: Color, action: (@Composable () -> Unit)?) =
+        OriginDock(items, selected, select, modifier, selectedColor, action)
+    @Composable override fun Dock(tabs: List<TeakTab>, selected: String, select: (String) -> Unit, action: TeakAction?) =
+        OriginDock(tabs.map { AdaptiveDockItem(it.key, it.label, it.icon) }, selected, select,
+            Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), Color.Unspecified,
+            action?.let { { TeakTopGlassButton(it.onClick) { Icon(it.icon, it.label) } } })
+}
+
+private val CardShape = TeakContinuousCornerShape(19.dp)
