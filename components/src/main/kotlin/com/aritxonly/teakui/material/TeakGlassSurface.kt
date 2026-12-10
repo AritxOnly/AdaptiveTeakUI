@@ -198,12 +198,19 @@ fun TeakGlassIconButton(
         return
     }
     if (LocalTeakThemeMode.current == ThemeMode.Origin) {
+        if (topBarTool && com.aritxonly.teakui.chrome.LocalJoinedTools.current) {
+            Box(modifier.consumeSystemMaterial(motionEnabled = false).size(size)
+                .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+                contentAlignment = Alignment.Center) { content() }
+            return
+        }
+        val toolTint = if (topBarTool) LocalThemeAdapter.current.topBarToolTint else null
         TeakGlassSurface(
             modifier = modifier.consumeSystemMaterial(motionEnabled = false).size(size)
                 .systemMaterial(interactive = enabled)
                 .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
-            backdrop = backdrop, tint = tint, tintStyle = tintStyle,
-            neutralChrome = topBarTool, recipe = recipe,
+            backdrop = backdrop, tint = if (topBarTool) toolTint else tint,
+            tintStyle = if (topBarTool) GlassTintStyle.Neutral else tintStyle, recipe = recipe,
             materialAlpha = materialAlpha, materialAlphaProvider = materialAlphaProvider,
             flatBackgroundAlpha = flatBackgroundAlpha,
         ) { content() }

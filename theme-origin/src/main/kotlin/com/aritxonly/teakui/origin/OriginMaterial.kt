@@ -23,6 +23,8 @@ internal val OriginCapsule = com.aritxonly.teakui.material.TeakLensCapsule
 internal fun Modifier.originShadow(shape: Shape, alpha: Float = 1f) = dropShadow(shape,
     Shadow(radius = 12.dp, color = Color.Black.copy(alpha = .11f * alpha.coerceIn(0f, 1f)), offset = DpOffset(0.dp, 2.dp)))
 
+internal fun originControlTintAlpha(background: Color) = if (background.luminance() >= .4f) .56f else .66f
+
 @Composable
 internal fun originGlass(
     interactive: Boolean = false,
@@ -45,7 +47,7 @@ internal fun originGlass(
     val surface = if (neutral) base else lerp(base, colors.primary, if (light) .18f else .07f)
     val alpha = when {
         panel -> if (light) .80f else .66f
-        else -> if (light) .56f else .66f
+        else -> originControlTintAlpha(colors.background)
     }
     return liquidToolMaterial(backdrop, interactive,
         spec.textureBlurEnabled && spec.fineTuning.refractionEnabled,

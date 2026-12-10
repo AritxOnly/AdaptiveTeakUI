@@ -57,7 +57,15 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
         return Modifier.background(fill, shape).border(Dp.Hairline, rim, shape)
     }
 
-    @Composable override fun topBarToolMaterial(interactive: Boolean) = originGlass(interactive, neutral = true)
+    override val topBarToolTint: Color
+        @Composable get() {
+            val colors = MiuixTheme.colorScheme
+            return androidx.compose.ui.graphics.lerp(colors.surface, colors.surfaceContainer, .30f)
+                .copy(alpha = originControlTintAlpha(colors.background))
+        }
+
+    @Composable override fun topBarToolMaterial(interactive: Boolean) =
+        originGlass(interactive, neutral = true, tint = topBarToolTint)
     @Composable override fun systemMaterialSurface() = originGlass()
     @Composable override fun systemMaterialInteraction() = originInteraction()
     @Composable override fun interactiveSystemMaterialSurface() = originGlass(interactive = true)
