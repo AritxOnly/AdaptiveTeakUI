@@ -1,3 +1,4 @@
+@file:OptIn(com.aritxonly.teakui.adapter.ThemeImplementation::class)
 @file:Suppress("INVISIBLE_REFERENCE", "INVISIBLE_MEMBER")
 
 package com.aritxonly.teakui.color
@@ -15,6 +16,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
+import com.aritxonly.teakui.adapter.contourDepthMask
 import com.aritxonly.teakui.adapter.ThemeImplementation
 import androidx.compose.ui.unit.dp
 import io.github.suqi8.coui.kmp.basic.FloatingNavigationBarStrokeDark

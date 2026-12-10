@@ -46,7 +46,7 @@ import com.aritxonly.teakui.material.TeakGlassRecipes
 import com.aritxonly.teakui.material.TeakGlassSurface
 import com.aritxonly.teakui.material.LocalTeakBackdrop
 import com.aritxonly.teakui.material.LocalTeakMaterialSpec
-import com.kyant.shapes.Capsule
+import com.aritxonly.teakui.material.HyperSegmentCapsule
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -150,7 +150,7 @@ private fun ClassicSegmentedBar(
                 }
                 .width(slotWidth * 0.32f)
                 .height(3.dp)
-                .background(colors.primary, Capsule()),
+                .background(colors.primary, HyperSegmentCapsule),
         )
         Row(modifier = if (spread) Modifier.fillMaxWidth() else Modifier) {
             options.forEachIndexed { index, label ->
@@ -192,7 +192,7 @@ private fun GlassSegmentedBar(
     val backdrop = LocalTeakBackdrop.current
     TeakGlassSurface(
         modifier = modifier.height(40.dp).then(if (backdrop == null) Modifier else Modifier.systemMaterial()),
-        shape = Capsule(),
+        shape = HyperSegmentCapsule,
         materialAlpha = materialAlpha,
         flatBackgroundAlpha = com.aritxonly.teakui.material.TeakGlassDefaults.flatBackgroundAlpha(),
         recipe = recipe,
@@ -205,7 +205,7 @@ private fun GlassSegmentedBar(
                     .offset { IntOffset((itemWidth.toPx() * animIndex()).roundToInt(), 0) }
                     .width(itemWidth)
                     .height(32.dp)
-                    .clip(Capsule())
+                    .clip(HyperSegmentCapsule)
                     .background(selection.indicator),
             )
             Row {

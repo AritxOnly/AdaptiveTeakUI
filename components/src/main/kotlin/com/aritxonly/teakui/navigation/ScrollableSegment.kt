@@ -37,7 +37,7 @@ import com.aritxonly.teakui.chrome.TeakMotion
 import com.aritxonly.teakui.material.*
 import com.aritxonly.teakui.theme.TeakUiStyle
 import com.aritxonly.teakui.systemMaterial
-import com.kyant.shapes.Capsule
+import com.aritxonly.teakui.material.HyperSegmentCapsule
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.roundToInt
 
@@ -58,7 +58,7 @@ fun ScrollableSegment(
         val backdrop = LocalTeakBackdrop.current
         TeakGlassSurface(
             modifier = modifier.height(40.dp).then(if (backdrop == null) Modifier else Modifier.systemMaterial()),
-            shape = Capsule(), materialAlpha = materialAlpha,
+            shape = HyperSegmentCapsule, materialAlpha = materialAlpha,
             flatBackgroundAlpha = TeakGlassDefaults.flatBackgroundAlpha(),
             recipe = TeakGlassRecipes.floatingNavigation(LocalTeakMaterialSpec.current.fineTuning),
             backdrop = backdrop,
@@ -185,5 +185,5 @@ private fun ScrollableSegmentIndicator(
             // 中间位置保持不动，只有胶囊形状随速度拉伸并回弹。
             scaleX = pressScale.value * (1f + stretch.value)
             scaleY = pressScale.value / (1f + stretch.value * .35f)
-        }.background(if (classic) color else SegmentSelection.channel(color).indicator, Capsule()))
+        }.background(if (classic) color else SegmentSelection.channel(color).indicator, HyperSegmentCapsule))
 }

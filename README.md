@@ -59,7 +59,7 @@ Box(Modifier.size(48.dp).systemMaterial(interactive = true).clickable(onClick = 
 
 启用 COUI 材质后，静止的玻璃表面也会沿轮廓绘制边缘高光。`interactive` 默认关闭，传入 `true` 后，手指按下和短拖时会出现跟手光斑，控件随之形变，松手回弹。点击、长按等业务动作由调用方提供。
 
-将 `modifier = Modifier.systemMaterial()` 传给 `TeakHeaderSegments` 即可在页面顶栏启用。省略时使用平面分段控件。默认完整展示所有选项。用 `3.toSegmentMaxDisplayNumber()` 设置上限，支持任意正奇数。已有的 `SegmentMaxDisplay.Three` 等写法仍可使用。选项总数可以是偶数。设置上限后，选项数超过上限时，两个主题共用 bdFun 的布局、边缘提示、拖动与吸附，可用 `position` 关联连续翻页位置。Color 保留 COUI 的滑块形状与阴影，选中底色和文字颜色与同一场景的 Hyper 共用宿主色板。完整展示时 Color 使用官方 SegmentButton。Hyper 的顶栏和底栏可采样背后的页面，录制中的列表内容使用主题回退表面。COUI 的普通容器在浮层槽位读取页面录制层，应用官方悬浮工具栏的模糊和混色配方。录制层内部使用主题回退底色。顶栏 Segment 和左右工具按钮共用 COUI FloatingToolbar 的混色与阴影，采样正文叠加凝光后的画面。新增主题通过 `MaterialRenderer` 实现普通容器材质，并在分段控件中处理同一请求。
+将 `modifier = Modifier.systemMaterial()` 传给 `TeakHeaderSegments` 即可在页面顶栏启用。省略时使用平面分段控件。默认完整展示所有选项。用 `3.toSegmentMaxDisplayNumber()` 设置上限，支持任意正奇数。已有的 `SegmentMaxDisplay.Three` 等写法仍可使用。选项总数可以是偶数。设置上限后，选项数超过上限时，两个主题共用 bdFun 的布局、边缘提示、拖动与吸附，可用 `position` 关联连续翻页位置。Color 保留 COUI 的滑块形状与阴影，选中底色和文字颜色与同一场景的 Hyper 共用宿主色板。完整展示时 Color 使用官方 SegmentButton。Hyper 的轨道和滑块沿 Kyant 的连续曲率 Capsule 绘制，Color 使用 COUI 的软胶囊轮廓。两种布局均由组件管理裁切和投影。Hyper 的顶栏和底栏可采样背后的页面，录制中的列表内容使用主题回退表面。COUI 的普通容器在浮层槽位读取页面录制层，应用官方悬浮工具栏的模糊和混色配方。录制层内部使用主题回退底色。顶栏 Segment 和左右工具按钮共用 COUI FloatingToolbar 的混色与阴影，采样正文叠加凝光后的画面。新增主题通过 `MaterialRenderer` 实现普通容器材质，并在分段控件中处理同一请求。
 
 整数转换同时支持常量和运行时数据。Catalog 已在调用模块启用 Kotlin 编译检查。其他 Android 模块使用相同的构建配置即可在编译时拒绝偶数、零和负数常量：
 

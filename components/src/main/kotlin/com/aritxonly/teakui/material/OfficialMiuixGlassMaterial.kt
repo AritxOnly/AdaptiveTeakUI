@@ -25,6 +25,9 @@ fun Modifier.officialMiuixGlassMaterial(
     role: GlassSurfaceRole,
     tint: Color = Color.Unspecified,
 ): Modifier {
+    if (shape === HyperSegmentCapsule && role == GlassSurfaceRole.FloatingBar) {
+        return officialSegmentGlass(backdrop, isDark)
+    }
     val glassShape = when (shape) {
         is GlassShape -> shape
         is CornerBasedShape -> GlassShape(shape.topStart, shape.topEnd, shape.bottomEnd, shape.bottomStart)

@@ -2,6 +2,7 @@ package com.aritxonly.teakui.material
 
 import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.BlurEffect
@@ -97,6 +98,7 @@ fun Modifier.teakGlassMaterial(
             recipe = recipe,
             interaction = interaction,
             isDark = isDark,
+            segmentMask = if (shape === HyperSegmentCapsule) remember { HyperSegmentContourMask() } else null,
         )
 
         canDrawBackdrop -> {
@@ -216,10 +218,11 @@ private fun Modifier.glassOpticalBackdrop(
     recipe: GlassMaterialRecipe,
     interaction: GlassMaterialInteraction,
     isDark: Boolean,
+    segmentMask: HyperSegmentContourMask?,
 ): Modifier = drawBackdrop(
     backdrop = backdrop,
     shape = { shape },
-    effects = {
+    effects = effects@{
         val maxBlurRadius = recipe.blur.maxRadius.coerceAtLeast(0f)
         val blurRadiusX = (material.blurRadiusX ?: material.blurRadius)
             .coerceIn(0f, maxBlurRadius)
@@ -258,11 +261,14 @@ private fun Modifier.glassOpticalBackdrop(
             )
         }
         runtimeShaderEffect(
-            key = GlassRefractionShaderKey,
-            shaderString = GlassRefractionShader,
+            key = if (segmentMask == null) GlassRefractionShaderKey else "teak_hyper_segment_lens_v1",
+            shaderString = if (segmentMask == null) GlassRefractionShader else HyperSegmentRefractionShader,
             uniformShaderName = "source",
         ) {
             val highlight = recipe.edgeOptics.highlightAlpha(isDark)
+            if (segmentMask != null && !size.isEmpty()) {
+                setInputShader("contourDepth", segmentMask.at(size, this@effects, layoutDirection))
+            }
             setFloatUniform("content_origin", 0f, 0f)
             setFloatUniform("content_size", size.width, size.height)
             setFloatUniform(

@@ -44,7 +44,7 @@ import com.aritxonly.teakui.material.TeakGlassRecipes
 import com.aritxonly.teakui.material.TeakGlassSurface
 import com.aritxonly.teakui.material.LocalTeakBackdrop
 import com.aritxonly.teakui.material.LocalTeakMaterialSpec
-import com.kyant.shapes.Capsule
+import com.aritxonly.teakui.material.HyperSegmentCapsule
 import top.yukonga.miuix.kmp.blur.Backdrop
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
@@ -156,7 +156,7 @@ fun TeakPagerTabs(
                         )
                         .width(itemWidth * 0.32f)
                         .height(if (classic) 3.dp else 2.dp)
-                        .background(colors.primary, Capsule()),
+                        .background(colors.primary, HyperSegmentCapsule),
                 )
             } else {
                 Box(
@@ -166,7 +166,7 @@ fun TeakPagerTabs(
                         .height(TeakPagerTabDefaults.ItemHeight)
                         .background(
                             selection.indicator,
-                            Capsule(),
+                            HyperSegmentCapsule,
                         ),
                 )
             }
@@ -210,7 +210,7 @@ fun TeakPagerTabs(
         }
     } else if (plain && transparentBackground) {
         Box(
-            modifier = modifier.teakContentControlShadow(Capsule(), materialProgress, materialAlphaProvider)
+            modifier = modifier.teakContentControlShadow(HyperSegmentCapsule, materialProgress, materialAlphaProvider)
                 .height(TeakPagerTabDefaults.Height),
             contentAlignment = Alignment.CenterStart,
         ) {
@@ -220,7 +220,7 @@ fun TeakPagerTabs(
         Box(
             modifier = modifier
                 .height(TeakPagerTabDefaults.Height)
-                .clip(Capsule())
+                .clip(HyperSegmentCapsule)
                 .background(colors.surface),
             contentAlignment = Alignment.CenterStart,
         ) {
@@ -228,9 +228,9 @@ fun TeakPagerTabs(
         }
     } else {
         TeakGlassSurface(
-            modifier = modifier.teakContentControlShadow(Capsule(), materialProgress, materialAlphaProvider)
+            modifier = modifier.teakContentControlShadow(HyperSegmentCapsule, materialProgress, materialAlphaProvider)
                 .height(TeakPagerTabDefaults.Height),
-            shape = Capsule(),
+            shape = HyperSegmentCapsule,
             recipe = recipe,
             backdrop = backdrop,
             materialAlpha = materialProgress,

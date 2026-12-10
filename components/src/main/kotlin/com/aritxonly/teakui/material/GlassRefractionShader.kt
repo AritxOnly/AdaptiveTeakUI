@@ -4,7 +4,7 @@ package com.aritxonly.teakui.material
 // Kyant0/AndroidLiquidGlass (Apache-2.0): https://github.com/Kyant0/AndroidLiquidGlass
 internal const val GlassRefractionShaderKey = "deadliner_glass_capsule_lens_v4"
 
-internal const val GlassRefractionShader = """
+private const val uniforms = """
     uniform shader source;
     uniform float2 content_origin;
     uniform float2 content_size;
@@ -18,6 +18,9 @@ internal const val GlassRefractionShader = """
     uniform float highlight_alpha;
     uniform float highlight_gray;
 
+"""
+
+private const val circularField = """
     float roundedRectSdf(float2 coord, float2 halfSize, float radius) {
         float2 corner = abs(coord) - (halfSize - float2(radius));
         float outside = length(max(corner, float2(0.0))) - radius;
@@ -34,6 +37,14 @@ internal const val GlassRefractionShader = """
         return sign(coord) * float2(horizontal, 1.0 - horizontal);
     }
 
+    float3 lensField(float2 position, float2 centered, float2 halfSize, float radius) {
+        float distance = roundedRectSdf(centered, halfSize, radius);
+        float gradientRadius = min(radius * 1.5, min(halfSize.x, halfSize.y));
+        return float3(roundedRectGradient(centered, halfSize, gradientRadius), max(-distance, 0.0));
+    }
+"""
+
+private const val lens = """
     float circularLens(float x) {
         x = clamp(x, 0.0, 1.0);
         return 1.0 - sqrt(max(1.0 - x * x, 0.0));
@@ -48,13 +59,12 @@ internal const val GlassRefractionShader = """
         float2 center = content_origin + halfSize;
         float2 centered = position - center;
         float radius = clamp(corner_radius, 0.0, min(halfSize.x, halfSize.y));
-        float signedDistance = roundedRectSdf(centered, halfSize, radius);
-        float innerDepth = max(-signedDistance, 0.0);
+        float3 field = lensField(position, centered, halfSize, radius);
+        float innerDepth = field.z;
         float lensProgress = 1.0 - innerDepth / max(refraction_height, 0.001);
         float lens = circularLens(lensProgress);
 
-        float gradientRadius = min(radius * 1.5, min(halfSize.x, halfSize.y));
-        float2 normal = roundedRectGradient(centered, halfSize, gradientRadius);
+        float2 normal = field.xy;
         float2 radial = centered / max(length(centered), 0.001);
         normal = normalize(normal + radial * depth_effect + float2(0.0001));
 
@@ -89,3 +99,7 @@ internal const val GlassRefractionShader = """
         return color;
     }
 """
+
+
+internal const val GlassRefractionShader = uniforms + circularField + lens
+internal const val HyperSegmentRefractionShader = uniforms + HyperSegmentContourField + lens

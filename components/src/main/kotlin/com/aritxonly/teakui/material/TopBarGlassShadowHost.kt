@@ -5,8 +5,10 @@ import android.view.View
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.*
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -63,12 +65,15 @@ internal fun TopBarGlassShadowHost(content: @Composable () -> Unit) {
                     val heightDp = with(density) { (shadow.bounds.height + padPx * 2f).toDp() }
                     val padDp = with(density) { padPx.toDp() }
                     Box(Modifier
+                        .align(AbsoluteAlignment.TopLeft)
                         .absoluteOffset {
                             IntOffset(
                                 (offset.x - padPx).roundToInt(),
                                 (offset.y - padPx).roundToInt(),
                             )
                         }
+                        // 投影层可以超过顶栏；否则内边距会把胶囊本身压扁。
+                        .wrapContentSize(AbsoluteAlignment.TopLeft, unbounded = true)
                         .size(widthDp, heightDp)
                         .graphicsLayer { alpha = (shadow.alphaProvider?.invoke() ?: shadow.alpha).coerceIn(0f, 1f) }) {
                         Box(Modifier

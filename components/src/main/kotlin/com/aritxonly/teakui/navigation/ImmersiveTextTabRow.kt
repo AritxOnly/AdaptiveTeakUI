@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.aritxonly.teakui.material.TeakGlassRecipes
 import com.aritxonly.teakui.chrome.LocalTopBarButtonMaterialProgress
 import com.aritxonly.teakui.chrome.LocalTopBarScrollProgress
-import com.aritxonly.teakui.material.TeakGlassDefaults
+import com.aritxonly.teakui.material.HyperSegmentCapsule
 import com.aritxonly.teakui.material.TeakGlassSurface
 import com.aritxonly.teakui.material.teakGlassShadow
 import com.aritxonly.teakui.material.LocalTeakBackdrop
@@ -123,18 +123,18 @@ fun ImmersiveTextTabRow(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(TeakGlassDefaults.Shape)
+                    .clip(HyperSegmentCapsule)
                     .background(containerColor),
             )
             TeakGlassSurface(
                 modifier = Modifier
                     .fillMaxSize()
                     .teakGlassShadow(
-                        shape = TeakGlassDefaults.Shape,
+                        shape = HyperSegmentCapsule,
                         isDark = isDark,
                         alpha = resolvedMaterialProgress,
                     ),
-                shape = TeakGlassDefaults.Shape,
+                shape = HyperSegmentCapsule,
                 recipe = TeakGlassRecipes.floatingNavigation(advancedMaterial.fineTuning),
                 materialAlpha = resolvedMaterialProgress,
                 backdrop = backdrop,
@@ -153,7 +153,7 @@ fun ImmersiveTextTabRow(
                             .offset(x = leadingWidth + itemWidth * selectionPosition)
                             .width(itemWidth)
                             .fillMaxHeight()
-                            .clip(TeakGlassDefaults.Shape)
+                            .clip(HyperSegmentCapsule)
                             .background(indicatorColor),
                     )
 
@@ -180,7 +180,7 @@ fun ImmersiveTextTabRow(
                                 modifier = Modifier
                                     .width(itemWidth)
                                     .fillMaxHeight()
-                                    .clip(TeakGlassDefaults.Shape)
+                                    .clip(HyperSegmentCapsule)
                                     .selectable(
                                         selected = selected,
                                         role = Role.Tab,
