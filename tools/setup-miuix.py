@@ -2,6 +2,7 @@
 """准备版本锁定的 Miuix 源码；默认下载，也可复制已验证的本机快照。"""
 import argparse
 import os
+import re
 from pathlib import Path
 import shutil
 import tarfile
@@ -36,6 +37,28 @@ def apply_overrides(target: Path) -> None:
         if source.read_bytes() != destination.read_bytes():
             shutil.copyfile(source, destination)
     patch_pull_to_refresh(target)
+    configure_toolchain_resolver(target)
+
+
+def configure_toolchain_resolver(target: Path) -> None:
+    """Actions 已安装本快照需要的 JDK 21；开发机仍可使用上游的自动下载。"""
+    java_home = os.environ.get('JAVA_HOME')
+    release = Path(java_home) / 'release' if java_home else None
+    has_ci_jdk = (
+        os.environ.get('GITHUB_ACTIONS') == 'true'
+        and release is not None and release.is_file()
+        and re.search(r'^JAVA_VERSION="21(?:[.+-]|")', release.read_text(encoding='utf-8'), re.MULTILINE) is not None
+    )
+    settings = target / 'settings.gradle.kts'
+    content = settings.read_text(encoding='utf-8')
+    plugin = '    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"'
+    disabled = '    // AdaptiveTeakUI CI uses its installed JDK 21.'
+    current, replacement = (plugin, disabled) if has_ci_jdk else (disabled, plugin)
+    if replacement in content:
+        return
+    if content.count(current) != 1:
+        raise SystemExit('JDK resolver patch does not match pinned settings.gradle.kts')
+    settings.write_text(content.replace(current, replacement), encoding='utf-8')
 
 
 def patch_pull_to_refresh(target: Path) -> None:
