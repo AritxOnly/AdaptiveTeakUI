@@ -40,6 +40,7 @@ TeakTopBar("媒体库", onBack = onBack) {
 | adapter | 公开组件、作用域和稳定值类型。实现主题通过需要 opt-in 的 Page、Preference、Control、Navigation 和 Overlay 接口接入 |
 | teakui | 装配内置实现与设备策略，应用的唯一入口 |
 | components | 可组合的页面骨架、顶栏、玻璃表面、导航、菜单、设置和弹层，包含共享图标资源 |
+| lucide | 完整 Lucide 与 Lucide Extended 的 Compose 矢量、别名和主题字重 |
 | theme-hyper | 把 Hyper 的组件接口接到柔光玻璃、渐进顶栏及 Miuix 控件 |
 | theme-origin | OriginOS 标题栏、连续曲率工具组、可交互折射材质、拖动透镜底栏与设置控件 |
 | theme-color | COUI 2.1.0 的主题、偏好项、凝光顶栏、悬浮底栏、侧栏、对话框和底部面板 |
@@ -60,7 +61,10 @@ Deadliner 任务首页使用 `TeakHeaderSegments` 在顶栏中央切换任务和
 `com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.current` 从当前主题取得同一语义的图标。普通 Kotlin 代码可传入 `AdaptiveTeakUIIcons.forTheme(mode)`，桌面宽屏和手机底栏也可共享同一实例。
 
 ```kotlin
+import com.aritxonly.teakui.icons.lucide.CameraDuotone
+
 val icons = AdaptiveTeakUIIcons.current
+AppGlyph(icons.lucide.CameraDuotone, tint = ink, contentDescription = "相机")
 AppGlyph(icons.Back, tint = ink, contentDescription = "返回")
 AppGlyph(icons.Search, tint = ink, contentDescription = "搜索")
 AppGlyph(icons.drawables.like(liked), tint = ink, contentDescription = "点赞")
@@ -72,7 +76,7 @@ AppGlyph(icons.drawables.like(liked), tint = ink, contentDescription = "点赞")
 | Color | COUI Back | 同语义 COUI 原生图标 | 原预设线宽 |
 | Origin | MIUIX Demibold.ChevronBackward | Demibold | 原线宽加 0.55 个视口单位 |
 
-`Back` 用于离开页面，`ChevronBackward`、`ChevronForward` 用于前后翻项。`drawables` 收录预设审阅过的 Lucide / Lucide Extended 素材，保留轮廓、实心、镂空及选中态。来源记录见 [图标来源](components/docs/PROVENANCE.md)。
+`Back` 用于离开页面，`ChevronBackward`、`ChevronForward` 用于前后翻项。`drawables` 收录预设审阅过的 Lucide / Lucide Extended 素材，保留轮廓、实心、镂空及选中态。全量目录通过 `lucide` 提供 5,384 个图形，含轮廓、实心、双色及上游保留的旧图形。按名导入 `com.aritxonly.teakui.icons.lucide` 下的扩展属性即可使用；上游别名复用同一图形。COUI 设置行通过 `TeakSettingsCategoryGlyph` 显示分类色图标，行首间距与标题对齐。来源记录见 [图标来源](components/docs/PROVENANCE.md)。
 
 ### 分段顶栏和系统材质
 

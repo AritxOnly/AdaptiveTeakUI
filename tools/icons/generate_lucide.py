@@ -18,6 +18,9 @@ def shape_path(node):
     if node.tag == 'circle':
         x, y, r = (float(a[k]) for k in ('cx', 'cy', 'r'))
         return f'M{x-r},{y} a{r},{r} 0 1,0 {2*r},0 a{r},{r} 0 1,0 {-2*r},0 Z'
+    if node.tag == 'ellipse':
+        x, y, rx, ry = (float(a[k]) for k in ('cx', 'cy', 'rx', 'ry'))
+        return f'M{x-rx},{y} a{rx},{ry} 0 1,0 {2*rx},0 a{rx},{ry} 0 1,0 {-2*rx},0 Z'
     if node.tag == 'rect':
         x, y = float(a.get('x', 0)), float(a.get('y', 0))
         w, h = float(a['width']), float(a['height'])

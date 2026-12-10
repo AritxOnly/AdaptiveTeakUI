@@ -34,6 +34,7 @@ kotlin {
 dependencies {
     add("kotlinCompilerPluginClasspath", project(":segment-compiler"))
     api(project(":adapter"))
+    api(project(":lucide"))
     implementation(project(":theme-color"))
     implementation(libs.coui.ui)
     implementation(libs.coui.preference)

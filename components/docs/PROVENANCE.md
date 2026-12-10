@@ -150,3 +150,9 @@
 通用矢量按语义映射到项目已固定的 MIUIX 扩展图标及 COUI 2.1.0 的原生图标。Origin 使用 MIUIX Demibold，分享在 Hyper 沿用预设的 Medium。图标依赖使用两个上游的缓存，组件库只保存映射。
 
 Lucide / Lucide Extended 粗版随常规版从同一份审阅样本生成。Origin 给线框增加 0.55 个视口单位，为填充轮廓补 0.4 单位描边，复用原来的裁切和路径填充规则。
+
+### 全量 Lucide 目录
+
+`:lucide` 使用 Iconify 发布的 Lucide 1.2.165 和 Lucide Extended 1.2.9 图标数据包（版本号为数据包版本）。两份 npm 快照和 SHA-512 完整性校验存于 `tools/icons/upstream`。它们分别包含 2,275 和 3,109 个独立图形，包含上游标记为 hidden 的旧图形；306 个别名中有 4 个与正名对应同一 Kotlin 拼写。原设计和许可证沿用上方 Lucide 和 Lucide Extended 声明。
+
+运行 `python3 tools/icons/generate_lucide_catalog.py` 可离线重建类型化入口；加 `--check` 可核对源码和快照。图标几何只保存一份，主题决定线宽，双色图层保留上游的 15% 透明度。每个字重最多保留最近使用的 128 个已解析矢量。
