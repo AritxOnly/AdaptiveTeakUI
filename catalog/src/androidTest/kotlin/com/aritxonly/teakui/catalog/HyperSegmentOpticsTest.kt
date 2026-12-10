@@ -56,7 +56,9 @@ class HyperSegmentOpticsTest {
                 val circleDepth = reach - hypot((reach - px).coerceAtLeast(0f), reach - py)
                 if (circleDepth < 1f) continue
                 val distance = contour.minOf { hypot(px - it[0], py - it[1]) }
-                if (distance !in 1f..12f || abs(circleDepth - distance) < .5f) continue
+                if (distance !in 1f..12f) continue
+                // 短胶囊随宽高比趋近 1 而接近圆；只有长轨道才要求两种轮廓明显分开。
+                if (width >= 2 * height && abs(circleDepth - distance) < .5f) continue
                 val fraction = 1f - Color.alpha(bitmap.getPixel(x, y)) / 255f
                 totalError += abs(fraction * fraction * reach - distance)
                 samples++
