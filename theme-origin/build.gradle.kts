@@ -27,6 +27,8 @@ kotlin {
 }
 
 dependencies {
+    implementation(libs.alg.backdrop)
+    implementation(libs.kyant.shapes)
     implementation(project(":adapter"))
     implementation(project(":components"))
     // 首期未定制的表单和弹层复用已有实现。

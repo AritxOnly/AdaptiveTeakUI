@@ -2,6 +2,7 @@
 package com.aritxonly.teakui
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.ColorScheme
 import com.aritxonly.teakui.theme.TeakContentTheme
 import top.yukonga.miuix.kmp.theme.Colors
@@ -18,8 +19,14 @@ fun TeakUITheme(mode: ThemeMode = deviceThemeMode(), content: @Composable () -> 
 
 @Composable
 fun TeakUITheme(mode: ThemeMode, dark: Boolean, content: @Composable () -> Unit) {
-    val light = remember { hyperLightColors() }
-    val night = remember { hyperDarkColors() }
+    val defaultAccent = if (mode == ThemeMode.Origin) Color(if (dark) 0xFF68A4FF else 0xFF1476FF) else Color.Unspecified
+    TeakUITheme(mode, dark, defaultAccent, content)
+}
+
+@Composable
+fun TeakUITheme(mode: ThemeMode, dark: Boolean = isSystemInDarkTheme(), accentColor: Color, content: @Composable () -> Unit) {
+    val light = remember(accentColor) { hyperLightColors().let { if (accentColor == Color.Unspecified) it else it.copy(primary = accentColor) } }
+    val night = remember(accentColor) { hyperDarkColors().let { if (accentColor == Color.Unspecified) it else it.copy(primary = accentColor) } }
     val material = remember(dark, light, night) { appMaterialColors(dark, if (dark) night else light) }
     TeakUITheme(dark = dark, mode = mode, lightColors = light, darkColors = night,
         materialColors = material, content = content)

@@ -26,7 +26,7 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
     override val body: androidx.compose.ui.text.TextStyle @Composable get() = OriginTextStyles.body
     @Composable override fun systemMaterialSurface() = originGlass()
     @Composable override fun systemMaterialInteraction() = originInteraction()
-    @Composable override fun interactiveSystemMaterialSurface() = originInteraction().then(originGlass())
+    @Composable override fun interactiveSystemMaterialSurface() = originGlass(interactive = true)
     @Composable override fun systemMaterialShadow(shape: Shape, alpha: Float, alphaProvider: (() -> Float)?) =
         Modifier.originShadow(shape, alphaProvider?.invoke() ?: alpha)
 
