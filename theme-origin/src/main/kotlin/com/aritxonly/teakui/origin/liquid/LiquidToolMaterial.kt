@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teakui.material.originGlassWhiteOverlay
+import com.aritxonly.teakui.material.originGlassBlur
 import com.aritxonly.teakui.material.originGlassShadowStyle
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.BackdropEffectScope
@@ -27,15 +28,15 @@ import com.kyant.backdrop.shadow.Shadow
 import com.kyant.shapes.Capsule
 
 private val LightEdgeHighlight = Highlight(
-    width = 1.2.dp,
-    blurRadius = 1.25.dp,
+    width = 1.4.dp,
+    blurRadius = 1.dp,
     alpha = .98f,
     // 高光按背景亮度混合，避免浅色底图在上下缘叠加成实白边线。
     style = HighlightStyle.Default(color = Color.White, blendMode = BlendMode.SrcOver, angle = 90f, falloff = 1.45f),
 )
 
 // 暗底上的白边对比更高，保留柔化宽度，只降低亮度峰值。
-private val DarkEdgeHighlight = LightEdgeHighlight.copy(width = .78.dp, alpha = .18f)
+private val DarkEdgeHighlight = LightEdgeHighlight.copy(width = .9.dp, alpha = .25f)
 
 internal fun originEdgeHighlight(isLight: Boolean) = if (isLight) LightEdgeHighlight else DarkEdgeHighlight
 
@@ -46,11 +47,11 @@ internal fun BackdropEffectScope.originGlassOptics(
     refractionProgress: Float = 1f,
 ) {
     if (isLight) vibrancy()
-    blur(blurRadius.toPx())
+    blur(originGlassBlur(blurRadius).toPx())
     if (refractionEnabled && refractionProgress > 0f) {
         lens(
-            15.dp.toPx() * refractionProgress,
-            (if (isLight) 32.dp else 19.dp).toPx() * refractionProgress,
+            12.dp.toPx() * refractionProgress,
+            (if (isLight) 26.dp else 16.dp).toPx() * refractionProgress,
             depthEffect = true,
         )
     }

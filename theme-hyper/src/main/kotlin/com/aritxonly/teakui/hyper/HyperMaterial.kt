@@ -61,11 +61,12 @@ internal object HyperMaterial : MaterialRenderer {
 
 @Composable
 internal fun HyperSegment(labels: List<String>, selected: Int, select: (Int) -> Unit,
-    modifier: Modifier, material: Boolean, position: State<Float>?, overflowSlots: Int?) {
+    modifier: Modifier, material: Boolean, position: State<Float>?, overflowSlots: Int?, fullWidth: Boolean = false) {
     val backdrop = if (material) LocalSystemGlassBackdrop.current else null
     val progress = if (backdrop == null) 0f else materialProgress()
-    if (overflowSlots == null && position == null) {
-        ImmersiveTextTabRow(labels, selected, select, modifier, materialProgress = progress, backdrop = backdrop)
+    if (fullWidth || (overflowSlots == null && position == null)) {
+        ImmersiveTextTabRow(labels, selected, select, modifier, materialProgress = progress, backdrop = backdrop,
+            fullWidth = fullWidth, position = position)
     } else {
         CompositionLocalProvider(LocalTeakBackdrop provides backdrop) {
             BoxWithConstraints(modifier) {

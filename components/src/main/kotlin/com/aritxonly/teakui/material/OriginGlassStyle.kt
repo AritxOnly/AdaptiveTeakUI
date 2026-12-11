@@ -7,13 +7,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teakui.adapter.ThemeImplementation
 
 /** 叠在 Origin 玻璃底片上，位于控件内容与材质高光下方。 */
 @ThemeImplementation
 fun originGlassWhiteOverlay(isLight: Boolean): Color =
-    Color.White.copy(alpha = if (isLight) .20f else .05f)
+    Color.White.copy(alpha = if (isLight) .20f else .035f)
+
+/** 两条 Origin 玻璃管线使用相同比例，保留各组件原本的强度差。 */
+@ThemeImplementation
+fun originGlassOpacity(alpha: Float): Float = alpha * .9f
+
+@ThemeImplementation
+fun originGlassBlur(radius: Dp): Dp = radius * .9f
 
 @ThemeImplementation
 fun originGlassShadowStyle(isLight: Boolean): Shadow = Shadow(

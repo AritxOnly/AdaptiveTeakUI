@@ -71,7 +71,7 @@ internal fun LiquidBottomTabs(
 ) {
     val glassEdge = originEdgeHighlight(isLightTheme)
     val dragEdgeWidth = if (isLightTheme) 2.dp else 1.55.dp
-    val dragEdgeAlpha = if (isLightTheme) 1f else .38f
+    val dragEdgeAlpha = if (isLightTheme) 1f else .48f
     val whiteOverlay = originGlassWhiteOverlay(isLightTheme)
     val railShadow = originLiquidShadow(isLightTheme)
 
@@ -241,18 +241,18 @@ internal fun LiquidBottomTabs(
                     effects = {
                         val progress = maxOf(dampedDragAnimation.pressProgress, dampedDragAnimation.tapRefraction)
                         if (refractionEnabled) lens(
-                            8f.dp.toPx() * progress,
-                            7f.dp.toPx() * progress,
+                            6f.dp.toPx() * progress,
+                            5.5f.dp.toPx() * progress,
                             chromaticAberration = true
                         )
                     },
                     highlight = {
                         val drag = dampedDragAnimation.pressProgress.coerceIn(0f, 1f)
                         val progress = maxOf(drag, dampedDragAnimation.tapRefraction)
-                        // 只在透镜抬起时加厚高光，随原有回弹进度恢复。
+                        // 静止时保留柔和轮廓，透镜抬起时加厚并随回弹恢复。
                         glassEdge.copy(
                             width = lerpDp(glassEdge.width, dragEdgeWidth, drag),
-                            alpha = lerp(glassEdge.alpha, dragEdgeAlpha, drag) * progress,
+                            alpha = lerp(glassEdge.alpha, dragEdgeAlpha, drag) * lerp(.18f, 1f, progress),
                         )
                     },
                     shadow = {

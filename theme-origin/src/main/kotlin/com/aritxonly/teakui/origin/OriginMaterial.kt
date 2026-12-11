@@ -1,3 +1,5 @@
+@file:OptIn(com.aritxonly.teakui.adapter.ThemeImplementation::class)
+
 package com.aritxonly.teakui.origin
 
 import androidx.compose.runtime.Composable
@@ -11,6 +13,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teakui.material.LocalTeakMaterialSpec
+import com.aritxonly.teakui.material.originGlassOpacity
 import com.aritxonly.teakui.origin.liquid.InteractiveHighlight
 import com.aritxonly.teakui.origin.liquid.liquidToolMaterial
 import top.yukonga.miuix.kmp.theme.Colors
@@ -38,7 +41,8 @@ internal fun originGlass(
         backdrop = backdrop,
         isInteractive = interactive,
         refractionEnabled = spec.textureBlurEnabled && spec.fineTuning.refractionEnabled,
-        surfaceColor = tint ?: originGlassTint(colors, light, neutral, panel),
+        surfaceColor = tint?.let { it.copy(alpha = originGlassOpacity(it.alpha)) }
+            ?: originGlassTint(colors, light, neutral, panel),
         isLight = light,
         shape = shape,
         blurRadius = blurRadius,
@@ -54,7 +58,7 @@ internal fun originGlassTint(colors: Colors, light: Boolean, neutral: Boolean = 
         else -> colors.surfaceContainerHigh
     }
     val surface = if (neutral) base else lerp(base, colors.primary, if (light) .18f else .07f)
-    return surface.copy(alpha = if (!light) .66f else if (panel) .80f else .56f)
+    return surface.copy(alpha = originGlassOpacity(if (!light) .66f else if (panel) .80f else .56f))
 }
 
 @Composable

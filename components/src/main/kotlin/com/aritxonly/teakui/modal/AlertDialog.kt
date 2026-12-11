@@ -44,6 +44,14 @@ fun AlertDialog(
     val showInlineText = text != null && (renderTextContentInMiuix || miuixSummary == null)
     val showInlineContent = showInlineTitle || showInlineText
     val hasTextAboveActions = showInlineContent || miuixTitle != null || miuixSummary != null
+    val colorActionsInset = if (com.aritxonly.teakui.settings.isColorTheme()) {
+        // COUI 内容槽不带内边距；原生按钮栏在侧边和底部分别留出 16dp。
+        Modifier.padding(
+            start = io.github.suqi8.coui.kmp.layout.DialogButtonBarDefaults.CellPaddingEdge,
+            end = io.github.suqi8.coui.kmp.layout.DialogButtonBarDefaults.CellPaddingEdge,
+            bottom = io.github.suqi8.coui.kmp.layout.DialogButtonBarDefaults.CellPaddingBottom,
+        )
+    } else Modifier
     MiuixDialog(
         show = show,
         onDismissRequest = onDismissRequest,
@@ -56,7 +64,7 @@ fun AlertDialog(
             if (showInlineTitle) title?.invoke()
             if (showInlineText) text?.invoke()
             MiuixDialogActions(
-                modifier = Modifier.fillMaxWidth().padding(
+                modifier = Modifier.fillMaxWidth().then(colorActionsInset).padding(
                     top = if (hasTextAboveActions) TeakModalDefaults.DialogActionTopSpacing else 0.dp,
                 ),
                 secondaryButton = dismissButton,

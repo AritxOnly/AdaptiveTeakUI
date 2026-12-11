@@ -14,7 +14,7 @@
 
 ### TeakSegmentedBar
 
-默认显示全部标签。设置可见项上限时使用正奇数。选项超过上限后，分段条支持拖动，并可通过 position 跟随分页进度。
+默认显示全部标签。设置可见项上限时使用正奇数。选项超过上限后，分段条支持拖动，并可通过 `position` 跟随分页进度。设置 `fullWidth = true` 时在父级可用宽度内显示全部标签，各主题按可用空间分配项宽，忽略 `maxDisplay`。
 
 ```kotlin
 @Composable
@@ -25,10 +25,11 @@ fun TeakSegmentedBar(
     modifier: Modifier = Modifier,
     position: State<Float>? = null,
     maxDisplay: SegmentMaxDisplay = SegmentMaxDisplay.All,
+    fullWidth: Boolean = false,
 )
 ```
 
-[声明位置](../adapter/src/main/kotlin/com/aritxonly/teakui/SystemMaterial.kt#L64)
+[声明位置](../adapter/src/main/kotlin/com/aritxonly/teakui/SystemMaterial.kt#L68)
 
 ## AdaptiveDock.kt
 
@@ -281,7 +282,7 @@ fun Int.toSegmentMaxDisplayNumber(): SegmentMaxDisplay
 
 ### AdaptiveScrollableTabs
 
-支持滚动的分段控件。指示器以弹簧动画在选项之间移动；传入 `position` 可跟随连续分页位置。
+支持滚动的分段控件。指示器以弹簧动画在选项之间移动；传入 `position` 可跟随连续分页位置。设置 `fullWidth = true` 时整行显示所有选项，忽略 `itemWidth`、`scrollable` 和 `maxVisibleItems`。Hyper 和 Origin 的玻璃分段以主题 `primary` 和 `onPrimary` 绘制选中项。
 
 ```kotlin
 @Composable
@@ -298,10 +299,11 @@ fun AdaptiveScrollableTabs(
     scrollable: Boolean = false,
 
     maxVisibleItems: Int = 3,
+    fullWidth: Boolean = false,
 )
 ```
 
-[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/navigation/AdaptiveScrollableTabs.kt#L60)
+[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/navigation/AdaptiveScrollableTabs.kt#L59)
 
 ## ImmersiveTextTabRow.kt
 
@@ -324,7 +326,24 @@ fun ImmersiveTextTabRow(
 )
 ```
 
-[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/navigation/ImmersiveTextTabRow.kt#L79)
+用 `fullWidth = true` 让分段按父级的宽度分配标签。此重载可同时传入连续的分页 `position`。
+
+```kotlin
+@Composable
+fun ImmersiveTextTabRow(
+    tabs: List<String>,
+    selectedTabIndex: Int,
+    onTabSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    materialProgress: Float? = null,
+    backdrop: Backdrop? = LocalTeakBackdrop.current,
+    fullWidth: Boolean,
+    position: State<Float>? = null,
+    leadingControl: (@Composable () -> Unit)? = null,
+)
+```
+
+[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/navigation/ImmersiveTextTabRow.kt#L80)
 
 ## ScrollableSegment.kt
 

@@ -24,8 +24,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import com.aritxonly.teakui.adapter.segment.SegmentSelection
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.sp
 import com.aritxonly.teakui.material.TeakGlassRecipes
 import com.aritxonly.teakui.chrome.LocalTopBarButtonMaterialProgress
@@ -84,13 +85,29 @@ fun ImmersiveTextTabRow(
     materialProgress: Float? = null,
     backdrop: Backdrop? = LocalTeakBackdrop.current,
     leadingControl: (@Composable () -> Unit)? = null,
+) = ImmersiveTextTabRow(
+    tabs, selectedTabIndex, onTabSelected, modifier, materialProgress, backdrop,
+    fullWidth = false, leadingControl = leadingControl,
+)
+
+@Composable
+fun ImmersiveTextTabRow(
+    tabs: List<String>,
+    selectedTabIndex: Int,
+    onTabSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    materialProgress: Float? = null,
+    backdrop: Backdrop? = LocalTeakBackdrop.current,
+    fullWidth: Boolean,
+    position: State<Float>? = null,
+    leadingControl: (@Composable () -> Unit)? = null,
 ) {
     if (tabs.isEmpty()) return
 
     val advancedMaterial = LocalTeakMaterialSpec.current
     val contentColor = MiuixTheme.colorScheme.onSurfaceContainer
     val isDark = contentColor.luminance() > 0.5f
-    val selection = originSegmentSelection(SegmentSelection.immersive(contentColor))
+    val selection = chromeSegmentSelection(contentColor)
     val resolvedMaterialProgress = com.aritxonly.teakui.chrome.topBarToolMaterialProgress(resolveImmersiveTextTabMaterialProgress(
         explicitProgress = materialProgress,
         topBarProgress = LocalTopBarButtonMaterialProgress.current.value,
@@ -100,7 +117,7 @@ fun ImmersiveTextTabRow(
         alpha = resolveImmersiveTextTabContainerAlpha(isDark, resolvedMaterialProgress),
     )
     val resolvedSelectedIndex = resolveImmersiveTextTabIndex(selectedTabIndex, tabs.size)
-    val selectionPosition by animateFloatAsState(
+    val selectionPosition = position ?: animateFloatAsState(
         targetValue = resolvedSelectedIndex.toFloat(),
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioLowBouncy,
@@ -109,15 +126,16 @@ fun ImmersiveTextTabRow(
         label = "immersive_text_tab_selection_position",
     )
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
             .height(ImmersiveTextTabRowDefaults.Height),
         contentAlignment = Alignment.Center,
     ) {
+        val trackWidth = if (fullWidth && constraints.hasBoundedWidth) Modifier
+            else Modifier.widthIn(max = ImmersiveTextTabRowDefaults.MaximumWidth)
         Box(
-            modifier = Modifier
-                .widthIn(max = ImmersiveTextTabRowDefaults.MaximumWidth)
+            modifier = trackWidth
                 .fillMaxWidth()
                 .height(ImmersiveTextTabRowDefaults.Height),
         ) {
@@ -151,7 +169,10 @@ fun ImmersiveTextTabRow(
 
                     Box(
                         modifier = Modifier
-                            .offset(x = leadingWidth + itemWidth * selectionPosition)
+                            .offset {
+                                val x = leadingWidth + itemWidth * selectionPosition.value
+                                IntOffset(x.roundToPx(), 0)
+                            }
                             .width(itemWidth)
                             .fillMaxHeight()
                             .clip(HyperSegmentCapsule)
@@ -178,8 +199,7 @@ fun ImmersiveTextTabRow(
                             val interactionSource = remember { MutableInteractionSource() }
 
                             Box(
-                                modifier = Modifier
-                                    .width(itemWidth)
+                                modifier = (if (fullWidth) Modifier.weight(1f) else Modifier.width(itemWidth))
                                     .fillMaxHeight()
                                     .clip(HyperSegmentCapsule)
                                     .selectable(

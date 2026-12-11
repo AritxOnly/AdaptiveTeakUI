@@ -26,7 +26,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import com.aritxonly.teakui.adapter.segment.LocalSegmentPalette
 import com.aritxonly.teakui.adapter.segment.SegmentPalette
-import com.aritxonly.teakui.adapter.segment.SegmentSelection
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -73,22 +72,24 @@ fun AdaptiveScrollableTabs(
     scrollable: Boolean = false,
     /** 向下取最近的正奇数；非正数按 1 处理，关闭滚动时忽略。 */
     maxVisibleItems: Int = 3,
+    /** 全部标签按父级宽度分配，忽略固定项宽和可见项上限。 */
+    fullWidth: Boolean = false,
 ) {
     if (options.isEmpty()) return
     if (options.size >= 2 && LocalThemeAdapter.current.useSegmentForPagerTabs &&
         !com.aritxonly.teakui.theme.TeakUiStyle.isClassic
     ) {
-        val display = if (scrollable) normalizedTabLimit(maxVisibleItems).toSegmentMaxDisplayNumber()
+        val display = if (scrollable && !fullWidth) normalizedTabLimit(maxVisibleItems).toSegmentMaxDisplayNumber()
             else SegmentMaxDisplay.All
-        val width = itemWidth * minOf(options.size, display.count) + 8.dp
-        val selection = originSegmentSelection(SegmentSelection.immersive(MiuixTheme.colorScheme.onBackground))
+        val layout = if (fullWidth) modifier else modifier.width(itemWidth * minOf(options.size, display.count) + 8.dp)
+        val selection = chromeSegmentSelection(MiuixTheme.colorScheme.onBackground)
         CompositionLocalProvider(LocalSegmentPalette provides SegmentPalette(selection)) {
             TeakSegmentedBar(options, selected.coerceIn(options.indices), onSelect,
-                modifier.width(width).systemMaterial(), position, display)
+                layout.systemMaterial(), position, display, fullWidth)
         }
         return
     }
-    if (scrollable && options.size > normalizedTabLimit(maxVisibleItems)) {
+    if (!fullWidth && scrollable && options.size > normalizedTabLimit(maxVisibleItems)) {
         ScrollableSegment(options, selected, onSelect, modifier, itemWidth, materialAlpha, position,
             maxVisibleItems)
         return
@@ -119,7 +120,15 @@ fun AdaptiveScrollableTabs(
         animIndex = { springIndex.value }
     }
     if (com.aritxonly.teakui.theme.TeakUiStyle.isClassic) {
-        ClassicSegmentedBar(options, activeIndex, onSelect, modifier, itemWidth, animIndex)
+        val layout = if (fullWidth) modifier.fillMaxWidth() else modifier
+        ClassicSegmentedBar(options, activeIndex, onSelect, layout, itemWidth, animIndex)
+    } else if (fullWidth) {
+        BoxWithConstraints(modifier.fillMaxWidth()) {
+            val slotWidth = if (constraints.hasBoundedWidth) (maxWidth - 8.dp).coerceAtLeast(0.dp) / options.size
+                else itemWidth
+            GlassSegmentedBar(options, activeIndex, onSelect, Modifier.fillMaxWidth(), slotWidth, materialAlpha,
+                animIndex, fillTrack = constraints.hasBoundedWidth)
+        }
     } else {
         GlassSegmentedBar(options, activeIndex, onSelect, modifier, itemWidth, materialAlpha, animIndex)
     }
@@ -184,9 +193,10 @@ private fun GlassSegmentedBar(
     itemWidth: Dp,
     materialAlpha: Float,
     animIndex: () -> Float,
+    fillTrack: Boolean = false,
 ) {
     val colors = MiuixTheme.colorScheme
-    val selection = originSegmentSelection(SegmentSelection.immersive(MiuixTheme.colorScheme.onBackground))
+    val selection = chromeSegmentSelection(colors.onBackground)
     val advancedMaterial = LocalTeakMaterialSpec.current
     val recipe = TeakGlassRecipes.floatingNavigation(advancedMaterial.fineTuning)
     val backdrop = LocalTeakBackdrop.current
@@ -208,7 +218,7 @@ private fun GlassSegmentedBar(
                     .clip(HyperSegmentCapsule)
                     .background(selection.indicator),
             )
-            Row {
+            Row(modifier = if (fillTrack) Modifier.fillMaxWidth() else Modifier) {
                 options.forEachIndexed { index, label ->
                     val active = index == selected
                     val textColor by animateColorAsState(
@@ -216,8 +226,7 @@ private fun GlassSegmentedBar(
                         label = "segmented_text_color",
                     )
                     Box(
-                        modifier = Modifier
-                            .width(itemWidth)
+                        modifier = (if (fillTrack) Modifier.weight(1f) else Modifier.width(itemWidth))
                             .height(32.dp)
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },

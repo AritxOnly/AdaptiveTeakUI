@@ -33,6 +33,11 @@ object HyperAdapter : ThemeAdapter, TopBarRenderer by HyperTopBars, com.aritxonl
         HyperSegment(labels, selected, select, modifier, material, position, overflowSlots)
     }
 
+    @Composable override fun Segment(labels: List<String>, selected: Int, select: (Int) -> Unit,
+        modifier: Modifier, material: Boolean, position: androidx.compose.runtime.State<Float>?, overflowSlots: Int?, fullWidth: Boolean) {
+        HyperSegment(labels, selected, select, modifier, material, position, overflowSlots, fullWidth)
+    }
+
     override val colors: com.aritxonly.teakui.TeakColors @Composable get() = MiuixTheme.colorScheme.let {
         com.aritxonly.teakui.TeakColors(it.primary, it.surfaceContainer, it.onBackground, it.onBackgroundVariant)
     }

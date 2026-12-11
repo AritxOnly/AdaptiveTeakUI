@@ -982,7 +982,29 @@ fun Modifier.officialMiuixGlassMaterial(
 fun originGlassWhiteOverlay(isLight: Boolean): Color
 ```
 
-[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/material/OriginGlassStyle.kt#L15)
+[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/material/OriginGlassStyle.kt#L16)
+
+### originGlassOpacity
+
+为 Origin 底栏、工具和面板统一校准玻璃底色的不透明度。
+
+```kotlin
+@ThemeImplementation
+fun originGlassOpacity(alpha: Float): Float
+```
+
+[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/material/OriginGlassStyle.kt#L21)
+
+### originGlassBlur
+
+统一 Origin 材质的模糊强度比例，各组件保留自己的半径设置。
+
+```kotlin
+@ThemeImplementation
+fun originGlassBlur(radius: Dp): Dp
+```
+
+[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/material/OriginGlassStyle.kt#L24)
 
 ### originGlassShadowStyle
 
@@ -991,7 +1013,7 @@ fun originGlassWhiteOverlay(isLight: Boolean): Color
 fun originGlassShadowStyle(isLight: Boolean): Shadow
 ```
 
-[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/material/OriginGlassStyle.kt#L19)
+[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/material/OriginGlassStyle.kt#L27)
 
 ### originGlassShadow
 
@@ -1005,7 +1027,7 @@ fun Modifier.originGlassShadow(
 ): Modifier
 ```
 
-[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/material/OriginGlassStyle.kt#L26)
+[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/material/OriginGlassStyle.kt#L34)
 
 ## TeakFlashIndication.kt
 

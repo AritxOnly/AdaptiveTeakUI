@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
-import com.aritxonly.teakui.adapter.segment.SegmentSelection
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -135,7 +134,7 @@ private fun ScrollableSegmentLabel(
         contentAlignment = Alignment.Center,
     ) {
         val color by animateColorAsState(
-            if (index != active) colors.onBackgroundVariant else if (classic) colors.primary else originSegmentSelection(SegmentSelection.immersive(colors.onBackground)).label,
+            if (index != active) colors.onBackgroundVariant else if (classic) colors.primary else chromeSegmentSelection(colors.onBackground).label,
             tween(if (TeakMotion.enabled) 120 else 0),
         )
         Text(text = label, fontSize = 13.sp, maxLines = 1, color = color,
@@ -185,5 +184,5 @@ private fun ScrollableSegmentIndicator(
             // 中间位置保持不动，只有胶囊形状随速度拉伸并回弹。
             scaleX = pressScale.value * (1f + stretch.value)
             scaleY = pressScale.value / (1f + stretch.value * .35f)
-        }.background(if (classic) color else originSegmentSelection(SegmentSelection.immersive(MiuixTheme.colorScheme.onBackground)).indicator, HyperSegmentCapsule))
+        }.background(if (classic) color else chromeSegmentSelection(MiuixTheme.colorScheme.onBackground).indicator, HyperSegmentCapsule))
 }

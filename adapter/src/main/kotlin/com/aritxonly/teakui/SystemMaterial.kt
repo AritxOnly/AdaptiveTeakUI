@@ -1,6 +1,7 @@
 @file:OptIn(ThemeImplementation::class)
 package com.aritxonly.teakui
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
@@ -59,7 +60,10 @@ fun Modifier.consumeSystemMaterial(motionEnabled: Boolean = true): Modifier {
     }
 }
 
-/** 默认显示全部标签。设置可见项上限时使用正奇数。选项超过上限后，分段条支持拖动，并可通过 position 跟随分页进度。 */
+/**
+ * 默认显示全部标签。设置可见项上限时使用正奇数。选项超过上限后，分段条支持拖动，并可通过 position 跟随分页进度。
+ * [fullWidth] 让分段条铺满父级约束的宽度、按宽度分配所有标签，并忽略 [maxDisplay]。
+ */
 @Composable
 fun TeakSegmentedBar(
     labels: List<String>,
@@ -68,9 +72,11 @@ fun TeakSegmentedBar(
     modifier: Modifier = Modifier,
     position: State<Float>? = null,
     maxDisplay: SegmentMaxDisplay = SegmentMaxDisplay.All,
+    fullWidth: Boolean = false,
 ) {
     require(labels.size >= 2 && selected in labels.indices)
     val material = modifier.requestsSystemMaterial()
-    val layout = modifier.consumeSystemMaterial()
-    LocalThemeAdapter.current.Segment(labels, selected, onSelect, layout, material, position, maxDisplay.count.takeIf { it < labels.size })
+    val layout = modifier.consumeSystemMaterial().then(if (fullWidth) Modifier.fillMaxWidth() else Modifier)
+    val overflow = maxDisplay.count.takeIf { !fullWidth && it < labels.size }
+    LocalThemeAdapter.current.Segment(labels, selected, onSelect, layout, material, position, overflow, fullWidth)
 }

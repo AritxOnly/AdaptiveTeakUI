@@ -476,6 +476,9 @@ fun backIcon(fallback: androidx.compose.ui.graphics.vector.ImageVector): android
 ```kotlin
 @Composable fun Segment(labels: List<String>, selected: Int, select: (Int) -> Unit,
 modifier: androidx.compose.ui.Modifier, material: Boolean, position: androidx.compose.runtime.State<Float>?, overflowSlots: Int?)
+@Composable fun Segment(labels: List<String>, selected: Int, select: (Int) -> Unit,
+modifier: androidx.compose.ui.Modifier, material: Boolean, position: androidx.compose.runtime.State<Float>?, overflowSlots: Int?,
+fullWidth: Boolean)
 ```
 
 [声明位置](../adapter/src/main/kotlin/com/aritxonly/teakui/adapter/Renderer.kt#L44)
@@ -487,7 +490,7 @@ modifier: androidx.compose.ui.Modifier, material: Boolean, position: androidx.co
 @Composable fun AdaptiveDock(items: List<com.aritxonly.teakui.AdaptiveDockItem>, selected: String, select: (String) -> Unit, modifier: androidx.compose.ui.Modifier, selectedColor: androidx.compose.ui.graphics.Color, dragSelect: (String) -> Unit, action: (@Composable () -> Unit)?)
 ```
 
-[声明位置](../adapter/src/main/kotlin/com/aritxonly/teakui/adapter/Renderer.kt#L47)
+[声明位置](../adapter/src/main/kotlin/com/aritxonly/teakui/adapter/Renderer.kt#L51)
 
 ### NavigationRenderer.Rail
 

@@ -44,6 +44,10 @@ interface NavigationRenderer {
     @Composable fun Segment(labels: List<String>, selected: Int, select: (Int) -> Unit,
         modifier: androidx.compose.ui.Modifier, material: Boolean, position: androidx.compose.runtime.State<Float>?, overflowSlots: Int?)
 
+    @Composable fun Segment(labels: List<String>, selected: Int, select: (Int) -> Unit,
+        modifier: androidx.compose.ui.Modifier, material: Boolean, position: androidx.compose.runtime.State<Float>?, overflowSlots: Int?,
+        fullWidth: Boolean) = Segment(labels, selected, select, modifier, material, position, overflowSlots.takeUnless { fullWidth })
+
     @Composable fun AdaptiveDock(items: List<com.aritxonly.teakui.AdaptiveDockItem>, selected: String, select: (String) -> Unit, modifier: androidx.compose.ui.Modifier, selectedColor: androidx.compose.ui.graphics.Color, action: (@Composable () -> Unit)?)
     @Composable fun AdaptiveDock(items: List<com.aritxonly.teakui.AdaptiveDockItem>, selected: String, select: (String) -> Unit, modifier: androidx.compose.ui.Modifier, selectedColor: androidx.compose.ui.graphics.Color, dragSelect: (String) -> Unit, action: (@Composable () -> Unit)?) =
         AdaptiveDock(items, selected, select, modifier, selectedColor, action)

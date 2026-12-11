@@ -24,6 +24,44 @@ import org.junit.Test
 class AlertAndBackdropTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
+    @Test fun colorWindowAlertKeepsCustomActionsInsideTheCard() {
+        val dark = mutableStateOf(false)
+        val show = mutableStateOf(true)
+        rule.activityRule.scenario.onActivity { activity ->
+            activity.setContent {
+                TeakUITheme(ThemeMode.Color, dark.value) {
+                    com.aritxonly.teakui.modal.AlertDialog(
+                        show = show.value,
+                        onDismissRequest = { show.value = false },
+                        modifier = Modifier.testTag("card"),
+                        miuixTitle = "删除会话？",
+                        miuixSummary = "删除后可以重新发起私信。",
+                        confirmButton = {
+                            com.aritxonly.teakui.modal.TextButton(
+                                onClick = { show.value = false }, miuixText = "删除",
+                            ) {}
+                        },
+                        dismissButton = {
+                            com.aritxonly.teakui.modal.TextButton(
+                                onClick = { show.value = false }, miuixText = "取消",
+                            ) {}
+                        },
+                    )
+                }
+            }
+        }
+        for (night in listOf(false, true)) {
+            rule.runOnIdle { dark.value = night; show.value = true }
+            val card = rule.onNodeWithTag("card").getUnclippedBoundsInRoot()
+            val cancel = rule.onNode(hasClickAction() and hasText("取消")).getUnclippedBoundsInRoot()
+            val delete = rule.onNode(hasClickAction() and hasText("删除")).getUnclippedBoundsInRoot()
+            assertTrue(cancel.left - card.left >= 15.dp)
+            assertTrue(card.right - delete.right >= 15.dp)
+            assertTrue(card.bottom - maxOf(cancel.bottom, delete.bottom) >= 15.dp)
+            rule.onNode(hasClickAction() and hasText("取消")).performClick()
+        }
+    }
+
     @Test fun presetActionsHaveTheSameOrderAndDispatchInBothThemes() {
         for (mode in supportedModes) {
             rule.runOnUiThread { rule.activity.setContent { key(mode) { Catalog("components/feedback", mode) } } }
