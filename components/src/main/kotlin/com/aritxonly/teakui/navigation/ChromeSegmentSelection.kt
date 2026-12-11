@@ -15,9 +15,10 @@ internal fun originSegmentSelection(fallback: SegmentSelection): SegmentSelectio
 
 /** 顶部玻璃分段使用主色及配对文字；Color 的原生 Segment 沿用中性配色。 */
 @Composable
-internal fun chromeSegmentSelection(onSurface: Color): SegmentSelection =
-    if (LocalTeakThemeMode.current == ThemeMode.Color) SegmentSelection.immersive(onSurface)
-    else primarySegmentSelection()
+internal fun chromeSegmentSelection(onSurface: Color): SegmentSelection = when (LocalTeakThemeMode.current) {
+    ThemeMode.Hyper, ThemeMode.Origin -> primarySegmentSelection()
+    else -> SegmentSelection.immersive(onSurface)
+}
 
 @Composable
 private fun primarySegmentSelection(): SegmentSelection {
