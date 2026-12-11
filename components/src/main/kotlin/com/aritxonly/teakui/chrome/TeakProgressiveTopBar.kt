@@ -15,6 +15,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.aritxonly.teakui.LocalTeakThemeMode
+import com.aritxonly.teakui.topBarMaterialProgress
 import com.aritxonly.teakui.adapter.LocalThemeAdapter
 import com.aritxonly.teakui.adapter.ThemeImplementation
 import com.aritxonly.teakui.material.TopBarGlassShadowHost
@@ -90,11 +92,14 @@ fun ProgressiveTopBarMaterial(
      * 只限制背景，前景内容仍按完整高度测量、绘制。
      */
     materialContentHeightLimit: Dp? = null,
+    scrollProgress: Float? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     if (!enabled) { Box(modifier, content = content); return }
     val layers = LocalThemeAdapter.current.progressiveTopBarLayers()
-    val materialTarget = layers.targetProgress(LocalTopBarScrollProgress.current).coerceIn(0f, 1f)
+    val pageProgress = scrollProgress ?: LocalTopBarScrollProgress.current
+    val progress = LocalTeakThemeMode.current.topBarMaterialProgress(pageProgress)
+    val materialTarget = layers.targetProgress(progress).coerceIn(0f, 1f)
     val materialProgress = rememberTopBarEdgeProgress(materialTarget)
     val toolProgress = if (LocalThemeAdapter.current.toolMaterialFollowsScroll) materialProgress
         else remember { androidx.compose.runtime.mutableFloatStateOf(1f) }
@@ -117,6 +122,7 @@ fun ProgressiveTopBarMaterial(
             Box { layers.Background(materialProgress, Modifier.matchParentSize()) }
             Box {
                 CompositionLocalProvider(
+                    LocalTopBarScrollProgress provides pageProgress,
                     LocalProgressiveTopBarMaterialHosted provides true,
                     LocalTopBarButtonMaterialProgress provides toolProgress,
                 ) {

@@ -169,3 +169,7 @@ python3 tools/check-deadliner-pages.py ../Deadliner
 
 
 Miuix 固定于 compose-miuix-ui 的 `bc1024d78a154f5167efff262ae5ed66264c481e`（Apache-2.0）。`tools/setup-miuix.py` 在固定源码上应用 `tools/miuix-patches/` 中的导航、玻璃弹层补丁以及脚本中的下拉刷新几何补丁；这些修改与 bdFun 共用。升级上游时应重新核对补丁与许可证。`--target` 可指定输出目录，供组合构建宿主复用同一份脚本和补丁。
+
+### 顶栏材质 API
+
+`TeakOverlayTopBarMaterial(scrollProgress = progress) { … }` 和 `ProgressiveTopBarMaterial(scrollProgress = progress) { … }` 接收页面的归一化进度。Hyper 从透明渐显到完整玻璃，Color 和 Origin 始终显示各自材质。省略进度时，渐进宿主沿用页面提供的进度，浮层宿主保留已有的 Hyper 自绘背景插槽。

@@ -80,7 +80,7 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
     @Composable override fun BoxScope.OverlayTopBarMaterial(baseColor: Color?, dark: Boolean?,
         fallback: @Composable BoxScope.() -> Unit, content: @Composable BoxScope.() -> Unit) {
         if (!LocalProgressiveTopBarMaterialHosted.current) {
-            progressiveTopBarLayers().Background(rememberTopBarEdgeProgress(), Modifier.matchParentSize())
+            progressiveTopBarLayers().Background(rememberTopBarEdgeProgress(1f), Modifier.matchParentSize())
         }
         content()
     }

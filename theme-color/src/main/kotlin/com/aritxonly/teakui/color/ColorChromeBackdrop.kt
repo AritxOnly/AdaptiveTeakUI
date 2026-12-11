@@ -97,7 +97,7 @@ fun rememberColorChromeWithOverlay(overlay: CouiBackdrop?): CouiBackdrop? =
 /** 在自定义顶栏中把凝光层与正文合成后交给前景控件采样。 */
 @Composable
 fun BoxScope.ColorTopBarGlow(
-    baseColor: Color? = null, dark: Boolean? = null, progress: State<Float> = rememberTopBarEdgeProgress(),
+    baseColor: Color? = null, dark: Boolean? = null, progress: State<Float> = rememberTopBarEdgeProgress(1f),
     content: @Composable BoxScope.() -> Unit,
 ) {
     val overlay = rememberColorOverlayBackdrop()
