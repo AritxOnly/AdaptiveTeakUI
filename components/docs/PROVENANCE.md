@@ -147,7 +147,7 @@
 
 ## AdaptiveTeakUIIcons
 
-通用矢量按语义映射到项目已固定的 MIUIX 扩展图标及 COUI 2.1.0 的原生图标。Origin 使用 MIUIX Demibold，分享在 Hyper 沿用预设的 Medium。图标依赖使用两个上游的缓存，组件库只保存映射。
+通用矢量按语义映射到项目已固定的 MIUIX 扩展图标及 COUI 2.1.0 的原生图标。Origin 使用 MIUIX Demibold，分享在 Hyper 和 Color 默认沿用预设的 Medium。Color 默认仅将 Back 和 Settings 替换为 COUI。图标依赖使用两个上游的缓存，组件库只保存映射。
 
 Lucide / Lucide Extended 粗版随常规版从同一份审阅样本生成。Origin 给线框增加 0.55 个视口单位，为填充轮廓补 0.4 单位描边，复用原来的裁切和路径填充规则。
 

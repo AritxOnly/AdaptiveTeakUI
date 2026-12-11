@@ -58,23 +58,40 @@ Deadliner 任务首页使用 `TeakHeaderSegments` 在顶栏中央切换任务和
 
 ### 自适应图标
 
-`com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.current` 从当前主题取得同一语义的图标。普通 Kotlin 代码可传入 `AdaptiveTeakUIIcons.forTheme(mode)`，桌面宽屏和手机底栏也可共享同一实例。
+`TeakIcons.*` 从当前主题选择 MIUIX 或项目已固定的 Lucide / Lucide Extended 图形，返回可直接传给 Compose 的 `ImageVector`。使用 Lucide 扩展时按名导入；基本图标和 Lucide 同名时，基本图标优先，也可通过 `TeakIcons.lucide` 指定 Lucide 版本。
+
+| 入口 | 默认图标 |
+|---|---|
+| `TeakIcons.Hyper.*` | MIUIX 预设和常规 Lucide；分享使用 Medium |
+| `TeakIcons.Color.*` | 与 Hyper 相同，返回和设置分别使用 COUI Back 和 Settings |
+| `TeakIcons.Origin.*` | MIUIX Demibold 和加粗 Lucide；仅有 Basic 版本的图标沿用该版本 |
+
+固定主题目录可在普通 Kotlin 代码中使用。`TeakIcons.miuix` 和 `TeakIcons.coui` 是原生图标库的单例，需要像上游一样导入扩展属性。`com.aritxonly.teakui.icons.*` 同时提供通过实例访问 MIUIX Basic、各字重和 Glass 目录的扩展。
 
 ```kotlin
+import com.aritxonly.teakui.icons.*
 import com.aritxonly.teakui.icons.lucide.CameraDuotone
+import io.github.suqi8.coui.kmp.icon.extended.Search
+import top.yukonga.miuix.kmp.icon.extended.Search
 
-val icons = AdaptiveTeakUIIcons.current
-AppGlyph(icons.lucide.CameraDuotone, tint = ink, contentDescription = "相机")
-AppGlyph(icons.Back, tint = ink, contentDescription = "返回")
-AppGlyph(icons.Search, tint = ink, contentDescription = "搜索")
-AppGlyph(icons.drawables.like(liked), tint = ink, contentDescription = "点赞")
+val originCamera = TeakIcons.Origin.CameraDuotone
+val nativeSearch = TeakIcons.coui.Search
+val lightSearch = TeakIcons.miuix.Light.Search
+
+@Composable
+fun ToolbarIcons() {
+    Icon(TeakIcons.Search, contentDescription = "搜索")
+    Icon(TeakIcons.Search.enforceCOUIIcons(), contentDescription = "搜索")
+    Icon(TeakIcons.CameraDuotone, contentDescription = "相机")
+    Icon(TeakIcons.Search.weight(ws = mapOf(WeightRole.Origin to 400, WeightRole.Hyper to 500)), contentDescription = "搜索")
+    Icon(TeakIcons.Search.enforceWeight(w = 400).scale(0.9f), contentDescription = "搜索")
+    Icon(TeakIcons.resourceFrom(R.drawable.app_icon, scale = 0.9f), contentDescription = "应用图标")
+}
 ```
 
-| 设计风格 | 返回 | 常用操作 | Lucide 线框 |
-|---|---|---|---|
-| Hyper | MIUIX Regular.ChevronBackward | 原预设字重 | 原预设线宽 |
-| Color | COUI Back | 同语义 COUI 原生图标 | 原预设线宽 |
-| Origin | MIUIX Demibold.ChevronBackward | Demibold | 原线宽加 0.55 个视口单位 |
+`.enforceCOUIIcons()` 只在当前为 Color 主题且语义有 COUI 映射时替换，例如 `ArrowRight` 对应 COUI ChevronForward，`SearchCleanup` 对应 COUI Clear。`resourceFrom` 返回 Android drawable 对应的 Compose Painter，可传给 `Icon`、`Image` 或 `AppGlyph`；要保留彩色图片的原色可使用 `Image`。`resourceFrom(res).scale(0.9f)` 与 `resourceFrom(res, scale = 0.9f)` 等价。矢量和 Painter 都围绕中心缩放，布局尺寸和点击范围不变。
+
+`enforceWeight` 接受 1 到 1000，`weight` 只覆盖指定主题。MIUIX 语义图标选最接近的原生档位（300、350、400、500、600），单字重 COUI 语义图标显式选重时使用对应 MIUIX 字形。Lucide 调整原始矢量的描边，纯填充路径保留原始轮廓。连续调用时，后一次显式选择生效。原有 `AdaptiveTeakUIIcons.current` 和 `forTheme(mode)` 继续可用。
 
 `Back` 用于离开页面，`ChevronBackward`、`ChevronForward` 用于前后翻项。`drawables` 收录预设审阅过的 Lucide / Lucide Extended 素材，保留轮廓、实心、镂空及选中态。全量目录通过 `lucide` 提供 5,384 个图形，含轮廓、实心、双色及上游保留的旧图形。按名导入 `com.aritxonly.teakui.icons.lucide` 下的扩展属性即可使用；上游别名复用同一图形。COUI 设置行通过 `TeakSettingsCategoryGlyph` 显示分类色图标，行首间距与标题对齐。来源记录见 [图标来源](components/docs/PROVENANCE.md)。
 

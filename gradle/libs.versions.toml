@@ -10,6 +10,7 @@ kyantShapes = "1.2.0"
 material3 = "1.5.0-alpha22"
 
 [libraries]
+accompanist-drawablepainter = { module = "com.google.accompanist:accompanist-drawablepainter", version = "0.32.0" }
 alg-backdrop = { module = "io.github.kyant0:backdrop-android", version = "2.0.2" }
 coui-ui = { module = "io.github.suqi8.coui.kmp:coui-ui-android", version.ref = "coui" }
 coui-blur = { module = "io.github.suqi8.coui.kmp:coui-blur-android", version.ref = "coui" }

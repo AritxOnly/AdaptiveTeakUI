@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -32,4 +33,16 @@ fun AppGlyph(
     contentDescription: String? = null,
 ) {
     Icon(rememberAntialiasedIconPainter(androidx.compose.ui.res.painterResource(icon)), contentDescription, modifier.size(size), tint)
+}
+
+
+@Composable
+fun AppGlyph(
+    icon: Painter,
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 22.dp,
+    contentDescription: String? = null,
+) {
+    Icon(icon, contentDescription, modifier.size(size), tint)
 }

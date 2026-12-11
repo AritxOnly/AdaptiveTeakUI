@@ -109,10 +109,30 @@ def sources():
                          + '\n'.join(items[start:start + 64]) + '\n')
 
 
+def adaptive_sources():
+    # 入口共享原有图形和字重缓存。新生成的扩展只有转发调用，可由 R8 独立裁剪。
+    groups = defaultdict(list)
+    for prop, _ in sorted(properties()):
+        groups[prop[0]].append(f'val TeakIcons.{prop}: ImageVector @Composable get() = lucide.{prop}')
+    for initial, items in sorted(groups.items()):
+        for start in range(0, len(items), 64):
+            yield f'TeakLucide{initial}{start // 64 + 1:02}.kt', (
+                '// 由 tools/icons/generate_lucide_catalog.py 生成。\n'
+                '@file:Suppress("EXTENSION_SHADOWED_BY_MEMBER")\n'
+                'package com.aritxonly.teakui.icons.lucide\n\n'
+                'import androidx.compose.runtime.Composable\n'
+                'import androidx.compose.ui.graphics.vector.ImageVector\n'
+                'import com.aritxonly.teakui.icons.TeakIcons\n\n'
+                + '\n'.join(items[start:start + 64]) + '\n')
+
+
 def generate(check):
     OUTPUT.mkdir(parents=True, exist_ok=True)
     expected = {OUTPUT / name: text for name, text in sources()}
-    stale = set(OUTPUT.glob('Lucide*.kt')) - expected.keys()
+    adaptive = ROOT / 'components/src/main/kotlin/com/aritxonly/teakui/icons/lucide/generated'
+    adaptive.mkdir(parents=True, exist_ok=True)
+    expected.update({adaptive / name: text for name, text in adaptive_sources()})
+    stale = (set(OUTPUT.glob('Lucide*.kt')) | set(adaptive.glob('TeakLucide*.kt'))) - expected.keys()
     if check:
         wrong = [p for p, text in expected.items() if not p.is_file() or p.read_text() != text]
         if stale or wrong:
