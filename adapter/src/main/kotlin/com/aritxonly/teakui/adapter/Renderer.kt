@@ -45,6 +45,8 @@ interface NavigationRenderer {
         modifier: androidx.compose.ui.Modifier, material: Boolean, position: androidx.compose.runtime.State<Float>?, overflowSlots: Int?)
 
     @Composable fun AdaptiveDock(items: List<com.aritxonly.teakui.AdaptiveDockItem>, selected: String, select: (String) -> Unit, modifier: androidx.compose.ui.Modifier, selectedColor: androidx.compose.ui.graphics.Color, action: (@Composable () -> Unit)?)
+    @Composable fun AdaptiveDock(items: List<com.aritxonly.teakui.AdaptiveDockItem>, selected: String, select: (String) -> Unit, modifier: androidx.compose.ui.Modifier, selectedColor: androidx.compose.ui.graphics.Color, dragSelect: (String) -> Unit, action: (@Composable () -> Unit)?) =
+        AdaptiveDock(items, selected, select, modifier, selectedColor, action)
     @Composable fun Rail(tabs: List<TeakTab>, selected: String, select: (String) -> Unit, action: TeakAction?)
     @Composable fun Dock(tabs: List<TeakTab>, selected: String, select: (String) -> Unit, action: TeakAction?)
 }

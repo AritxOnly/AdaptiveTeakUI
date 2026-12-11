@@ -131,7 +131,7 @@ fun TeakMorphMenuOverlay(controller: TeakMorphMenuController) {
             TeakMenuItem(
                 text = item.text,
                 enabled = item.enabled,
-                contentColor = if (item.danger) Color(0xFFE5484D) else Color.Unspecified,
+                contentColor = if (item.danger) Color(0xFFE5484D) else null,
                 onClick = {
                     if (!item.enabled) return@TeakMenuItem
                     close { item.onClick() }

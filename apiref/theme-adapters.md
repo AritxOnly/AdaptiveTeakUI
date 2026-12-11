@@ -484,6 +484,7 @@ modifier: androidx.compose.ui.Modifier, material: Boolean, position: androidx.co
 
 ```kotlin
 @Composable fun AdaptiveDock(items: List<com.aritxonly.teakui.AdaptiveDockItem>, selected: String, select: (String) -> Unit, modifier: androidx.compose.ui.Modifier, selectedColor: androidx.compose.ui.graphics.Color, action: (@Composable () -> Unit)?)
+@Composable fun AdaptiveDock(items: List<com.aritxonly.teakui.AdaptiveDockItem>, selected: String, select: (String) -> Unit, modifier: androidx.compose.ui.Modifier, selectedColor: androidx.compose.ui.graphics.Color, dragSelect: (String) -> Unit, action: (@Composable () -> Unit)?)
 ```
 
 [声明位置](../adapter/src/main/kotlin/com/aritxonly/teakui/adapter/Renderer.kt#L47)

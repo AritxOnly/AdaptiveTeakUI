@@ -556,21 +556,13 @@ fun rememberTeakReactionPress(interaction: InteractionSource): TeakReactionPress
 
 ### TeakPageSwitchDurationMs
 
-小米官方横向页面切换参数。
-
-取自工作区里 MIUI 文件管理 9.3.0.8 的反编译：
-`com.android.fileexplorer.view.ScrollControlViewPagerV2` 给 ViewPager 换掉了默认
-scroller，用的是 `ViewPagerScroller(context, DecelerateInterpolator(1.5f))`，
-并且把 `startScroll` 的时长固定成 **350ms**（`pad/fragment/ViewPagerScroller.java`）。
-
-`DecelerateInterpolator(1.5f)` 的曲线是 `1 - (1 - t)^3`，也就是三次方减速：
-起步快、尾巴慢。点 tab 和手滑松手吸附都走同一条曲线，手感才一致。
+旧版三次方减速补间的时长为 350 ms，供显式使用该补间的调用方复用。
 
 ```kotlin
 const val TeakPageSwitchDurationMs
 ```
 
-[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/navigation/TeakPageSwitch.kt#L18)
+[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/navigation/TeakPageSwitch.kt#L8)
 
 ### TeakPageSwitchEasing
 
@@ -578,15 +570,17 @@ const val TeakPageSwitchDurationMs
 val TeakPageSwitchEasing: Easing
 ```
 
-[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/navigation/TeakPageSwitch.kt#L20)
+[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/navigation/TeakPageSwitch.kt#L11)
 
 ### TeakPageSwitchSpec
+
+分页切换与松手吸附共用的弹簧动画，阻尼比为 0.9，刚度为 322.27。
 
 ```kotlin
 fun TeakPageSwitchSpec(): AnimationSpec<Float>
 ```
 
-[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/navigation/TeakPageSwitch.kt#L25)
+[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/navigation/TeakPageSwitch.kt#L17)
 
 ## TeakPressScale.kt
 

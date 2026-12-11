@@ -118,7 +118,11 @@ object HyperAdapter : ThemeAdapter, TopBarRenderer by HyperTopBars, com.aritxonl
 
     @Composable override fun AdaptiveDock(items: List<com.aritxonly.teakui.AdaptiveDockItem>, selected: String,
         select: (String) -> Unit, modifier: Modifier, selectedColor: androidx.compose.ui.graphics.Color,
-        action: (@Composable () -> Unit)?) {
+        action: (@Composable () -> Unit)?) = AdaptiveDock(items, selected, select, modifier, selectedColor, select, action)
+
+    @Composable override fun AdaptiveDock(items: List<com.aritxonly.teakui.AdaptiveDockItem>, selected: String,
+        select: (String) -> Unit, modifier: Modifier, selectedColor: androidx.compose.ui.graphics.Color,
+        dragSelect: (String) -> Unit, action: (@Composable () -> Unit)?) {
         Row(modifier, horizontalArrangement = Arrangement.spacedBy(TeakFloatingTabBarDefaults.DetachedSpacing),
             verticalAlignment = Alignment.CenterVertically) {
             val mapped = items.map {
@@ -128,7 +132,8 @@ object HyperAdapter : ThemeAdapter, TopBarRenderer by HyperTopBars, com.aritxonl
                     it.enabled, it.iconScale, it.badge)
             }
             TeakFloatingTabBar(mapped, selected, { select(it.key) }, Modifier.weight(1f, fill = false),
-                layout = TeakFloatingTabLayout.Stacked, selectedContentColor = selectedColor)
+                layout = TeakFloatingTabLayout.Stacked, selectedContentColor = selectedColor,
+                onItemDragged = { dragSelect(it.key) })
             if (action != null) action()
         }
     }

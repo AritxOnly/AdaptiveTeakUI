@@ -71,6 +71,8 @@ fun AdaptiveDock(
 )
 ```
 
+另提供 `onDragSelect: (String) -> Unit` 必填的重载，用于区分拖动与点击；原入口仍将两者交给 `onSelect`。
+
 [声明位置](../adapter/src/main/kotlin/com/aritxonly/teakui/AdaptiveDock.kt#L26)
 
 ## Components.kt
@@ -474,6 +476,7 @@ fun TeakFloatingTabBar(
     selectionVisible: Boolean = true,
     selectedContentColor: Color = Color.Unspecified,
     backdrop: Backdrop? = LocalTeakBackdrop.current,
+    onItemDragged: (TeakFloatingTabItem) -> Unit = onItemSelected,
 )
 ```
 

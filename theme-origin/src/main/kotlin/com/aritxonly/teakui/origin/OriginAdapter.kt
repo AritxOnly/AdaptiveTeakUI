@@ -194,6 +194,9 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
     @Composable override fun AdaptiveDock(items: List<AdaptiveDockItem>, selected: String, select: (String) -> Unit,
         modifier: Modifier, selectedColor: Color, action: (@Composable () -> Unit)?) =
         OriginDock(items, selected, select, modifier, selectedColor, action)
+    @Composable override fun AdaptiveDock(items: List<AdaptiveDockItem>, selected: String, select: (String) -> Unit,
+        modifier: Modifier, selectedColor: Color, dragSelect: (String) -> Unit, action: (@Composable () -> Unit)?) =
+        OriginDock(items, selected, select, modifier, selectedColor, action, dragSelect)
     @Composable override fun Dock(tabs: List<TeakTab>, selected: String, select: (String) -> Unit, action: TeakAction?) =
         OriginDock(tabs.map { AdaptiveDockItem(it.key, it.label, it.icon) }, selected, select,
             Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), Color.Unspecified,

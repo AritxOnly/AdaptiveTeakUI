@@ -25,7 +25,8 @@ internal fun originTabPosition(x: Float, width: Float, count: Int, rtl: Boolean)
 
 @Composable
 internal fun OriginDock(items: List<AdaptiveDockItem>, selected: String, select: (String) -> Unit,
-    modifier: Modifier, selectedColor: Color, action: (@Composable () -> Unit)?) {
+    modifier: Modifier, selectedColor: Color, action: (@Composable () -> Unit)?,
+    dragSelect: (String) -> Unit = select) {
     if (items.isEmpty()) return
     val index = items.indexOfFirst { it.key == selected }.coerceAtLeast(0)
     val accent = if (selectedColor == Color.Unspecified) MiuixTheme.colorScheme.primary else selectedColor
@@ -38,7 +39,7 @@ internal fun OriginDock(items: List<AdaptiveDockItem>, selected: String, select:
             selectedTabIndex = index,
             onTabSelected = { target ->
                 val item = items[target]
-                if (item.enabled) select(item.key)
+                if (item.enabled) dragSelect(item.key)
                 item.enabled
             },
             backdrop = rememberOriginBackdrop(),

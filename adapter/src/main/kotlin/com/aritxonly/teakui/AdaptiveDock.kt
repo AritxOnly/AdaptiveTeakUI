@@ -32,3 +32,14 @@ fun AdaptiveDock(
     LocalThemeAdapter.current.AdaptiveDock(items, selectedKey, onSelect,
         modifier.consumeSystemMaterial(motionEnabled = false), selectedColor, action)
 }
+
+/** 分别处理点击和拖动选择；旧入口仍将两者交给 onSelect。 */
+@Composable
+fun AdaptiveDock(
+    items: List<AdaptiveDockItem>, selectedKey: String, onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier, selectedColor: Color = Color.Unspecified,
+    onDragSelect: (String) -> Unit, action: (@Composable () -> Unit)? = null,
+) {
+    LocalThemeAdapter.current.AdaptiveDock(items, selectedKey, onSelect,
+        modifier.consumeSystemMaterial(motionEnabled = false), selectedColor, onDragSelect, action)
+}

@@ -8,6 +8,25 @@
 
 [返回 API 索引](README.md)
 
+## GlassBoundaryDefinition.kt
+
+`com.aritxonly.teakui.material` · [源码](../components/src/main/kotlin/com/aritxonly/teakui/material/GlassBoundaryDefinition.kt)
+
+### teakGlassEdgeHighlight
+
+给已有内容绘制独立的玻璃描边高光。默认使用当前材质的高光色和描边宽度，可用 `color` 和 `widthScale` 调整。
+
+```kotlin
+@Composable
+fun Modifier.teakGlassEdgeHighlight(
+    shape: Shape,
+    color: Color = Color.Unspecified,
+    widthScale: Float = 1f,
+): Modifier
+```
+
+[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/material/GlassBoundaryDefinition.kt#L29)
+
 ## ShapedSystemMaterial.kt
 
 `com.aritxonly.teakui` · [源码](../components/src/main/kotlin/com/aritxonly/teakui/material/ShapedSystemMaterial.kt)
