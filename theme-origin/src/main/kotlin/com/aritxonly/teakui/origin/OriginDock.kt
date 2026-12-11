@@ -37,6 +37,10 @@ internal fun OriginDock(items: List<AdaptiveDockItem>, selected: String, select:
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         LiquidBottomTabs(
             selectedTabIndex = index,
+            onTabClick = { target ->
+                val item = items[target]
+                if (item.enabled) select(item.key)
+            },
             onTabSelected = { target ->
                 val item = items[target]
                 if (item.enabled) dragSelect(item.key)

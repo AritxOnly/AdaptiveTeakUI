@@ -57,6 +57,7 @@ import kotlin.math.sign
 @Composable
 internal fun LiquidBottomTabs(
     selectedTabIndex: Int,
+    onTabClick: (index: Int) -> Unit,
     onTabSelected: (index: Int) -> Boolean,
     backdrop: Backdrop,
     tabsCount: Int,
@@ -74,6 +75,7 @@ internal fun LiquidBottomTabs(
     val whiteOverlay = originGlassWhiteOverlay(isLightTheme)
     val railShadow = originLiquidShadow(isLightTheme)
 
+    val currentTap by rememberUpdatedState(onTabClick)
     val currentSelect by rememberUpdatedState(onTabSelected)
     val currentSelected by rememberUpdatedState(selectedTabIndex)
     val tabsBackdrop = rememberLayerBackdrop()
@@ -107,7 +109,12 @@ internal fun LiquidBottomTabs(
                 visibilityThreshold = 0.001f,
                 initialScale = 1f,
                 pressedScale = 78f / 56f,
-                onDragStarted = {},
+                onTap = { position, lensPosition ->
+                    // 回弹中的透镜也能命中；按手指落点计算轨道标签。
+                    val fraction = position.x / tabWidth
+                    val tab = lensPosition + (if (isLtr) fraction else 1f - fraction) - .5f
+                    currentTap(tab.fastRoundToInt().fastCoerceIn(0, tabsCount - 1))
+                },
                 onDragStopped = { cancelled ->
                     val targetIndex = targetValue.fastRoundToInt().fastCoerceIn(0, tabsCount - 1)
                     val accepted = !cancelled && currentSelect(targetIndex)

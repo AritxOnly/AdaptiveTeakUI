@@ -31,7 +31,7 @@ internal class DampedDragAnimation(
     val visibilityThreshold: Float,
     val initialScale: Float,
     val pressedScale: Float,
-    val onDragStarted: DampedDragAnimation.(position: Offset) -> Unit,
+    val onTap: (position: Offset, lensPosition: Float) -> Unit,
     val onDragStopped: DampedDragAnimation.(cancelled: Boolean) -> Unit,
     val onDrag: DampedDragAnimation.(size: IntSize, dragAmount: Offset) -> Unit,
 ) {
@@ -79,24 +79,39 @@ internal class DampedDragAnimation(
     val tapVelocity: Float get() = if (tapCompression.value > 0f) valueAnimation.velocity else 0f
 
     val modifier: Modifier = Modifier.pointerInput(this) {
+        var downPosition = Offset.Zero
+        var downLensPosition = initialValue
+        var movement = Offset.Zero
+        var dragging = false
         inspectDragGestures(
             onDragStart = { down ->
-                activeTap?.cancel()
-                dragDestination = null
-                animationScope.launch { tapCompression.snapTo(0f) }
-                onDragStarted(down.position)
+                downPosition = down.position
+                downLensPosition = value
+                movement = Offset.Zero
+                dragging = false
                 press()
             },
             onDragEnd = {
-                onDragStopped(false)
+                if (dragging) onDragStopped(false) else onTap(downPosition, downLensPosition)
                 release()
             },
             onDragCancel = {
-                onDragStopped(true)
+                if (dragging) onDragStopped(true)
                 release()
             }
-        ) { change, dragAmount ->
-            onDrag(size, dragAmount)
+        ) { _, dragAmount ->
+            if (dragging) {
+                onDrag(size, dragAmount)
+            } else {
+                movement += dragAmount
+                if (movement.getDistance() >= viewConfiguration.touchSlop) {
+                    dragging = true
+                    activeTap?.cancel()
+                    dragDestination = null
+                    animationScope.launch { tapCompression.snapTo(0f) }
+                    onDrag(size, movement)
+                }
+            }
         }
     }
 
