@@ -3,6 +3,7 @@ package com.aritxonly.teakui
 
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.aritxonly.teakui.adapter.*
 
@@ -12,7 +13,16 @@ enum class ActionTone { Neutral, Accent }
 data class TeakOption<T>(val value: T, val label: String)
 data class TeakTab(val key: String, val label: String, val icon: ImageVector)
 data class TeakBarAction(val label: String, val icon: ImageVector, val onClick: () -> Unit)
-data class TeakAction(val label: String, val icon: ImageVector, val tone: ActionTone, val onClick: () -> Unit)
+data class TeakAction(
+    val label: String,
+    val icon: ImageVector,
+    val tone: ActionTone,
+    val onClick: () -> Unit,
+    val glassColor: Color?,
+) {
+    constructor(label: String, icon: ImageVector, tone: ActionTone, onClick: () -> Unit) :
+        this(label, icon, tone, onClick, null)
+}
 
 @Composable
 fun TeakListPage(

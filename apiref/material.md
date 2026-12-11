@@ -181,7 +181,7 @@ fun TeakContainer(
 
 ### topBarMaterialProgress
 
-Color 和 Origin 的顶栏材质常驻；Hyper 沿用页面滚动进度。
+三个主题的顶栏背景都按页面进度渐显。未传入参数时沿用页面提供的进度，页面也没有提供时背景从透明开始。
 
 ```kotlin
 fun ThemeMode.topBarMaterialProgress(scrollProgress: Float?): Float?
@@ -191,7 +191,7 @@ fun ThemeMode.topBarMaterialProgress(scrollProgress: Float?): Float?
 
 ### TeakOverlayTopBarMaterial
 
-Hyper 可传入滚动进度使用主题玻璃，也可通过 fallback 自绘背景。前景始终完整显示。
+传入滚动进度使顶栏背景渐显。Hyper 的前景玻璃随进度变化，Color 和 Origin 的前景玻璃常驻。
 
 ```kotlin
 @Composable

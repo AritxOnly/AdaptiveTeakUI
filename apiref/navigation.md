@@ -122,8 +122,16 @@ data class TeakBarAction(val label: String, val icon: ImageVector, val onClick: 
 
 ### TeakAction
 
+独立底栏按钮可通过 `glassColor` 指定玻璃底色。四参数构造沿用主题与 `tone` 的默认配色。
+
 ```kotlin
-data class TeakAction(val label: String, val icon: ImageVector, val tone: ActionTone, val onClick: () -> Unit)
+data class TeakAction(
+    val label: String,
+    val icon: ImageVector,
+    val tone: ActionTone,
+    val onClick: () -> Unit,
+    val glassColor: Color?,
+)
 ```
 
 [声明位置](../adapter/src/main/kotlin/com/aritxonly/teakui/Components.kt#L15)

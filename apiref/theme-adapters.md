@@ -1297,6 +1297,8 @@ fun CouiPageScaffold(
 
 ### CouiPage
 
+`edgeToEdgeContent` 控制页面横向内边距，`limitContentWidth` 在宽屏启用共享的居中滚动视口。
+
 A `CouiPageScaffold` whose content is a lazy list with the page scroll behaviour and a scroll bar.
 
 @param wide Use the pinned small bar of wide windows, e.g. `wide = isWideWindow()`.
@@ -1320,6 +1322,8 @@ fun CouiPage(
     listState: LazyListState = rememberLazyListState(),
     overlays: @Composable () -> Unit = {},
     background: @Composable () -> Unit = {},
+    edgeToEdgeContent: Boolean = true,
+    limitContentWidth: Boolean = true,
     content: LazyListScope.() -> Unit,
 )
 ```
@@ -1398,3 +1402,50 @@ object OriginAdapter : ThemeAdapter by HyperAdapter
 ```
 
 [声明位置](../theme-origin/src/main/kotlin/com/aritxonly/teakui/origin/OriginAdapter.kt#L31)
+
+## ColorAccentControls.kt
+
+`com.aritxonly.teakui.color` · [源码](../theme-color/src/main/kotlin/com/aritxonly/teakui/color/ColorAccentControls.kt)
+
+### ColorPrimaryButton
+
+使用 COUI 原生主按钮的材质和交互。可传入主题色之外的底色，前景会在需要时调整对比度。
+
+```kotlin
+@Composable
+fun ColorPrimaryButton(
+    onClick: () -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+    cornerRadius: Dp,
+    minHeight: Dp,
+    insideMargin: PaddingValues,
+    containerColor: Color?,
+    contentColor: Color?,
+    disabledColor: Color?,
+    disabledContentColor: Color?,
+    content: @Composable RowScope.(Color) -> Unit,
+)
+```
+
+[声明位置](../theme-color/src/main/kotlin/com/aritxonly/teakui/color/ColorAccentControls.kt#L37)
+
+### ColorFloatingActionButton
+
+使用 COUI 原生浮动操作按钮。`neutral` 选择中性玻璃，其他状态使用 `containerColor` 或主题 `primary`。
+
+```kotlin
+@Composable
+fun ColorFloatingActionButton(
+    onClick: () -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+    size: Dp,
+    containerColor: Color,
+    contentColor: Color,
+    neutral: Boolean,
+    content: @Composable (Color) -> Unit,
+)
+```
+
+[声明位置](../theme-color/src/main/kotlin/com/aritxonly/teakui/color/ColorAccentControls.kt#L81)

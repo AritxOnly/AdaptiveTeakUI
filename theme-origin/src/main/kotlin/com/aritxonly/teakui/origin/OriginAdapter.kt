@@ -19,6 +19,8 @@ import com.aritxonly.teakui.material.originGlassShadow
 import com.aritxonly.teakui.material.originGlassWhiteOverlay
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.*
 import com.aritxonly.teakui.*
@@ -40,7 +42,8 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
 
     @Composable override fun glassSurface(shape: Shape, source: TeakPageMaterialSource?, tint: Color?,
         neutral: Boolean, panel: Boolean, recipe: @Composable () -> Modifier) = originGlass(
-        shape = shape, neutral = neutral, panel = panel, tint = tint,
+        shape = shape, neutral = neutral, panel = panel,
+        tint = tint?.let { if (neutral) it else it.copy(alpha = it.alpha.coerceAtMost(.80f)) },
         blurRadius = if (panel) 14.dp else 8.dp,
         backdrop = rememberOriginBackdrop(rememberMiuixMaterialSource(source)),
         showShadow = false,
@@ -82,7 +85,10 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
     @Composable override fun BoxScope.OverlayTopBarMaterial(baseColor: Color?, dark: Boolean?,
         fallback: @Composable BoxScope.() -> Unit, content: @Composable BoxScope.() -> Unit) {
         if (!LocalProgressiveTopBarMaterialHosted.current) {
-            progressiveTopBarLayers().Background(rememberTopBarEdgeProgress(1f), Modifier.matchParentSize())
+            progressiveTopBarLayers().Background(
+                rememberTopBarEdgeProgress(),
+                Modifier.matchParentSize(),
+            )
         }
         content()
     }
@@ -200,5 +206,27 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
     @Composable override fun Dock(tabs: List<TeakTab>, selected: String, select: (String) -> Unit, action: TeakAction?) =
         OriginDock(tabs.map { AdaptiveDockItem(it.key, it.label, it.icon) }, selected, select,
             Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), Color.Unspecified,
-            action?.let { { TeakTopGlassButton(it.onClick) { Icon(it.icon, it.label) } } })
+            action?.let { { OriginDockAccessory(it) } })
+}
+
+@Composable
+private fun OriginDockAccessory(action: TeakAction) {
+    val colors = MiuixTheme.colorScheme
+    val customFill = action.glassColor?.takeIf { it.isSpecified }
+    val accent = action.tone == ActionTone.Accent || customFill != null
+    val ink = when {
+        customFill != null -> if (customFill.luminance() > .179f) Color.Black else Color.White
+        accent -> colors.onPrimary
+        else -> colors.onSurface
+    }
+    val fill = customFill ?: colors.primary.copy(alpha = .78f).takeIf { accent }
+    val dockHeight = LocalAdaptiveDockHeight.current.coerceAtLeast(52.dp)
+    Box(
+        Modifier.size(dockHeight)
+            .then(originGlass(interactive = true, neutral = !accent, tint = fill))
+            .clickable(interactionSource = null, indication = null, role = Role.Button, onClick = action.onClick),
+        contentAlignment = androidx.compose.ui.Alignment.Center,
+    ) {
+        Icon(action.icon, action.label, Modifier.size(22.dp), tint = ink)
+    }
 }

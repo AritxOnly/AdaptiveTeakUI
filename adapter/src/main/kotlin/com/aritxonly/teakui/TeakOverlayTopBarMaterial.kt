@@ -12,14 +12,13 @@ import com.aritxonly.teakui.adapter.LocalThemeAdapter
 import com.aritxonly.teakui.chrome.LocalTopBarButtonMaterialProgress
 import com.aritxonly.teakui.chrome.LocalTopBarScrollProgress
 import com.aritxonly.teakui.chrome.LocalProgressiveTopBarMaterialHosted
+import com.aritxonly.teakui.chrome.rememberTopBarEdgeProgress
 
-/** Color 和 Origin 的顶栏材质常驻；Hyper 沿用页面滚动进度。 */
-fun ThemeMode.topBarMaterialProgress(scrollProgress: Float?): Float? = when (this) {
-    ThemeMode.Color, ThemeMode.Origin -> 1f
-    else -> scrollProgress?.coerceIn(0f, 1f)
-}
+/** 三个主题都按页面进度渐显顶栏背景。无页面进度时使用渐显起点。 */
+fun ThemeMode.topBarMaterialProgress(scrollProgress: Float?): Float? =
+    scrollProgress?.coerceIn(0f, 1f)
 
-/** Hyper 可传入滚动进度使用主题玻璃，也可通过 fallback 自绘背景。前景始终完整显示。 */
+/** 顶栏背景随滚动渐显，前景玻璃按主题的 [com.aritxonly.teakui.adapter.TopBarRenderer] 策略绘制。 */
 @Composable
 fun BoxScope.TeakOverlayTopBarMaterial(
     baseColor: Color? = null,
@@ -29,20 +28,24 @@ fun BoxScope.TeakOverlayTopBarMaterial(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val adapter = LocalThemeAdapter.current
-    val resolvedProgress = LocalTeakThemeMode.current.topBarMaterialProgress(scrollProgress)
-    val progress = rememberUpdatedState(resolvedProgress ?: 0f)
-    with(adapter) {
-        this@TeakOverlayTopBarMaterial.OverlayTopBarMaterial(baseColor, dark, fallback ?: {
-            if (scrollProgress != null && !LocalProgressiveTopBarMaterialHosted.current) {
-                progressiveTopBarLayers().Background(progress, Modifier.matchParentSize())
+    val pageProgress = scrollProgress ?: LocalTopBarScrollProgress.current
+    val resolvedProgress = LocalTeakThemeMode.current.topBarMaterialProgress(pageProgress)
+    val backgroundProgress = rememberTopBarEdgeProgress(resolvedProgress)
+    val toolProgress = if (adapter.toolMaterialFollowsScroll) backgroundProgress else rememberUpdatedState(1f)
+    CompositionLocalProvider(LocalTopBarScrollProgress provides pageProgress) {
+        with(adapter) {
+            this@TeakOverlayTopBarMaterial.OverlayTopBarMaterial(baseColor, dark, fallback ?: {
+                if (pageProgress != null && !LocalProgressiveTopBarMaterialHosted.current) {
+                    progressiveTopBarLayers().Background(backgroundProgress, Modifier.matchParentSize())
+                }
+            }) {
+                if (LocalProgressiveTopBarMaterialHosted.current ||
+                    (resolvedProgress == null && adapter.toolMaterialFollowsScroll)
+                ) content() else CompositionLocalProvider(
+                    LocalProgressiveTopBarMaterialHosted provides true,
+                    LocalTopBarButtonMaterialProgress provides toolProgress,
+                ) { content() }
             }
-        }) {
-            if (resolvedProgress == null || LocalProgressiveTopBarMaterialHosted.current) content()
-            else CompositionLocalProvider(
-                LocalProgressiveTopBarMaterialHosted provides true,
-                LocalTopBarScrollProgress provides (scrollProgress ?: LocalTopBarScrollProgress.current),
-                LocalTopBarButtonMaterialProgress provides progress,
-            ) { content() }
         }
     }
 }

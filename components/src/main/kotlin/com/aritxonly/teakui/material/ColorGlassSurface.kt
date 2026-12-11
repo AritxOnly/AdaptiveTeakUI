@@ -26,9 +26,7 @@ internal fun ColorGlassSurface(
     val base = LocalThemeAdapter.current.glassSurface(shape, source = null, tint = tint,
         neutral = tintStyle == GlassTintStyle.Neutral, panel = false) { Modifier }
     Box(modifier, propagateMinConstraints = true, contentAlignment = contentAlignment) {
-        val seed = if (tintStyle == GlassTintStyle.Neutral) null else tint
-        Box(Modifier.matchParentSize().colorMaterialOpacity(materialAlpha)
-            .then(base).then(if (seed != null) Modifier.background(seed, shape) else Modifier))
+        Box(Modifier.matchParentSize().colorMaterialOpacity(materialAlpha).then(base))
         Box(Modifier.clip(shape), contentAlignment = contentAlignment, content = content)
         // 唱片封面等可铺满整个内容区域。将同一份轮廓光落在内容上，渐隐只作用于材质。
         Box(Modifier.matchParentSize().colorSurfaceStroke(shape, materialAlpha))

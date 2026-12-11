@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.sp
+import com.aritxonly.teakui.chrome.TeakScrollContainer
 import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
 import io.github.suqi8.coui.kmp.basic.FabPosition
 import io.github.suqi8.coui.kmp.basic.Icon
@@ -67,6 +68,7 @@ import io.github.suqi8.coui.kmp.utils.rememberCOUIFlingBehavior
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
 
 private val LocalCouiListState = compositionLocalOf<LazyListState?> { null }
+internal val LocalCouiPageHorizontalInset = compositionLocalOf { 0.dp }
 
 /** The top bar layouts a [CouiPageScaffold] can use. */
 enum class CouiTopBarStyle {
@@ -203,12 +205,29 @@ private class PageContentPadding(
     override fun calculateBottomPadding(): Dp = max(innerPadding.calculateBottomPadding(), navBottom)
 }
 
+@Stable
+private class PageHorizontalInsetPadding(
+    private val inner: PaddingValues,
+    private val inset: Dp,
+) : PaddingValues {
+    override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp =
+        inner.calculateLeftPadding(layoutDirection) + inset
+
+    override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp =
+        inner.calculateRightPadding(layoutDirection) + inset
+
+    override fun calculateTopPadding(): Dp = inner.calculateTopPadding()
+    override fun calculateBottomPadding(): Dp = inner.calculateBottomPadding()
+}
+
 /**
  * A [CouiPageScaffold] whose content is a lazy list with the page scroll behaviour and a scroll bar.
  *
  * @param wide Use the pinned small bar of wide windows, e.g. `wide = isWideWindow()`.
  * @param overlays Dialogs and bottom sheets of the page. They live here, beside the list, so they
  *   keep the page backdrop and are not disposed when a lazy item scrolls out of view.
+ * @param edgeToEdgeContent Omit the page-level horizontal inset.
+ * @param limitContentWidth Center the list in the shared wide-window viewport.
  */
 @Composable
 fun CouiPage(
@@ -226,6 +245,8 @@ fun CouiPage(
     listState: LazyListState = rememberLazyListState(),
     overlays: @Composable () -> Unit = {},
     background: @Composable () -> Unit = {},
+    edgeToEdgeContent: Boolean = true,
+    limitContentWidth: Boolean = true,
     content: LazyListScope.() -> Unit,
 ) {
     CouiPageScaffold(
@@ -244,16 +265,18 @@ fun CouiPage(
         snackbarHostState = snackbarHostState,
         bottomBar = bottomBar,
     ) { scope ->
-        Box(Modifier.fillMaxSize()) {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.couiPageScroll(scope),
-                contentPadding = scope.contentPadding,
-                // COUI lists fling through SpringOverScroller, longer than Compose's default spline.
-                flingBehavior = rememberCOUIFlingBehavior(),
-            ) {
-                content()
-                item(key = "coui_page_tail") { Spacer(Modifier.height(32.dp)) }
+        val horizontalInset = if (edgeToEdgeContent) 0.dp else 16.dp
+        val padding = remember(scope.contentPadding, horizontalInset) {
+            PageHorizontalInsetPadding(scope.contentPadding, horizontalInset)
+        }
+        // 侧边留白的手势也需要经过页面的 nested scroll，才能折叠和展开顶栏。
+        Box(Modifier.fillMaxSize().couiPageScroll(scope)) {
+            CompositionLocalProvider(LocalCouiPageHorizontalInset provides horizontalInset) {
+                if (limitContentWidth) {
+                    TeakScrollContainer(listState, Modifier.fillMaxSize()) {
+                        CouiPageLazyList(listState, padding, content)
+                    }
+                } else CouiPageLazyList(listState, padding, content)
             }
             VerticalScrollBar(
                 adapter = rememberScrollBarAdapter(listState),
@@ -262,6 +285,15 @@ fun CouiPage(
             )
             overlays()
         }
+    }
+}
+
+@Composable
+private fun CouiPageLazyList(state: LazyListState, padding: PaddingValues, content: LazyListScope.() -> Unit) {
+    LazyColumn(state = state, modifier = Modifier.fillMaxHeight(), contentPadding = padding,
+        flingBehavior = rememberCOUIFlingBehavior()) {
+        content()
+        item(key = "coui_page_tail") { Spacer(Modifier.height(32.dp)) }
     }
 }
 

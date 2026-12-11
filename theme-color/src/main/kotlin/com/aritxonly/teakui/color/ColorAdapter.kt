@@ -3,6 +3,7 @@ package com.aritxonly.teakui.color
 import androidx.compose.ui.graphics.vector.ImageVector
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Back
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -19,6 +20,7 @@ import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.Constraints
 import com.aritxonly.teakui.*
 import com.aritxonly.teakui.adapter.*
+import com.aritxonly.teakui.chrome.TeakScrollContainer
 import io.github.suqi8.coui.kmp.basic.*
 import io.github.suqi8.coui.kmp.preference.*
 import io.github.suqi8.coui.kmp.theme.*
@@ -44,23 +46,26 @@ object ColorAdapter : ThemeAdapter, TopBarRenderer by ColorTopBars, com.aritxonl
     @Composable override fun CustomPage(title: String, scroll: TeakPageScroll?, back: (() -> Unit)?, content: @Composable (PaddingValues) -> Unit,
         background: @Composable () -> Unit) {
         CouiPageScaffold(title = title, background = background, onBack = back, wide = isWideWindow()) { scope ->
-            Box(if (scroll == null) Modifier.fillMaxSize() else Modifier.fillMaxSize().couiPageScroll(scope)) { content(scope.contentPadding) }
+            val layout = if (scroll == null) Modifier.fillMaxSize() else Modifier.fillMaxSize().couiPageScroll(scope)
+            TeakScrollContainer(scroll.scrollableState(), layout) { content(scope.contentPadding) }
         }
     }
 
     @Composable override fun Page(title: String, back: (() -> Unit)?, dock: @Composable () -> Unit, overlays: @Composable () -> Unit, action: com.aritxonly.teakui.TeakBarAction?, segments: TeakHeaderSegments?, listState: androidx.compose.foundation.lazy.LazyListState?, content: LazyListScope.() -> Unit,
         background: @Composable () -> Unit, edgeToEdgeContent: Boolean) {
         if (segments != null) {
-            SegmentedPage(title, segments, dock, overlays, listState, background, content)
+            SegmentedPage(title, segments, dock, overlays, listState, background, edgeToEdgeContent, content)
             return
         }
         CouiPage(title = title, background = background, topBarStyle = if (title.isEmpty()) CouiTopBarStyle.Small else CouiTopBarStyle.Large, onBack = back, listState = listState ?: androidx.compose.foundation.lazy.rememberLazyListState(), wide = isWideWindow(), bottomBar = dock, overlays = overlays,
+            edgeToEdgeContent = edgeToEdgeContent,
             actions = { if (action != null) ColorToolbarButton(onClick = action.onClick) { Icon(action.icon, action.label) } },
             content = content)
     }
 
     @Composable override fun Group(title: String, rows: List<@Composable () -> Unit>) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+        val groupInset = (16.dp - LocalCouiPageHorizontalInset.current).coerceAtLeast(0.dp)
+        Column(Modifier.fillMaxWidth().padding(horizontal = groupInset, vertical = 6.dp)) {
             PreferenceCategory(title)
             ColorForm.Card(Modifier) { CardListGroup { rows.forEach { row -> item { row() } } } }
         }
@@ -147,4 +152,11 @@ private fun ColorDockTrack(modifier: Modifier = Modifier, content: @Composable (
             content(colorFloatingShadowRadius / scale)
         }
     }
+}
+
+private fun TeakPageScroll?.scrollableState(): ScrollableState? = when (this) {
+    is TeakPageScroll.Column -> state
+    is TeakPageScroll.List -> state
+    is TeakPageScroll.Grid -> state
+    null -> null
 }

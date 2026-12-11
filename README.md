@@ -195,7 +195,7 @@ Miuix 固定于 compose-miuix-ui 的 `bc1024d78a154f5167efff262ae5ed66264c481e`�
 
 ### 顶栏材质 API
 
-`TeakOverlayTopBarMaterial(scrollProgress = progress) { … }` 和 `ProgressiveTopBarMaterial(scrollProgress = progress) { … }` 接收页面的归一化进度。Hyper 从透明渐显到完整玻璃，Color 和 Origin 始终显示各自材质。省略进度时，渐进宿主沿用页面提供的进度，浮层宿主保留已有的 Hyper 自绘背景插槽。
+`TeakOverlayTopBarMaterial(scrollProgress = progress) { … }` 和 `ProgressiveTopBarMaterial(scrollProgress = progress) { … }` 接收页面的归一化进度。Hyper、Color 和 Origin 的顶栏背景都按进度渐进模糊。Hyper 的前景玻璃也随滚动渐显，Color 和 Origin 的前景玻璃常驻。省略参数时，两个宿主都能读取页面提供的进度，浮层宿主保留已有的 Hyper 自绘背景插槽。
 
 ### 内容容器圆角
 

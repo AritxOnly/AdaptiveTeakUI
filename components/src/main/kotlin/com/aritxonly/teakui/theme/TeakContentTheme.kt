@@ -73,7 +73,11 @@ fun TeakContentTheme(
                     layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
                 }
             }
-            window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(materialColors.background.toArgb()))
+            val typed = activity.obtainStyledAttributes(intArrayOf(android.R.attr.windowIsTranslucent))
+            val isTranslucent = try { typed.getBoolean(0, false) } finally { typed.recycle() }
+            if (!isTranslucent) {
+                window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(materialColors.background.toArgb()))
+            }
         }
         onDispose { }
     }

@@ -9,6 +9,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.layout.onSizeChanged
@@ -162,10 +164,19 @@ object HyperAdapter : ThemeAdapter, TopBarRenderer by HyperTopBars, com.aritxonl
     }
 
     @Composable private fun DetachedAction(action: TeakAction) {
+        val colors = MiuixTheme.colorScheme
+        val customFill = action.glassColor?.takeIf { it.isSpecified }
+        val neutral = action.tone == ActionTone.Neutral && customFill == null
+        val ink = when {
+            customFill != null -> if (customFill.luminance() > .179f) Color.Black else Color.White
+            neutral -> colors.onBackground
+            else -> colors.onPrimary
+        }
         TeakGlassFloatingActionButton(
             size = TeakFloatingTabBarDefaults.CurrentHeight,
-            onClick = action.onClick, neutralTint = action.tone == ActionTone.Neutral,
-            contentColor = if (action.tone == ActionTone.Neutral) MiuixTheme.colorScheme.onBackground else MiuixTheme.colorScheme.onPrimary,
+            onClick = action.onClick, neutralTint = neutral,
+            containerColor = customFill ?: androidx.compose.material3.MaterialTheme.colorScheme.primary,
+            contentColor = ink,
         ) {
             Icon(action.icon, action.label, Modifier.size(TeakFloatingTabBarDefaults.DetachedIconSize),
                 tint = androidx.compose.material3.LocalContentColor.current)

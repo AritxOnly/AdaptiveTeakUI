@@ -19,10 +19,12 @@ import io.github.suqi8.coui.kmp.theme.COUITheme
 @Composable
 internal fun SegmentedPage(
     title: String, segments: TeakHeaderSegments, dock: @Composable () -> Unit,
-    overlays: @Composable () -> Unit, listState: androidx.compose.foundation.lazy.LazyListState?, background: @Composable () -> Unit, content: LazyListScope.() -> Unit,
+    overlays: @Composable () -> Unit, listState: androidx.compose.foundation.lazy.LazyListState?, background: @Composable () -> Unit,
+    edgeToEdgeContent: Boolean, content: LazyListScope.() -> Unit,
 ) {
     CouiPage(title = "", background = background, topBarStyle = CouiTopBarStyle.Small, bottomBar = dock, overlays = overlays,
         listState = listState ?: key(segments.selected) { rememberLazyListState() },
+        edgeToEdgeContent = edgeToEdgeContent,
         topBarContainer = { bar ->
             Box {
                 bar()

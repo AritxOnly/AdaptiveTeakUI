@@ -241,7 +241,7 @@ fun TeakPageTitle(title: String, subtitle: String? = null, modifier: Modifier = 
 
 ## ListContentWidth.kt
 
-`com.aritxonly.teakui.chrome` · [源码](../components/src/main/kotlin/com/aritxonly/teakui/chrome/ListContentWidth.kt)
+`com.aritxonly.teakui.chrome` · [源码](../adapter/src/main/kotlin/com/aritxonly/teakui/chrome/ListContentWidth.kt)
 
 ### centeredListWidth
 
@@ -251,7 +251,7 @@ fun TeakPageTitle(title: String, subtitle: String? = null, modifier: Modifier = 
 fun Modifier.centeredListWidth(maxWidth: Dp? = null): Modifier
 ```
 
-[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/chrome/ListContentWidth.kt#L9)
+[声明位置](../adapter/src/main/kotlin/com/aritxonly/teakui/chrome/ListContentWidth.kt#L9)
 
 ## TeakComposerBackground.kt
 
@@ -1209,7 +1209,7 @@ fun TeakRootPage(
 
 ## TeakScrollContainer.kt
 
-`com.aritxonly.teakui.chrome` · [源码](../components/src/main/kotlin/com/aritxonly/teakui/chrome/TeakScrollContainer.kt)
+`com.aritxonly.teakui.chrome` · [源码](../adapter/src/main/kotlin/com/aritxonly/teakui/chrome/TeakScrollContainer.kt)
 
 ### TeakScrollContainer
 
@@ -1228,7 +1228,7 @@ fun TeakScrollContainer(
 )
 ```
 
-[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/chrome/TeakScrollContainer.kt#L26)
+[声明位置](../adapter/src/main/kotlin/com/aritxonly/teakui/chrome/TeakScrollContainer.kt#L26)
 
 ## TeakStatusBarScrollToTop.kt
 

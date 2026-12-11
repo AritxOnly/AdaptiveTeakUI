@@ -5,6 +5,7 @@ package com.aritxonly.teakui.color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.unit.Dp
 import com.aritxonly.teakui.ActionTone
 import com.aritxonly.teakui.TeakAction
@@ -16,23 +17,24 @@ import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Composable
 internal fun ColorDockAccessory(action: TeakAction, shadowRadius: Dp = colorFloatingShadowRadius) {
-    if (action.tone == ActionTone.Neutral) {
+    val customFill = action.glassColor?.takeIf { it.isSpecified }
+    if (action.tone == ActionTone.Neutral && customFill == null) {
         FloatingNavigationBarAccessory(action.onClick, action.icon, action.label, shadowElevation = shadowRadius)
         return
     }
     val colors = COUITheme.colorScheme
-    val primary = colors.primary
+    val fill = customFill ?: colors.primary
     val dark = colors.isDark
     val backdrop = LocalMaterialBackdrop.current
     // 保留强调按钮的 COUI 主题色玻璃；形变、轮廓和投影均由同一个原生独立按钮绘制。
-    val tintedBackdrop = remember(backdrop, primary, dark) {
-        backdrop?.let { source ->
-            val fill = fabBackdropSpec(dark, enabled = true, fill = primary, disabledFill = primary, themeFill = true)
-            MaterialBackdropProvider { _, shape -> source.materialBackdrop(fill, shape) }
-        }
+    val spec = fabBackdropSpec(dark, enabled = true, fill = fill, disabledFill = fill, themeFill = true)
+    val tintedBackdrop = remember(backdrop, spec) {
+        backdrop?.let { source -> MaterialBackdropProvider { _, shape -> source.materialBackdrop(spec, shape) } }
     }
+    val renderedFill = if (backdrop == null) fill else spec.accentFillOver(colors.backgroundWithCard)
+    val ink = if (customFill == null) colors.onPrimary else accentContentColor(renderedFill, colors.onPrimary)
     CompositionLocalProvider(LocalMaterialBackdrop provides tintedBackdrop) {
-        FloatingNavigationBarAccessory(action.onClick, action.icon, action.label, color = primary,
-            iconTint = colors.onPrimary, shadowElevation = shadowRadius)
+        FloatingNavigationBarAccessory(action.onClick, action.icon, action.label, color = fill,
+            iconTint = ink, shadowElevation = shadowRadius)
     }
 }

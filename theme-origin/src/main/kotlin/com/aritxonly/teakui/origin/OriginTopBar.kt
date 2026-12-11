@@ -33,7 +33,7 @@ internal fun OriginTopBar(bar: TeakRootBar, page: TeakPageScrollState, transitio
     val ink = bar.glyphColor ?: colors.onBackground
     val search = transition.searchTitle != null && transition.searchProgress() >= .5f
     val title = if (search) transition.searchTitle else bar.title
-    val small = bar.showBack || page.collapse > .5f || search
+    val small = bar.showBack || bar.titleAlwaysVisible || page.collapse > .5f || search
     OriginTopBarFrame(modifier.fillMaxWidth()) {
         TeakStatusBarScrollToTop(page, belowStatusBar = 64.dp)
         Box(Modifier.fillMaxWidth().statusBarsPadding().height(64.dp).padding(horizontal = 24.dp)) {
