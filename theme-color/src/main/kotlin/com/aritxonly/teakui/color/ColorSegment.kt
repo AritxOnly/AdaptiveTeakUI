@@ -4,23 +4,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teakui.adapter.ThemeImplementation
 import com.aritxonly.teakui.adapter.segment.ChannelSegmentContent
 import com.aritxonly.teakui.adapter.segment.ChannelSegmentStyle
 import com.aritxonly.teakui.adapter.segment.LocalSegmentPalette
-import io.github.suqi8.coui.kmp.basic.FloatingToolbarDefaults
 import io.github.suqi8.coui.kmp.basic.SegmentButton
 import io.github.suqi8.coui.kmp.basic.SegmentButtonDefaults
-import io.github.suqi8.coui.kmp.effect.LocalCOUIMaterialEffectEnabled
-import io.github.suqi8.coui.kmp.effect.LocalMaterialBackdrop
-import io.github.suqi8.coui.kmp.effect.MaterialBackdropProvider
 import io.github.suqi8.coui.kmp.squircle.SquircleShape
 import io.github.suqi8.coui.kmp.squircle.isSquircleEnabled
 import io.github.suqi8.coui.kmp.theme.COUIRoundCorner
@@ -40,23 +35,14 @@ internal fun ColorSegment(labels: List<String>, selected: Int, select: (Int) -> 
             indicatorColor = selection.indicator,
             selectedTextColor = selection.label,
         )
+    val glassTrack = if (material) colorSystemMaterial(capsule).colorSegmentTouchLight(capsule) else Modifier
     if (overflowSlots == null) {
-        val provider = LocalMaterialBackdrop.current
-        val spec = FloatingToolbarDefaults.backdropSpec(COUITheme.colorScheme.isDark)
-        // 轨道与两侧工具取同一份底色；高光、滑块和触点光由原生 Segment 自行绘制一次。
-        val trackProvider = remember(provider, spec, capsule) {
-            provider?.let { source -> MaterialBackdropProvider { _, _ -> source.materialBackdrop(spec, capsule) } }
-        }
-        val layout = if (material) modifier.then(ColorMaterial.systemMaterialShadow(capsule)) else modifier
-        CompositionLocalProvider(LocalMaterialBackdrop provides trackProvider) {
-            SegmentButton(labels, selected, select, layout, responsiveWidthEnabled = false,
-                materialEffect = material && LocalCOUIMaterialEffectEnabled.current,
-                colors = if (material) colors.copy(backgroundColor = FloatingToolbarDefaults.defaultColor()) else colors)
-        }
+        // 轨道与搜索胶囊及工具按钮共用系统材质，原生控件负责滑块、标签和交互。
+        SegmentButton(labels, selected, select, modifier.then(glassTrack), responsiveWidthEnabled = false,
+            colors = if (material) colors.copy(backgroundColor = Color.Transparent) else colors)
         return
     }
-    val track = if (material) colorSystemMaterial(capsule).colorSegmentTouchLight(capsule)
-        else Modifier.background(colors.backgroundColor, capsule)
+    val track = if (material) glassTrack else Modifier.background(colors.backgroundColor, capsule)
     val style = ChannelSegmentStyle(colors.selectedTextColor, colors.unselectedTextColor,
         Modifier.colorSegmentIndicatorShadow(capsule, colors.indicatorShadowColor,
             colors.indicatorShadowEndColor, schemeIsDark = COUITheme.colorScheme.isDark)
