@@ -28,7 +28,9 @@ fun TeakSectionContent(content: @Composable () -> Unit) =
 @Composable
 fun TeakPlainTextField(value: String, onValueChange: (String) -> Unit, label: String,
     modifier: Modifier = Modifier, enabled: Boolean = true, password: Boolean = false,
-    singleLine: Boolean = true, minLines: Int = 1) {
+    singleLine: Boolean = true, minLines: Int = 1,
+    keyboardOptions: KeyboardOptions = KeyboardOptions(keyboardType = if (password) KeyboardType.Password else KeyboardType.Text),
+) {
     val colors = TeakUI.colors
     val style = TeakUI.body.copy(color = colors.content)
     val interaction = remember { MutableInteractionSource() }
@@ -38,7 +40,7 @@ fun TeakPlainTextField(value: String, onValueChange: (String) -> Unit, label: St
     val line = if (focused) colors.accent else colors.secondaryContent.copy(alpha = .45f)
     BasicTextField(value, onValueChange, enabled = enabled, textStyle = style, singleLine = singleLine,
         minLines = minLines, interactionSource = interaction, cursorBrush = SolidColor(colors.accent),
-        keyboardOptions = KeyboardOptions(keyboardType = if (password) KeyboardType.Password else KeyboardType.Text),
+        keyboardOptions = keyboardOptions,
         visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
         modifier = modifier.fillMaxWidth().alpha(if (enabled) 1f else .38f)
             .semantics { contentDescription = label }.drawBehind {

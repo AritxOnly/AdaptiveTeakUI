@@ -10,6 +10,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.graphicsLayer
+import com.aritxonly.teakui.chrome.LocalProgressiveTopBarMaterialHosted
 import com.aritxonly.teakui.chrome.rememberTopBarEdgeProgress
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -100,6 +101,10 @@ fun BoxScope.ColorTopBarGlow(
     baseColor: Color? = null, dark: Boolean? = null, progress: State<Float> = rememberTopBarEdgeProgress(1f),
     content: @Composable BoxScope.() -> Unit,
 ) {
+    if (LocalProgressiveTopBarMaterialHosted.current) {
+        content()
+        return
+    }
     val overlay = rememberColorOverlayBackdrop()
     val source = rememberColorChromeWithOverlay(overlay)
     ColorPageGlow(

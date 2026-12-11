@@ -1,5 +1,6 @@
 package com.aritxonly.teakui.settings
 
+import com.aritxonly.teakui.TeakOption
 import com.aritxonly.teakui.LocalTeakThemeMode
 import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.TeakForm
@@ -160,6 +161,12 @@ fun TeakSettingsCard(
 ) = SettingsCardFrame(title, modifier, topSpacing = Dp.Unspecified, containerAlpha = 1f, content = content)
 
 @Composable
+fun TeakSettingsCard(
+    title: String?, containerAlpha: Float, modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) = SettingsCardFrame(title, modifier, Dp.Unspecified, containerAlpha, content)
+
+@Composable
 internal fun SettingsCardFrame(
     title: String?, modifier: Modifier, topSpacing: Dp, containerAlpha: Float,
     content: @Composable ColumnScope.() -> Unit,
@@ -226,4 +233,37 @@ fun TeakSettingsDropdownRow(
 ) {
     if (options.isEmpty()) return
     TeakForm.DropdownRow(title, description, options, selected, onSelected, modifier, accentColor, panelWidth, closedValue, onOpen)
+}
+
+/** Optional separator for custom preference sections that manage their own rows. */
+@Composable
+fun TeakSettingsDivider(visible: Boolean = true, onContainer: Boolean = true) {
+    if (visible) {
+        val colors = com.aritxonly.teakui.TeakUI.colors
+        androidx.compose.material3.HorizontalDivider(
+            thickness = 2.dp,
+            color = if (onContainer) colors.surface else colors.secondaryContent.copy(alpha = .25f),
+        )
+    }
+}
+
+/** Maps stable preference values to the theme's indexed picker, including a retired saved value. */
+@Composable
+fun <T> TeakSettingsDropdownRow(
+    title: String,
+    options: List<TeakOption<T>>,
+    selectedValue: T,
+    onValueChange: (T) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (options.isEmpty()) return
+    TeakSettingsDropdownRow(
+        title = title,
+        options = options.map { it.label },
+        selected = options.indexOfFirst { it.value == selectedValue }.coerceAtLeast(0),
+        onSelected = { index ->
+            options.getOrNull(index)?.let { if (it.value != selectedValue) onValueChange(it.value) }
+        },
+        modifier = modifier,
+    )
 }

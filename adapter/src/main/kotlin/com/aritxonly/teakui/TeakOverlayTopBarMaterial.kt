@@ -29,17 +29,18 @@ fun BoxScope.TeakOverlayTopBarMaterial(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val adapter = LocalThemeAdapter.current
-    val progress = rememberUpdatedState(LocalTeakThemeMode.current.topBarMaterialProgress(scrollProgress) ?: 0f)
+    val resolvedProgress = LocalTeakThemeMode.current.topBarMaterialProgress(scrollProgress)
+    val progress = rememberUpdatedState(resolvedProgress ?: 0f)
     with(adapter) {
         this@TeakOverlayTopBarMaterial.OverlayTopBarMaterial(baseColor, dark, fallback ?: {
             if (scrollProgress != null && !LocalProgressiveTopBarMaterialHosted.current) {
                 progressiveTopBarLayers().Background(progress, Modifier.matchParentSize())
             }
         }) {
-            if (scrollProgress == null || LocalProgressiveTopBarMaterialHosted.current) content()
+            if (resolvedProgress == null || LocalProgressiveTopBarMaterialHosted.current) content()
             else CompositionLocalProvider(
                 LocalProgressiveTopBarMaterialHosted provides true,
-                LocalTopBarScrollProgress provides scrollProgress,
+                LocalTopBarScrollProgress provides (scrollProgress ?: LocalTopBarScrollProgress.current),
                 LocalTopBarButtonMaterialProgress provides progress,
             ) { content() }
         }

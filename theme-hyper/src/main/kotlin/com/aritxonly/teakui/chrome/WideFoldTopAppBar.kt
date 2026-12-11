@@ -83,12 +83,25 @@ fun AdaptiveMiuixTopAppBar(
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     bottomContent: @Composable () -> Unit = {},
+) = AdaptiveMiuixTopAppBar(title, largeTitle, modifier, color, scrollBehavior, navigationIcon, actions, bottomContent, subtitle = "")
+
+@Composable
+fun AdaptiveMiuixTopAppBar(
+    title: String,
+    largeTitle: String = title,
+    modifier: Modifier = Modifier,
+    color: Color = MiuixTheme.colorScheme.surface,
+    scrollBehavior: ScrollBehavior? = null,
+    navigationIcon: @Composable () -> Unit = {},
+    actions: @Composable RowScope.() -> Unit = {},
+    bottomContent: @Composable () -> Unit = {},
+    subtitle: String,
 ) {
     if (isWideFoldTopBar()) {
-        WideFoldTopAppBar(title = largeTitle, modifier = modifier.background(color),
+        WideFoldTopAppBar(title = largeTitle, subtitle = subtitle, modifier = modifier.background(color),
             navigationIcon = navigationIcon, actions = actions, bottomContent = bottomContent)
     } else {
-        top.yukonga.miuix.kmp.basic.TopAppBar(title = title, largeTitle = largeTitle,
+        top.yukonga.miuix.kmp.basic.TopAppBar(title = title, largeTitle = largeTitle, subtitle = subtitle,
             modifier = modifier, color = color, scrollBehavior = scrollBehavior,
             navigationIcon = navigationIcon, actions = actions, bottomContent = bottomContent)
     }
