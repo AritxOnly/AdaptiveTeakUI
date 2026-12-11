@@ -102,7 +102,7 @@
 两者由 [Kyant0](https://github.com/Kyant0) 提供，均采用 Apache-2.0 许可证。
 
 - [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass)：柔光玻璃组件使用其中部分渲染管线能力。`common/material/GlassRefractionShader.kt` 的来源注释明确记录了圆形透镜轮廓与圆角矩形 SDF 思路；该着色器经本项目材质管线适配。上述 Hyper-PiliPlus / Deadliner 的文件级来源并不替代此项底层来源说明。
-- [Shapes](https://github.com/Kyant0/Shapes)：通过 `io.github.kyant0:shapes:1.2.0` 使用 `com.kyant.shapes.Capsule`。调用点包括 `common/material/TeakGlassSurface.kt`、`common/navigation/TeakFloatingTabBar.kt`、`TeakPagerTabs.kt`、`TeakBatchActionBar.kt` 与 `common/player/PlayerGlyphs.kt`，分别用于玻璃表面、导航/Tab 形状与播放器暂停条。
+- [Shapes](https://github.com/Kyant0/Shapes)：通过 `io.github.kyant0:shapes:1.2.0` 使用 `com.kyant.shapes.Capsule`。调用点包括 `common/material/TeakGlassSurface.kt`、`common/navigation/TeakFloatingTabBar.kt`、`TeakPagerTabs.kt`与 `TeakBatchActionBar.kt`，用于玻璃表面与导航/Tab 形状。
 
 许可链接与分发说明见根目录 `THIRD_PARTY_NOTICES.md`。
 
@@ -117,10 +117,6 @@
 ## 2026-11-12 · 自有滚动视口
 
 `chrome/TeakScrollContainer.kt`与`chrome/TeakContentWidth.kt`为本项目实现。使用Compose公开Layout/scrollable/ScrollableState，以并列留白手势区替代原centeredListWidth的祖先scrollable；没有复制第三方手势引擎。宽度规则来自本项目原ListContentWidth.kt。
-
-### 2026-11-13 跨视频/直播共用播放绘制
-
-`common/player/PlayerGlyphs.kt`由bdFun既有FullscreenGlyphs中的PixelIcon/PlayGlyph/PauseGlyph原样迁入；PlayGlyph仅增加显式资源ID参数，仍绘制app传入的原TeakIcon.PlayerPlay。保留BitmapFactory、FilterQuality.High、暂停条尺寸/间距和内容描述；不包含业务模型、账号状态、网络或资源目录反向依赖。视频/直播都从TeakUI导入，不通过feature:video共享UI。
 
 ### ResourceGlyph
 

@@ -2034,39 +2034,3 @@ fun withWeight(vector: ImageVector, weight: Int): ImageVector
 ```
 
 [声明位置](../lucide/src/main/kotlin/com/aritxonly/teakui/icons/lucide/LucideCatalog.kt#L70)
-
-## PlayerGlyphs.kt
-
-`com.aritxonly.teakui.player` · [源码](../components/src/main/kotlin/com/aritxonly/teakui/player/PlayerGlyphs.kt)
-
-### PixelIcon
-
-```kotlin
-@Composable
-fun PixelIcon(
-    @DrawableRes res: Int,
-    modifier: Modifier = Modifier,
-    tint: Color? = null,
-    contentDescription: String? = null,
-)
-```
-
-[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/player/PlayerGlyphs.kt#L22)
-
-### PauseGlyph
-
-```kotlin
-@Composable
-fun PauseGlyph(tint: Color = Color.White)
-```
-
-[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/player/PlayerGlyphs.kt#L40)
-
-### PlayGlyph
-
-```kotlin
-@Composable
-fun PlayGlyph(res: Int, tint: Color = Color.White, size: androidx.compose.ui.unit.Dp = 24.dp)
-```
-
-[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/player/PlayerGlyphs.kt#L52)

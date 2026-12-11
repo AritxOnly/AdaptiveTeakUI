@@ -59,7 +59,7 @@ fun Modifier.consumeSystemMaterial(motionEnabled: Boolean = true): Modifier {
     }
 }
 
-/** maxDisplay must be a positive odd integer. Displays all labels by default. Above maxDisplay both themes use bdFun's draggable, pager-aware viewport. */
+/** 默认显示全部标签。设置可见项上限时使用正奇数。选项超过上限后，分段条支持拖动，并可通过 position 跟随分页进度。 */
 @Composable
 fun TeakSegmentedBar(
     labels: List<String>,

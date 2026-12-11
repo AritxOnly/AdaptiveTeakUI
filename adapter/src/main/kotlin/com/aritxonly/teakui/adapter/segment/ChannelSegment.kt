@@ -46,7 +46,7 @@ data class ChannelSegmentStyle(
     val underline: Boolean = false,
 )
 
-/** bdFun 频道选择器，主题只提供表面和选中框，几何、拖动、翻页跟随及吸附在此共享。 */
+/** 为各主题提供一致的分段布局、拖动、分页跟随与吸附，表面和选中指示由主题绘制。 */
 @Composable
 @ThemeImplementation
 fun ChannelSegmentContent(

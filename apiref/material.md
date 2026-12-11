@@ -485,7 +485,7 @@ fun topBarMaterialAlphaProvider(): (() -> Float)?
 
 ### teakMediaControlMaterial
 
-直播间的白色控件需要原有的深色遮罩。
+为媒体控件提供主题材质，并用调用方指定的遮罩色维持前景对比度。
 
 ```kotlin
 @Composable
@@ -1100,8 +1100,7 @@ fun TeakGlassFloatingActionButton(
 
 弹窗底板，两种模式：
 - 默认（页面上的弹窗、对话框）：真玻璃磨砂，平配方，没有圆形高光。
-- `solid` = true：纯渐变卡片。播放器控件层（弹幕设置、倍速）必须用这个 ——
-那一层本身在 backdrop 录制中，再读 backdrop 会成环（闪退/花屏）。
+- `solid` = true：纯渐变表面，适用于正在录制的正文层。录制中的控件再次读取同一 backdrop 会造成循环采样。
 
 ```kotlin
 @Composable
@@ -1143,7 +1142,7 @@ fun Modifier.teakContentControlShadow(
 
 ### teakGlassControlShadow
 
-内容控件（底栏圆钮、唱片等）使用的 Deadliner 玻璃阴影。
+内容区玻璃控件的外侧阴影，也适用于底栏的独立按钮。
 
 与 `TeakGlassIconButton` 内部选择的 profile 完全一致：有控件强调时用 ContentControl，
 否则用 Standard/TopBarControl。搜索玻璃和唱片共用这一层，避免各自维护一套阴影配方。
@@ -1162,7 +1161,7 @@ fun Modifier.teakGlassControlShadow(
 
 ### hyperMaterialControlShadow
 
-Hyper 适配器统一从控件上下文选取 bdFun 的顶栏、详情或普通阴影。
+Hyper 适配器按控件所在的顶栏、详情页或普通内容区域选择阴影预设。
 
 ```kotlin
 @ThemeImplementation
@@ -1704,7 +1703,7 @@ const val BottomSheetDefaultBlurRadiusDp
 
 ### miuixModalMaterial
 
-与 Deadliner 共用选择规则，保留 bdFun 自己的材质参数。
+根据弹层种类读取对话框或底部面板对应的材质参数。
 
 ```kotlin
 fun TeakMaterialFineTuning.miuixModalMaterial(kind: TeakModalKind): TeakModalMaterialTuning

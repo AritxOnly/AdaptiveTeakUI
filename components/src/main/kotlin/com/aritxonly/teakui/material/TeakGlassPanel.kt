@@ -57,8 +57,8 @@ private fun flatRecipe(tuning: TeakMaterialFineTuning) =
 /**
  * 弹窗底板，两种模式：
  * - 默认（页面上的弹窗、对话框）：真玻璃磨砂，平配方，没有圆形高光。
- * - [solid] = true：纯渐变卡片。播放器控件层（弹幕设置、倍速）必须用这个 ——
- *   那一层本身在 backdrop 录制中，再读 backdrop 会成环（闪退/花屏）。
+ * - [solid] = true：纯渐变表面，适用于正在录制的正文层。
+ *   录制中的控件再次读取同一 backdrop 会造成循环采样。
  */
 @Composable
 fun TeakGlassPanel(

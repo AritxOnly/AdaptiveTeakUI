@@ -499,7 +499,7 @@ fun <T> TeakParticleFlow(
 
 ### reactionPressVisual
 
-点赞统一使用缩放，视频其他操作可以保留原来的按压模糊。
+为反应操作提供按压缩放反馈，可附加按压模糊。
 
 ```kotlin
 fun Modifier.reactionPressVisual(blur: Boolean = false, press: () -> Float): Modifier
@@ -619,8 +619,7 @@ fun Modifier.teakPressScale(pressed: Boolean): Modifier
 全局共用的骨架屏：灰色块 + 一道白色高光从左往右扫。
 
 高光在**每个灰块自己的坐标系**里扫，短条也能看到反光；灰色块的颜色只在这里定义，
-各页面只负责按自己的真实布局摆位置。视频详情、首页、直播、番剧、搜索、评论
-都复用这一套，避免每处再写一遍扫光进度。
+各页面可以按真实布局放置骨架块，复用统一的扫光进度。同一作用域可使用一个进度驱动多个占位块。
 
 ```kotlin
 @Composable
@@ -685,7 +684,7 @@ fun TeakSkeletonBlock(
 通用视频/直播卡片骨架：封面 + 两行标题 + 底部元信息。
 
 不画卡片底色，交给调用方决定放在网格还是列表里；封面比例默认 16:9，
-番剧卡传 3:4 即可。
+竖版封面可传入其他宽高比，例如 3:4。
 
 ```kotlin
 @Composable
@@ -702,7 +701,7 @@ fun TeakSkeletonVideoCard(
 
 ### TeakSkeletonVideoRow
 
-横向视频行骨架：封面 + 两行标题 + 底部元信息，和详情相关推荐/搜索结果同构。
+横向媒体列表行的骨架：封面、两行标题与底部元信息。
 
 ```kotlin
 @Composable

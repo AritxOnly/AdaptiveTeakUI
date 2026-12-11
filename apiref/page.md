@@ -280,7 +280,7 @@ fun BoxScope.TeakComposerBackground()
 来源记录见 docs/PROVENANCE.md。
 
 `revealed` 为 true 时与底栏、顶栏使用同一套 recipe / 同一块 backdrop；
-`light` = true 用于视频 / 评论页（背后是 SurfaceView，采不到画面），固定白色箭头。
+`light = true` 时固定使用白色箭头，适用于在独立渲染表面上叠加返回按钮。
 
 必须由采集层之外的覆盖层绘制，否则 backdrop 会与当前页面形成 RenderNode 自引用。
 
@@ -1041,18 +1041,6 @@ fun Modifier.teakProgressiveBarBlur(
 ```
 
 [声明位置](../components/src/main/kotlin/com/aritxonly/teakui/chrome/TeakPageScaffold.kt#L139)
-
-### teakClassicBarGlass
-
-经典样式的顶栏底：用 Miuix 自带的玻璃材质整块模糊，不做渐变；
-关闭高级材质时退化为平面底色，也不再画分割线。
-
-```kotlin
-@Composable
-fun Modifier.teakClassicBarGlass(): Modifier
-```
-
-[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/chrome/TeakPageScaffold.kt#L177)
 
 ### TeakPageScaffold
 

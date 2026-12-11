@@ -204,7 +204,7 @@ fun Modifier.teakContentControlShadow(
 }
 
 /**
- * 内容控件（底栏圆钮、唱片等）使用的 Deadliner 玻璃阴影。
+ * 内容区玻璃控件的外侧阴影，也适用于底栏的独立按钮。
  *
  * 与 [TeakGlassIconButton] 内部选择的 profile 完全一致：有控件强调时用 ContentControl，
  * 否则用 Standard/TopBarControl。搜索玻璃和唱片共用这一层，避免各自维护一套阴影配方。
@@ -221,7 +221,7 @@ fun Modifier.teakGlassControlShadow(
         else systemMaterialShadow(shape, alpha, alphaProvider)
 }
 
-/** Hyper 适配器统一从控件上下文选取 bdFun 的顶栏、详情或普通阴影。 */
+/** Hyper 适配器按控件所在的顶栏、详情页或普通内容区域选择阴影预设。 */
 @ThemeImplementation
 @Composable
 fun Modifier.hyperMaterialControlShadow(

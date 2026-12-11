@@ -669,20 +669,6 @@ fun record(tag: String, message: String)
 
 [声明位置](../components/src/main/kotlin/com/aritxonly/teakui/settings/TeakDebugLog.kt#L15)
 
-## TeakSectionSurface.kt
-
-`com.aritxonly.teakui.settings` · [源码](../components/src/main/kotlin/com/aritxonly/teakui/settings/TeakSectionSurface.kt)
-
-### teakSectionSurface
-
-经典分组原本不裁剪子内容，不能用矩形 clip 替代。
-
-```kotlin
-fun Modifier.teakSectionSurface(design: TeakDesign, modernShape: Shape, color: Color): Modifier
-```
-
-[声明位置](../components/src/main/kotlin/com/aritxonly/teakui/settings/TeakSectionSurface.kt#L11)
-
 ## TeakSettings.kt
 
 `com.aritxonly.teakui.settings` · [源码](../components/src/main/kotlin/com/aritxonly/teakui/settings/TeakSettings.kt)
@@ -692,7 +678,7 @@ fun Modifier.teakSectionSurface(design: TeakDesign, modernShape: Shape, color: C
 设置页外壳：滚动大标题 + 返回键进度 + 统一列表间距。
 
 页面内容按 `LazyListScope` 追加；卡片本身用 `TeakSettingsCard`，
-行用 `TeakSettingsSwitchRow` / `TeakSettingsDropdownRow` / `TeakSettingsActionRow`。
+行用 `TeakSettingsSwitchRow` / `TeakSettingsDropdownRow` / `TeakSettingsActionRow`。默认 `contentPadding` 使用页面提供的留白，可由调用方覆盖。
 
 ```kotlin
 @Composable
@@ -701,12 +687,7 @@ fun TeakSettingsPage(
     modifier: Modifier = Modifier,
     pageState: TeakPageScrollState = com.aritxonly.teakui.chrome.LocalTeakPageScrollState.current,
     subtitle: String? = null,
-    contentPadding: PaddingValues = PaddingValues(
-        start = TeakUiStyle.design.contentInset(TeakChromeDefaults.ContentHorizontalPadding),
-        end = TeakUiStyle.design.contentInset(TeakChromeDefaults.ContentHorizontalPadding),
-        top = TeakChromeDefaults.ContentTopPadding,
-        bottom = TeakChromeDefaults.ContentBottomPadding,
-    ),
+    contentPadding: PaddingValues = PaddingValues(…),
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     listState: androidx.compose.foundation.lazy.LazyListState = rememberLazyListState(),
     content: LazyListScope.() -> Unit,

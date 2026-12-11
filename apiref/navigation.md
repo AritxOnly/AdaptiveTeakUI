@@ -14,7 +14,7 @@
 
 ### TeakSegmentedBar
 
-maxDisplay must be a positive odd integer. Displays all labels by default. Above maxDisplay both themes use bdFun's draggable, pager-aware viewport.
+默认显示全部标签。设置可见项上限时使用正奇数。选项超过上限后，分段条支持拖动，并可通过 position 跟随分页进度。
 
 ```kotlin
 @Composable
@@ -279,11 +279,7 @@ fun Int.toSegmentMaxDisplayNumber(): SegmentMaxDisplay
 
 ### AdaptiveScrollableTabs
 
-底栏同款玻璃分段控件（全部 / 视频）。
-
-指示器不再是“整块瞬间变色”，而是和底栏一样用弹簧在选项之间滑动；
-粉色底做了半透明处理，能透出底下的玻璃模糊。经典样式改成「文字 + 下划线」，
-两条分支各自独立组合，避免单函数过长。
+支持滚动的分段控件。指示器以弹簧动画在选项之间移动；传入 `position` 可跟随连续分页位置。
 
 ```kotlin
 @Composable

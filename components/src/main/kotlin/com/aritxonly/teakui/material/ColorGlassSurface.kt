@@ -40,7 +40,7 @@ internal fun colorGlassMaterial(shape: Shape): Modifier {
     return com.aritxonly.teakui.color.colorSystemMaterial(shape)
 }
 
-/** 直播间的白色控件需要原有的深色遮罩。 */
+/** 为媒体控件提供主题材质，并用调用方指定的遮罩色维持前景对比度。 */
 @Composable
 fun Modifier.teakMediaControlMaterial(shape: Shape, scrim: Color): Modifier {
     return if (LocalTeakThemeMode.current == ThemeMode.Color) {

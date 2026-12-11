@@ -22,7 +22,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-/** 点赞统一使用缩放，视频其他操作可以保留原来的按压模糊。 */
+/** 为反应操作提供按压缩放反馈，可附加按压模糊。 */
 fun Modifier.reactionPressVisual(blur: Boolean = false, press: () -> Float): Modifier = graphicsLayer {
     val value = press()
     val scale = 1f - 0.08f * value
