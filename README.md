@@ -33,6 +33,12 @@ TeakTopBar("媒体库", onBack = onBack) {
 }
 ```
 
+## 使用文档
+
+- [接入指南](docs/getting-started.md)
+- [迁移指南](docs/migration.md)
+- [API 参考](apiref/README.md)
+
 ## 模块
 
 | 模块 | 内容 |
