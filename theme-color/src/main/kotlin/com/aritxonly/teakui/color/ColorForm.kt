@@ -4,6 +4,10 @@ import com.aritxonly.teakui.TeakSectionContent
 import com.aritxonly.teakui.LocalTeakFieldInSection
 import com.aritxonly.teakui.TeakPlainTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import com.aritxonly.teakui.teakContainerShape
+import io.github.suqi8.coui.kmp.basic.CardDefaults
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.state.ToggleableState
@@ -72,11 +76,11 @@ internal object ColorForm : TeakFormControls {
         BasicComponent(title = title, enabled = enabled, endActions = controls)
 
     @Composable override fun Card(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) =
-        io.github.suqi8.coui.kmp.basic.Card(modifier = modifier, content = { TeakSectionContent { content() } })
+        io.github.suqi8.coui.kmp.basic.Card(modifier = modifier.clip(teakContainerShape(CardDefaults.CornerRadius)), cornerRadius = 0.dp, content = { TeakSectionContent { content() } })
 
     @Composable override fun GroupCard(modifier: Modifier, containerAlpha: Float, content: @Composable ColumnScope.() -> Unit) {
         val base = io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme.cardBackground
-        io.github.suqi8.coui.kmp.basic.Card(modifier = modifier,
+        io.github.suqi8.coui.kmp.basic.Card(modifier = modifier.clip(teakContainerShape(CardDefaults.CornerRadius)), cornerRadius = 0.dp,
             colors = io.github.suqi8.coui.kmp.basic.CardDefaults.defaultColors(color = base.copy(alpha = base.alpha * containerAlpha.coerceIn(0f, 1f))),
             content = { TeakSectionContent { content() } })
     }

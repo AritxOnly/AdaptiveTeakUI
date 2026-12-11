@@ -1,6 +1,8 @@
 @file:OptIn(com.aritxonly.teakui.adapter.ThemeImplementation::class)
 package com.aritxonly.teakui.origin
 
+import com.aritxonly.teakui.TeakContainer
+import com.aritxonly.teakui.teakContainerShape
 import com.aritxonly.teakui.theme.OriginTextStyles
 
 import androidx.compose.foundation.*
@@ -154,8 +156,10 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
         Toggle(title, checked, change, description, true)
 
     @Composable override fun PreferenceSurface(modifier: Modifier, containerAlpha: Float, content: @Composable ColumnScope.() -> Unit) {
-        Column(modifier.clip(CardShape).background(MiuixTheme.colorScheme.surfaceContainer.copy(alpha = containerAlpha.coerceIn(0f, 1f))),
-            content = { TeakSectionContent { content() } })
+        TeakContainer(modifier, color = MiuixTheme.colorScheme.surfaceContainer.copy(alpha = containerAlpha.coerceIn(0f, 1f)),
+            shape = teakContainerShape(19.dp)) {
+            Column { TeakSectionContent { content() } }
+        }
     }
     @Composable override fun PreferenceCard(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) = PreferenceSurface(modifier, 1f, content)
     @Composable override fun Card(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) = PreferenceCard(modifier, content)
@@ -195,5 +199,3 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
             Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), Color.Unspecified,
             action?.let { { TeakTopGlassButton(it.onClick) { Icon(it.icon, it.label) } } })
 }
-
-private val CardShape = TeakContinuousCornerShape(19.dp)

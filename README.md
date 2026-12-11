@@ -173,3 +173,16 @@ Miuix 固定于 compose-miuix-ui 的 `bc1024d78a154f5167efff262ae5ed66264c481e`�
 ### 顶栏材质 API
 
 `TeakOverlayTopBarMaterial(scrollProgress = progress) { … }` 和 `ProgressiveTopBarMaterial(scrollProgress = progress) { … }` 接收页面的归一化进度。Hyper 从透明渐显到完整玻璃，Color 和 Origin 始终显示各自材质。省略进度时，渐进宿主沿用页面提供的进度，浮层宿主保留已有的 Hyper 自绘背景插槽。
+
+### 内容容器圆角
+
+用 `TeakTheme(cornerRadius = 24.dp)` 建立设备主题或覆盖已有主题的子树，或者在带调色板的 `TeakUITheme` 入口传入同名参数。设置卡片、分组和 `TeakContainer` 使用最近作用域的 G2 连续曲率轮廓。未指定时保留组件原有默认半径，`0.dp` 可绘制直角。
+
+```kotlin
+TeakTheme(cornerRadius = 24.dp) {
+    TeakContainer(contentPadding = PaddingValues(16.dp)) { Text("详情") }
+    TeakTheme(cornerRadius = 12.dp) {
+        Card(shape = teakContainerShape()) { Text("关联条目") }
+    }
+}
+```

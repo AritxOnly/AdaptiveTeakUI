@@ -28,6 +28,7 @@ kotlin {
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    implementation(libs.kyant.shapes)
     implementation(libs.compose.animation)
     api(libs.compose.foundation)
 }

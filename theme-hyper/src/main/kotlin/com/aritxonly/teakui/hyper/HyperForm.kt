@@ -2,7 +2,6 @@ package com.aritxonly.teakui.hyper
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.shape.RoundedCornerShape
 import com.aritxonly.teakui.TeakSectionContent
 import com.aritxonly.teakui.LocalTeakFieldInSection
 import com.aritxonly.teakui.TeakPlainTextField
@@ -20,7 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.sp
-import com.aritxonly.teakui.chrome.TeakContinuousCornerShape
+import com.aritxonly.teakui.teakContainerShape
 import com.aritxonly.teakui.settings.teakSectionSurface
 import com.aritxonly.teakui.theme.TeakUiStyle
 import top.yukonga.miuix.kmp.basic.CardDefaults
@@ -89,7 +88,7 @@ internal object HyperForm : TeakFormControls {
 
     @Composable override fun PreferenceCard(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
         val colors = MiuixTheme.colorScheme
-        top.yukonga.miuix.kmp.basic.Card(modifier = modifier, cornerRadius = 22.dp,
+        top.yukonga.miuix.kmp.basic.Card(modifier = modifier.clip(teakContainerShape(22.dp)), cornerRadius = 0.dp,
             colors = CardDefaults.defaultColors(color = colors.surfaceContainer, contentColor = colors.onSurfaceContainer),
             content = { TeakSectionContent { content() } })
     }
@@ -97,16 +96,16 @@ internal object HyperForm : TeakFormControls {
     @Composable override fun PreferenceSurface(modifier: Modifier, containerAlpha: Float, content: @Composable ColumnScope.() -> Unit) {
         val base = MiuixTheme.colorScheme.surfaceContainer
         val color = base.copy(alpha = base.alpha * containerAlpha.coerceIn(0f, 1f))
-        Column(modifier.teakSectionSurface(TeakUiStyle.design, TeakContinuousCornerShape(22.dp), color), content = { TeakSectionContent { content() } })
+        Column(modifier.teakSectionSurface(TeakUiStyle.design, teakContainerShape(22.dp), color), content = { TeakSectionContent { content() } })
     }
 
     @Composable override fun Card(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) =
-        top.yukonga.miuix.kmp.basic.Card(modifier = modifier, content = { TeakSectionContent { content() } })
+        top.yukonga.miuix.kmp.basic.Card(modifier = modifier.clip(teakContainerShape(CardDefaults.CornerRadius)), cornerRadius = 0.dp, content = { TeakSectionContent { content() } })
 
     @Composable override fun GroupCard(modifier: Modifier, containerAlpha: Float, content: @Composable ColumnScope.() -> Unit) {
         val base = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainer
         // 与 F1Info 原分组卡片共用 24 dp 圆弧，子项按同一轮廓裁剪。
-        Column(modifier.clip(RoundedCornerShape(24.dp))
+        Column(modifier.clip(teakContainerShape(24.dp))
             .background(base.copy(alpha = base.alpha * containerAlpha.coerceIn(0f, 1f))), content = { TeakSectionContent { content() } })
     }
 

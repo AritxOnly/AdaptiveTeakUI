@@ -62,7 +62,7 @@ object ColorAdapter : ThemeAdapter, TopBarRenderer by ColorTopBars, com.aritxonl
     @Composable override fun Group(title: String, rows: List<@Composable () -> Unit>) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
             PreferenceCategory(title)
-            Card { CardListGroup { rows.forEach { row -> item { row() } } } }
+            ColorForm.Card(Modifier) { CardListGroup { rows.forEach { row -> item { row() } } } }
         }
     }
 
