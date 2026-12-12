@@ -55,7 +55,7 @@ internal fun originGlassTint(colors: Colors, light: Boolean, neutral: Boolean = 
         light && neutral && !panel -> colors.background
         light -> colors.surfaceContainer
         panel -> colors.surfaceVariant
-        else -> colors.surfaceContainerHigh
+        else -> colors.surfaceContainer
     }
     val surface = if (neutral) base else lerp(base, colors.primary, if (light) .18f else .07f)
     return surface.copy(alpha = originGlassOpacity(if (!light) .66f else if (panel) .80f else .56f))

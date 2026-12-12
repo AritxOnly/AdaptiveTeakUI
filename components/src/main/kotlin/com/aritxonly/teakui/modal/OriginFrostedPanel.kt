@@ -27,16 +27,20 @@ import top.yukonga.miuix.kmp.blur.drawBackdrop
 
 internal fun originFrostedPanel(shape: Shape, backdrop: Backdrop, tint: Color,
     tuning: TeakModalMaterialTuning, dark: Boolean): MiuixModalSurface {
-    val edge = Color.White.copy(alpha = if (dark) .25f else .85f)
+    val edge = Color.White.copy(alpha = if (dark) .14f else .58f)
     val surface = if (dark) lerp(tint, Color.Black, .25f) else tint
-    val stroke = Brush.verticalGradient(listOf(edge, edge.copy(alpha = if (dark) .065f else .16f), edge))
+    val stroke = Brush.verticalGradient(listOf(
+        edge,
+        edge.copy(alpha = edge.alpha * .5f),
+        edge.copy(alpha = edge.alpha * .4f),
+    ))
     return MiuixModalSurface(Modifier.originGlassShadow(shape, !dark).drawBackdrop(backdrop, shape = { shape },
         effects = { blur(originGlassBlur(tuning.blurRadiusDp.dp).toPx()) },
         onDrawSurface = {
             drawRect(surface.copy(alpha = originGlassOpacity(tuning.backgroundAlpha)))
             drawRect(originGlassWhiteOverlay(!dark))
         })
-        .border(1.dp, stroke, shape), Color.Transparent)
+        .border(if (dark) .75.dp else 1.dp, stroke, shape), Color.Transparent)
 }
 
 @Composable

@@ -43,7 +43,6 @@ import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.lens
-import com.kyant.backdrop.shadow.InnerShadow
 import com.kyant.backdrop.shadow.Shadow
 import com.kyant.shapes.RoundedCornerStyle
 import com.aritxonly.teakui.origin.originTabPosition
@@ -71,7 +70,7 @@ internal fun LiquidBottomTabs(
 ) {
     val glassEdge = originEdgeHighlight(isLightTheme)
     val dragEdgeWidth = if (isLightTheme) 2.dp else 1.55.dp
-    val dragEdgeAlpha = if (isLightTheme) 1f else .48f
+    val dragEdgeAlpha = if (isLightTheme) .90f else .36f
     val whiteOverlay = originGlassWhiteOverlay(isLightTheme)
     val railShadow = originLiquidShadow(isLightTheme)
 
@@ -241,9 +240,8 @@ internal fun LiquidBottomTabs(
                     effects = {
                         val progress = maxOf(dampedDragAnimation.pressProgress, dampedDragAnimation.tapRefraction)
                         if (refractionEnabled) lens(
-                            6f.dp.toPx() * progress,
-                            5.5f.dp.toPx() * progress,
-                            chromaticAberration = true
+                            4.dp.toPx() * progress,
+                            3.dp.toPx() * progress,
                         )
                     },
                     highlight = {
@@ -257,14 +255,7 @@ internal fun LiquidBottomTabs(
                     },
                     shadow = {
                         val progress = dampedDragAnimation.pressProgress
-                        Shadow(alpha = progress)
-                    },
-                    innerShadow = {
-                        val progress = dampedDragAnimation.pressProgress
-                        InnerShadow(
-                            radius = 8f.dp * progress,
-                            alpha = progress
-                        )
+                        Shadow(alpha = .55f * progress)
                     },
                     layerBlock = {
                         val tapCompression = dampedDragAnimation.tapShrink
@@ -280,7 +271,7 @@ internal fun LiquidBottomTabs(
                         val progress = dampedDragAnimation.pressProgress
                         drawRect(
                             if (isLightTheme) Color.Black.copy(0.1f)
-                            else Color.White.copy(0.1f),
+                            else Color.White.copy(0.045f),
                             alpha = 1f - progress
                         )
                         drawRect(Color.Black.copy(alpha = 0.03f * progress))

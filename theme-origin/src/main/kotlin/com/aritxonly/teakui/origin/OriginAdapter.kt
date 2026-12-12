@@ -59,11 +59,12 @@ object OriginAdapter : ThemeAdapter by HyperAdapter {
     }
 
     @Composable override fun videoOverlaySurface(shape: Shape, scrim: Color): Modifier {
+        val light = MiuixTheme.colorScheme.isLightOrigin
+        val edge = Color.White.copy(alpha = if (light) .18f else .12f)
         val rim = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(
-            Color.White.copy(alpha = .18f), Color.White.copy(alpha = .035f), Color.White.copy(alpha = .10f),
+            edge, edge.copy(alpha = edge.alpha * .2f), edge.copy(alpha = edge.alpha * .5f),
         ))
         val fill = if (scrim == Color.Transparent) Color(0xD01A1B1D) else scrim
-        val light = MiuixTheme.colorScheme.isLightOrigin
         return Modifier.originGlassShadow(shape, light)
             .background(originGlassWhiteOverlay(light).compositeOver(fill), shape)
             .border(Dp.Hairline, rim, shape)

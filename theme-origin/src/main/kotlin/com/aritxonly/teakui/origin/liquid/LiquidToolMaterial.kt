@@ -28,15 +28,15 @@ import com.kyant.backdrop.shadow.Shadow
 import com.kyant.shapes.Capsule
 
 private val LightEdgeHighlight = Highlight(
-    width = 1.4.dp,
-    blurRadius = 1.dp,
-    alpha = .98f,
-    // 高光按背景亮度混合，避免浅色底图在上下缘叠加成实白边线。
+    width = 1.dp,
+    blurRadius = 1.1.dp,
+    alpha = .72f,
+    // 窄高光勾出玻璃轮廓，避免与折射带叠成浮雕边。
     style = HighlightStyle.Default(color = Color.White, blendMode = BlendMode.SrcOver, angle = 90f, falloff = 1.45f),
 )
 
 // 暗底上的白边对比更高，保留柔化宽度，只降低亮度峰值。
-private val DarkEdgeHighlight = LightEdgeHighlight.copy(width = .9.dp, alpha = .25f)
+private val DarkEdgeHighlight = LightEdgeHighlight.copy(width = .75.dp, alpha = .17f)
 
 internal fun originEdgeHighlight(isLight: Boolean) = if (isLight) LightEdgeHighlight else DarkEdgeHighlight
 
@@ -50,9 +50,8 @@ internal fun BackdropEffectScope.originGlassOptics(
     blur(originGlassBlur(blurRadius).toPx())
     if (refractionEnabled && refractionProgress > 0f) {
         lens(
-            12.dp.toPx() * refractionProgress,
-            (if (isLight) 26.dp else 16.dp).toPx() * refractionProgress,
-            depthEffect = true,
+            8.dp.toPx() * refractionProgress,
+            (if (isLight) 13.dp else 9.dp).toPx() * refractionProgress,
         )
     }
 }

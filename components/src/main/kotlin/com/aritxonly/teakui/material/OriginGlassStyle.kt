@@ -14,7 +14,7 @@ import com.aritxonly.teakui.adapter.ThemeImplementation
 /** 叠在 Origin 玻璃底片上，位于控件内容与材质高光下方。 */
 @ThemeImplementation
 fun originGlassWhiteOverlay(isLight: Boolean): Color =
-    Color.White.copy(alpha = if (isLight) .20f else .035f)
+    Color.White.copy(alpha = if (isLight) .20f else .012f)
 
 /** 两条 Origin 玻璃管线使用相同比例，保留各组件原本的强度差。 */
 @ThemeImplementation
@@ -25,9 +25,9 @@ fun originGlassBlur(radius: Dp): Dp = radius * .9f
 
 @ThemeImplementation
 fun originGlassShadowStyle(isLight: Boolean): Shadow = Shadow(
-    radius = 17.dp,
-    color = Color.Black.copy(alpha = if (isLight) .12f else .18f),
-    offset = DpOffset(0.dp, 1.5.dp),
+    radius = 16.dp,
+    color = Color.Black.copy(alpha = if (isLight) .10f else .12f),
+    offset = DpOffset(0.dp, 1.dp),
 )
 
 @ThemeImplementation
