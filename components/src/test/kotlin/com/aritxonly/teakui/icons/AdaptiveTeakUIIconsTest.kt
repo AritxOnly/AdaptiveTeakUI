@@ -2,6 +2,10 @@ package com.aritxonly.teakui.icons
 
 import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.icons.lucide.CameraDuotone
+import com.aritxonly.teakui.icons.lucide.Fullscreen
+import com.aritxonly.teakui.icons.lucide.HouseFilled
+import com.aritxonly.teakui.icons.lucide.LucideCatalog
+import com.aritxonly.teakui.icons.lucide.SendHorizontal
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.*
 import org.junit.Assert.assertEquals
@@ -13,12 +17,14 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.*
 
 class AdaptiveTeakUIIconsTest {
-    @Test fun onlyBackAndSettingsDefaultToNativeColor() {
+    @Test fun colorUsesMappedArtworkAndKeepsSelectedRows() {
         for (key in TeakIconMapping.entries) {
             val color = key.resolve(ThemeMode.Color)
-            val expected = if (key in setOf(TeakIconMapping.Back, TeakIconMapping.Settings)) key.nativeColor() else key.standard()
+            val expected = if (key.keepColor) key.standard() else key.nativeColor()
             assertSame(key.name, expected, color)
-            assertSame(key.name, key.nativeColor(), TeakIconMapping.enforce(color, ThemeMode.Color))
+            val enforced = TeakIconMapping.enforce(color, ThemeMode.Color)
+            if (key.keepColor) assertSame(key.name, color, enforced)
+            else assertSame(key.name, key.nativeColor(), enforced)
             for (mode in listOf(ThemeMode.Hyper, ThemeMode.Origin, ThemeMode.Material3)) {
                 val vector = key.resolve(mode)
                 assertSame(key.name, vector, TeakIconMapping.enforce(vector, mode))
@@ -26,7 +32,17 @@ class AdaptiveTeakUIIconsTest {
         }
         assertSame(COUIIcons.Back, TeakIcons.Color.Back)
         assertSame(COUIIcons.Settings, TeakIcons.Color.Settings)
-        assertSame(MiuixIcons.Regular.ChevronBackward, TeakIcons.Color.ChevronBackward)
+        assertSame(COUIIcons.ChevronBackward, TeakIcons.Color.ChevronBackward)
+        assertSame(COUIIcons.Contacts, TeakIcons.Color.ContactsBook)
+        assertSame(COUIIcons.Photos, TeakIcons.Color.Image)
+        assertSame(COUIIcons.NotesFill, TeakIcons.Color.Promotions)
+        assertSame(LucideCatalog.Regular.Fullscreen, TeakIcons.Color.ExpandMore)
+        assertSame(LucideCatalog.Regular.HouseFilled, TeakIcons.Color.Home)
+        assertSame(LucideCatalog.Regular.SendHorizontal, TeakIcons.Color.Send)
+        assertSame(MiuixIcons.Regular.Phone, TeakIcons.Color.Phone)
+        assertSame(MiuixIcons.Regular.Play, TeakIcons.Color.Play)
+        assertSame(MiuixIcons.Regular.Recent, TeakIcons.Color.Recent)
+        assertSame(MiuixIcons.Regular.Report, TeakIcons.Color.Report)
     }
 
     @Test fun explicitWeightAndScalingComposeWithoutChangingIntrinsicSize() {
@@ -48,7 +64,7 @@ class AdaptiveTeakUIIconsTest {
         assertSame(COUIIcons, TeakIcons.coui)
         assertSame(MiuixIcons.Regular.Search, TeakIcons.miuix.Regular.Search)
         assertSame(COUIIcons.Search, TeakIcons.coui.Search)
-        assertSame(MiuixIcons.Medium.Share, TeakIcons.Color.Share)
+        assertSame(COUIIcons.Share, TeakIcons.Color.Share)
         assertSame(MiuixIcons.Demibold.Share, TeakIcons.Origin.Share)
         assertSame(TeakIcons.Hyper.lucide.CameraDuotone, TeakIcons.Color.CameraDuotone)
         assertNotSame(TeakIcons.Color.CameraDuotone, TeakIcons.Origin.CameraDuotone)

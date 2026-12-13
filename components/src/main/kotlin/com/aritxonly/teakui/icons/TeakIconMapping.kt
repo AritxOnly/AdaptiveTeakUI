@@ -2,6 +2,10 @@ package com.aritxonly.teakui.icons
 
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.aritxonly.teakui.ThemeMode
+import com.aritxonly.teakui.icons.lucide.Fullscreen
+import com.aritxonly.teakui.icons.lucide.HouseFilled
+import com.aritxonly.teakui.icons.lucide.LucideCatalog
+import com.aritxonly.teakui.icons.lucide.SendHorizontal
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.*
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -14,6 +18,7 @@ internal enum class TeakIconMapping(
     val standard: () -> ImageVector,
     val nativeColor: () -> ImageVector,
     val origin: () -> ImageVector = standard,
+    val keepColor: Boolean = false,
 ) {
     Add(MiuixFamily.Add, { MiuixIcons.Regular.Add }, { COUIIcons.Add }, { MiuixIcons.Demibold.Add }),
     Album(MiuixFamily.Album, { MiuixIcons.Regular.Album }, { COUIIcons.Album }, { MiuixIcons.Demibold.Album }),
@@ -26,36 +31,36 @@ internal enum class TeakIconMapping(
     ChevronForward(MiuixFamily.ChevronForward, { MiuixIcons.Regular.ChevronForward }, { COUIIcons.ChevronForward }, { MiuixIcons.Demibold.ChevronForward }),
     Close(MiuixFamily.Close, { MiuixIcons.Regular.Close }, { COUIIcons.Close }, { MiuixIcons.Demibold.Close }),
     Community(MiuixFamily.Community, { MiuixIcons.Regular.Community }, { COUIIcons.Community }, { MiuixIcons.Demibold.Community }),
-    ContactsBook(MiuixFamily.ContactsBook, { MiuixIcons.Regular.ContactsBook }, { COUIIcons.ContactsBook }, { MiuixIcons.Demibold.ContactsBook }),
+    ContactsBook(MiuixFamily.ContactsBook, { MiuixIcons.Regular.ContactsBook }, { COUIIcons.Contacts }, { MiuixIcons.Demibold.ContactsBook }),
     ContactsCircle(MiuixFamily.ContactsCircle, { MiuixIcons.Regular.ContactsCircle }, { COUIIcons.ContactsCircle }, { MiuixIcons.Demibold.ContactsCircle }),
     Copy(MiuixFamily.Copy, { MiuixIcons.Regular.Copy }, { COUIIcons.Copy }, { MiuixIcons.Demibold.Copy }),
     Delete(MiuixFamily.Delete, { MiuixIcons.Regular.Delete }, { COUIIcons.Delete }, { MiuixIcons.Demibold.Delete }),
     Download(MiuixFamily.Download, { MiuixIcons.Regular.Download }, { COUIIcons.Download }, { MiuixIcons.Demibold.Download }),
-    ExpandMore(MiuixFamily.ExpandMore, { MiuixIcons.Regular.ExpandMore }, { COUIIcons.ExpandMore }, { MiuixIcons.Demibold.ExpandMore }),
+    ExpandMore(MiuixFamily.ExpandMore, { MiuixIcons.Regular.ExpandMore }, { LucideCatalog.Regular.Fullscreen }, { MiuixIcons.Demibold.ExpandMore }),
     Filter(MiuixFamily.Filter, { MiuixIcons.Regular.Filter }, { COUIIcons.Filter }, { MiuixIcons.Demibold.Filter }),
     Folder(MiuixFamily.Folder, { MiuixIcons.Regular.Folder }, { COUIIcons.Folder }, { MiuixIcons.Demibold.Folder }),
-    Home(MiuixFamily.Home, { MiuixIcons.Regular.Home }, { COUIIcons.Home }, { MiuixIcons.Demibold.Home }),
-    Image(MiuixFamily.Image, { MiuixIcons.Regular.Image }, { COUIIcons.Image }, { MiuixIcons.Demibold.Image }),
+    Home(MiuixFamily.Home, { MiuixIcons.Regular.Home }, { LucideCatalog.Regular.HouseFilled }, { MiuixIcons.Demibold.Home }),
+    Image(MiuixFamily.Image, { MiuixIcons.Regular.Image }, { COUIIcons.Photos }, { MiuixIcons.Demibold.Image }),
     Info(MiuixFamily.Info, { MiuixIcons.Regular.Info }, { COUIIcons.Info }, { MiuixIcons.Demibold.Info }),
     Link(MiuixFamily.Link, { MiuixIcons.Regular.Link }, { COUIIcons.Link }, { MiuixIcons.Demibold.Link }),
     Lock(MiuixFamily.Lock, { MiuixIcons.Regular.Lock }, { COUIIcons.Lock }, { MiuixIcons.Demibold.Lock }),
     Messages(MiuixFamily.Messages, { MiuixIcons.Regular.Messages }, { COUIIcons.Messages }, { MiuixIcons.Demibold.Messages }),
     More(MiuixFamily.More, { MiuixIcons.Regular.More }, { COUIIcons.More }, { MiuixIcons.Demibold.More }),
     Ok(MiuixFamily.Ok, { MiuixIcons.Regular.Ok }, { COUIIcons.Ok }, { MiuixIcons.Demibold.Ok }),
-    Phone(MiuixFamily.Phone, { MiuixIcons.Regular.Phone }, { COUIIcons.Phone }, { MiuixIcons.Demibold.Phone }),
-    Play(MiuixFamily.Play, { MiuixIcons.Regular.Play }, { COUIIcons.Play }, { MiuixIcons.Demibold.Play }),
+    Phone(MiuixFamily.Phone, { MiuixIcons.Regular.Phone }, { COUIIcons.Phone }, { MiuixIcons.Demibold.Phone }, keepColor = true),
+    Play(MiuixFamily.Play, { MiuixIcons.Regular.Play }, { COUIIcons.Play }, { MiuixIcons.Demibold.Play }, keepColor = true),
     Playlist(MiuixFamily.Playlist, { MiuixIcons.Regular.Playlist }, { COUIIcons.Playlist }, { MiuixIcons.Demibold.Playlist }),
-    Promotions(MiuixFamily.Promotions, { MiuixIcons.Regular.Promotions }, { COUIIcons.Promotions }, { MiuixIcons.Demibold.Promotions }),
-    Recent(MiuixFamily.Recent, { MiuixIcons.Regular.Recent }, { COUIIcons.Recent }, { MiuixIcons.Demibold.Recent }),
+    Promotions(MiuixFamily.Promotions, { MiuixIcons.Regular.Promotions }, { COUIIcons.NotesFill }, { MiuixIcons.Demibold.Promotions }),
+    Recent(MiuixFamily.Recent, { MiuixIcons.Regular.Recent }, { COUIIcons.Recent }, { MiuixIcons.Demibold.Recent }, keepColor = true),
     Refresh(MiuixFamily.Refresh, { MiuixIcons.Regular.Refresh }, { COUIIcons.Refresh }, { MiuixIcons.Demibold.Refresh }),
     Reply(MiuixFamily.Reply, { MiuixIcons.Regular.Reply }, { COUIIcons.Reply }, { MiuixIcons.Demibold.Reply }),
-    Report(MiuixFamily.Report, { MiuixIcons.Regular.Report }, { COUIIcons.Report }, { MiuixIcons.Demibold.Report }),
+    Report(MiuixFamily.Report, { MiuixIcons.Regular.Report }, { COUIIcons.Report }, { MiuixIcons.Demibold.Report }, keepColor = true),
     Reset(MiuixFamily.Reset, { MiuixIcons.Regular.Reset }, { COUIIcons.Reset }, { MiuixIcons.Demibold.Reset }),
     RotateLeft(MiuixFamily.RotateLeft, { MiuixIcons.Regular.RotateLeft }, { COUIIcons.RotateLeft }, { MiuixIcons.Demibold.RotateLeft }),
     ScreenMirroring(MiuixFamily.ScreenMirroring, { MiuixIcons.Regular.ScreenMirroring }, { COUIIcons.ScreenMirroring }, { MiuixIcons.Demibold.ScreenMirroring }),
     Search(MiuixFamily.Search, { MiuixIcons.Regular.Search }, { COUIIcons.Search }, { MiuixIcons.Demibold.Search }),
     SearchDevice(MiuixFamily.SearchDevice, { MiuixIcons.Regular.SearchDevice }, { COUIIcons.SearchDevice }, { MiuixIcons.Demibold.SearchDevice }),
-    Send(MiuixFamily.Send, { MiuixIcons.Regular.Send }, { COUIIcons.Send }, { MiuixIcons.Demibold.Send }),
+    Send(MiuixFamily.Send, { MiuixIcons.Regular.Send }, { LucideCatalog.Regular.SendHorizontal }, { MiuixIcons.Demibold.Send }),
     Settings(MiuixFamily.Settings, { MiuixIcons.Regular.Settings }, { COUIIcons.Settings }, { MiuixIcons.Demibold.Settings }),
     Tune(MiuixFamily.Tune, { MiuixIcons.Regular.Tune }, { COUIIcons.Tune }, { MiuixIcons.Demibold.Tune }),
     Undo(MiuixFamily.Undo, { MiuixIcons.Regular.Undo }, { COUIIcons.Undo }, { MiuixIcons.Demibold.Undo }),
@@ -68,7 +73,7 @@ internal enum class TeakIconMapping(
 
     fun resolve(mode: ThemeMode): ImageVector = when (mode) {
         ThemeMode.Origin -> origin()
-        ThemeMode.Color -> if (this == Back || this == Settings) nativeColor() else standard()
+        ThemeMode.Color -> if (keepColor) standard() else nativeColor()
         else -> standard()
     }
 
@@ -96,7 +101,7 @@ internal enum class TeakIconMapping(
         fun enforce(vector: ImageVector, mode: ThemeMode): ImageVector {
             if (mode != ThemeMode.Color) return vector
             return vector.transformUnscaled { source ->
-                mappingOf(source)?.nativeColor?.invoke() ?: source
+                mappingOf(source)?.let { key -> if (key.keepColor) source else key.nativeColor() } ?: source
             }
         }
 
