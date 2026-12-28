@@ -120,6 +120,7 @@ internal fun Catalog(start: String = "home", initialMode: ThemeMode = deviceThem
                 if (page.id == "home") section("组件外观") {
                     Picker("主题", supportedModes.map { TeakOption(it, it.name) }, mode) { mode = it }
                 }
+                if (page.id == "home") item("one-take") { OneTakeCard(mode) }
                 if (isDock) section("导航配置") {
                     Picker("应用场景", listOf("Deadliner", "bdFun").map { TeakOption(it, it) }, dockScene) { values["demo.scene"] = it }
                     Picker("独立按钮", listOf("无独立按钮", "中性", "主题色").map { TeakOption(it, it) }, tone) { values["demo.action"] = it }

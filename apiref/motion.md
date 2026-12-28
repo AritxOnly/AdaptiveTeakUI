@@ -6,6 +6,52 @@
 
 [返回 API 索引](README.md)
 
+## 一镜到底 · TeakOneTake
+
+`com.aritxonly.teakui.motion`，Android API 33+。同一应用进程内，把列表卡片展开到单独的 Activity，返回时缩回原位。使用场景见 [Catalog](../catalog/src/main/kotlin/com/aritxonly/teakui/catalog/OneTakeActivity.kt)。
+
+### 从 Compose 卡片启动
+
+每张卡片记住一个锚点。把外边距放在 `anchor.modifier` 前面，把裁剪、背景和点击放在它后面。点击时读取窗口坐标，滚动时不写 Compose 状态。
+
+```kotlin
+val source = LocalActivity.current ?: return
+val anchor = rememberTeakOneTakeAnchor()
+val radius = with(LocalDensity.current) { 20.dp.toPx() }
+val style = TeakOneTakeStyle(
+    backgroundColor = listColor.copy(alpha = 1f).toArgb(),
+    cornerRadiusPx = radius,
+)
+Box(Modifier.padding(16.dp).then(anchor.modifier)
+    .clip(RoundedCornerShape(20.dp)).clickable {
+        anchor.launch(source, Intent(source, DetailActivity::class.java), style)
+    }) {
+    CardContent()
+}
+```
+
+原生 View 也可以直接调用 `TeakOneTake.launch(source, intent, anchorInWindow, style)`。矩形使用 `android.graphics.Rect` 和窗口像素坐标。传入列表的不透明底色，用于遮住原位卡片。可调节 `dim`、`blurRadiusPx` 或通过 `cachePage = false` 关闭临时硬件图层。可选的 `surface` 只支持同窗口、未受保护、未旋转且位于窗口内容下方的单个 SurfaceView。
+
+### 接入详情页
+
+使用显式 Intent、标准启动模式和全窗口布局。仅在新建时绑定。根布局使用单个无位移、无缩放的全屏 View。保持详情自身的首屏内容与数据请求，只有不可见的工作适合延迟。
+
+```kotlin
+override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    enableEdgeToEdge()
+    setContent { DetailContent() }
+    val transition = if (savedInstanceState == null) TeakOneTake.attach(this) else null
+    transition?.bindBack()
+    transition?.afterOpen { preloadOffscreenItems() } ?: preloadOffscreenItems()
+}
+```
+
+- `bindBack()` 注册支持预测返回的回调。自定义返回处理可跳过这一步，自行调用 `preview(0f..1f)`、`cancelPreview()`、`finish()`。详情页内的返回按钮可交给 `onBackPressedDispatcher`。不要在 Activity 的 `finish()` 重写里再次调用转场的 `finish()`。
+- `afterOpen` 在展开完成或无法执行展开时调用一次。若用户提前退出或页面销毁，待执行的任务被丢弃。`isRunning` 可用于跳过昂贵的屏幕采样。
+- 展开 360 ms，收起 560 ms，遵循系统动画时长倍率。收起只让位置越过目标，尺寸归位后按整像素平移。低内存设备关闭背景模糊及页面硬件缓存，截图限制在 150 万像素，其他设备为 450 万像素。
+- 安全窗口、无效锚点、系统停用动画、`enabled = false` 或截图失败时普通启动。截图只在当前进程内保存，等待交接的缓存最多两项，四秒失效。任务恢复、窗口尺寸变化或不支持的布局使用普通返回。若页面包含敏感内容或来源列表在后台会改变，请关闭该次转场。
+
 ## TeakLoadingIndicator.kt
 
 `com.aritxonly.teakui.chrome` · [源码](../components/src/main/kotlin/com/aritxonly/teakui/chrome/TeakLoadingIndicator.kt)
